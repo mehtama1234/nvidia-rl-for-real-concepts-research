@@ -1,0 +1,246 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/06.pdf
+
+=== PAGE 1/15 ===
+Model-Based
+Reinforcement Learning
+Applied RL course
+Assaf Hallak · NVIDIA
+
+=== PAGE 2/15 ===
+02
+Policy Gradients
+MODEL-BASED RL 2
+• PG methods learn a direct mapping from state to action
+• Assume (almost) nothing about the environment
+• No Markov assumption
+• No full observability assumption
+• PG methods use the same computation regardless of difficulty
+They are the ultimate hammer, but at what cost?
+• Requires massive amounts of data
+• Often stochastic and noisy
+• Limited by policy network expressivity
+• Hard to verify and debug
+sₜ πθ aₜ
+direct mapping
+
+=== PAGE 3/15 ===
+03
+Thought experiment: chess
+MODEL-BASED RL 3
+• Playing chess with PG means waiting to lose at the 
+end of the game, only then learning that something 
+was suboptimal along the way
+• How do humans play chess?
+• We learn the rules
+• We plan several moves ahead, considering the 
+opponent’s possible moves
+• We know how to estimate positions along the 
+way
+
+=== PAGE 4/15 ===
+04
+Inductive bias
+MODEL-BASED RL 4
+• Assumptions about the structure of the world
+• More assumptions:
+✓ Higher data efficiency
+✓ Better generalization under these assumptions
+✓ Better performance
+Wrong assumptions lead to systematic bias
+A useful assumption helps as long as it matches the world.
+
+=== PAGE 5/15 ===
+05
+   approaches
+MODEL-BASED RL 5
+RL has 3 archetypes of inductive bias levels:
+• Policy search - assumes almost nothing (REINFORCE, TRPO)
+• Learning the solution directly
+• Value-based - assumes full observability (Q-learning, DQN)
+• Learning - optimizing iterative process
+• Enables convergence to a single point
+• Model-based - assumes the Markov property (MCTS, MuZero)
+• Enables simulation and planning
+• In simple environments - analytical solution
+• Learning once, then optimize
+*Actor-critic methods are hybrid policy-value approaches (SAC, PPO)
+POLICY
+VALUE
+  D  
+more inductive bias
+
+=== PAGE 6/15 ===
+06
+What is a model?
+MODEL-BASED RL 6
+A model predicts the consequence of an action
+CURRENT STATE
+sₜ
+ CTI N
+aₜ
+WORLD
+MODEL
+p̂(sₜ₊₁, rₜ | sₜ, aₜ)
+NEXT STATE
+sₜ₊₁
+REWARD
+rₜ
+→
+→
+→
+→
+KNOWN MODEL Rules, simulator, physics LEARNED MODEL Fit predictive structure from data
+
+=== PAGE 7/15 ===
+07
+What is planning?
+MODEL-BASED RL 7
+• Planning is simulating future trajectories and choosing the action 
+that is likely to result in the best outcome
+• Simulating requires a model
+• Best outcome requires evaluating a state with a value or Q-function
+• The knobs:
+• More trajectories: more possible futures. We usually focus on the 
+more likely or beneficial ones. This also reduces the effect of bad 
+modeling.
+• Lookahead: reduces the effect of a bad value estimate by shifting 
+toward actual rewards
+sₜ
+simulate futures
+
+=== PAGE 8/15 ===
+08
+Model predictive control
+MODEL-BASED RL 8
+Plan, act once, observe, then plan again
+1  OBSERVE
+current state
+2  IMAGINE
+candidate action 
+sequences
+3  SCORE
+predicted returns
+4  ACT ONCE
+execute only the first 
+action
+→ → →
+←  N W  B     TI N C      TH     P
+MPC continuously corrects the plan as the real world reveals new information.
+
+=== PAGE 9/15 ===
+09
+Monte Carlo Tree Search
+  D  -B   D   9
+• Repeat:
+• Select the most promising state
+• Expand
+• Simulate
+• Backpropagate value
+
+=== PAGE 10/15 ===
+10
+MCTS properties
+MODEL-BASED RL 10
+• Focuses computation on promising trajectories using 
+value estimates and an exploration bonus
+• Classical MCTS may evaluate a leaf with a rollout. 
+Neural MCTS often uses a learned value function
+• More simulations expand the tree and improve value 
+estimates
+• More compute usually produces better decisions
+    CH   P ND  P   I IN  B  NCH
+
+=== PAGE 11/15 ===
+11
+AlphaZero
+  D  -B   D   11
+• Keep MCTS, but:
+• A value network replaces random rollouts
+• A policy network supplies action priors; PUCT 
+balances priors, value, and exploration
+• Improve through self-play
+• At each state:
+• Run hundreds of MCTS simulations
+• Record each action’s visit count N(s,a)
+• Choose an action from π(a|s) ∝ N(s,a)¹/ᵀ and 
+continue until the game ends
+• Train the policy on MCTS visit counts and the value 
+on the final game outcome
+GO
+CHESS
+SHOGI
+Known game 
+rules = the mo el
+
+=== PAGE 12/15 ===
+12
+ uZero
+MODEL-BASED RL 12
+AlphaZero needs a simulator. MuZero instead learns the three mappings that planning needs.
+  P    NT TI N  hθ
+observation history  →  
+latent state
+DYN  IC   gθ
+latent state + action  →
+next latent state + reward
+P  DICTI N  fθ
+latent state  →  policy + 
+value
+MCTS runs inside the learned latent dynamics model
+LATENT, NOT PIXEL-PERFECT The learned state only needs to preserve reward, policy, and value information. Like JEPA, 
+prediction happens in representation space—but MuZero’s targets are planning-specific.
+
+=== PAGE 13/15 ===
+13
+Dreamer
+MODEL-BASED RL 13
+Learn behavior from imagined latent trajectories
+REAL EXPERIENCE LATENT WORLD MODEL IMAGINED TRAJECTORIES
+ACTOR + CRITIC
+train the mo el
+train behavior
+collect more experience
+Benefit: high sample efficiency and cheap parallel imagination Risk: model error biases the learned policy
+DAYDREAMER — REAL ROBOTS A quadruped learned to stand and walk from scratch in about 1 hour, without a simulator.
+
+=== PAGE 14/15 ===
+14
+Publishe  applications
+MODEL-BASED RL 14
+MBRL has strong published demonstrations across fields—but the evidence ranges from real hardware to simulation studies.
+REAL ROBOTS
+ROBOTICS — DayDreamer
+Learned online on four physical robots without simulators; a 
+quadruped learned to stand and walk in about 1 hour.
+Wu et al. · CoRL 2022
+D I IN   I U  TI N
+AUTONOMOUS DRIVING — UA-MBRL
+An uncertainty-aware learned environment model generated virtual 
+interactions for end-to-end vehicle control across driving scenarios.
+Wu, Huang & Lv · IEEE T-IV 2022
+PK–PD SIMULATION
+PRECISION DOSING — Propofol
+A pharmacokinetic–pharmacodynamic model supplied synthetic experience 
+for an RL dosing policy; the paper is explicitly a theoretical case study.
+Clinical and Translational Science · 2023
+BUI DIN   I U  TI N
+ENERGY — CLUE HVAC CONTROL
+A Gaussian-process dynamics model and uncertainty-aware 
+control were evaluated on a simulated five-zone office building.
+Ding et al. · ACM BuildSys 2023
+
+=== PAGE 15/15 ===
+15
+Summary
+MODEL-BASED RL 15
+  D  -    MODEL-BASED
+• Fewer structural assumptions
+• Often robust to model misspecification
+• Requires more real experience
+• No planning at decision time
+• Separates learning from optimization
+• Reuses experience through imagined 
+futures
+• Enables planning and adaptation
+• Pays in model bias and planning compute
+Model-based RL trades model bias and planning compute for sample efficiency and lookahead.

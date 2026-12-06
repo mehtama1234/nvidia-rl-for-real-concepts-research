@@ -1,0 +1,566 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/14.pdf
+
+=== PAGE 1/49 ===
+From RL to 
+robotics
+A hands-on crash course in
+making robots move
+INTRODUCTION   /   1 OF 51
+90 minutes  ·  RL → robotics
+
+=== PAGE 2/49 ===
+Robotics comes in many forms
+A ROBOTICS OVERVIEW   /   2 OF 51
+Robot arms
+ Wheeled robots
+ Quadrupeds
+ Humanoids
+Flying robots
+ Underwater robots
+ Microduck · small biped
+Images: GRASP Lab · Waterloo · Unitree · Bitcraze · Blue Robotics · Pollen Robotics
+
+=== PAGE 3/49 ===
+Fixed-base robots: learn to manipulate
+Generalist · GEN-1 · autonomous box folding · 1×
+A ROBOTICS OVERVIEW   /   3 OF 51
+
+=== PAGE 4/49 ===
+Quadrupeds: balance through changing contacts
+Extreme Parkour · Cheng et al., ICRA 2024 · real robot
+A ROBOTICS OVERVIEW   /   4 OF 51
+The base moves. Ground contact changes at every step.
+
+=== PAGE 5/49 ===
+Humanoids: move, manipulate, and balance
+Flexion · Reflect · stairs and box pickup · demo excerpts
+A ROBOTICS OVERVIEW   /   5 OF 51
+
+=== PAGE 6/49 ===
+VLA and WAM: reuse pretrained models
+MODELS AND CONTROL   /   6 OF 51
+VLA · Vision–Language–Action
+Pretrained
+vision-language model
+WAM · World–Action Model
+Pretrained
+video model
+This course: learn motion control from demonstrations and RL.
+Predict robot actions Predict video + actions
+Examples: RT-2 (VLA) · DreamZero (WAM)
+Adapt with robot data Adapt with robot data
+
+=== PAGE 7/49 ===
+Our focus: teach a biped to move
+OUR COURSE   /   7 OF 51
+Start with human
+motion capture.
+Adapt it to the robot.
+Learn control with RL.
+Human data shows how to move. RL learns how to stay in control.
+Motion tracking: a reference motion guides a feedback controller.
+
+=== PAGE 8/49 ===
+Animation: poses versus actions
+Controlled motion Kinematic motion
+A proposed motion
+Describes how the
+body could move.
+A feedback policy
+State → actions
+Physics determines
+the resulting motion.
+DeepMimic · Peng et al., SIGGRAPH 2018
+FROM ANIMATION TO ROBOTICS   /   8 OF 51
+
+=== PAGE 9/49 ===
+Simulation is a means to an end
+FROM ANIMATION TO ROBOTICS   /   9 OF 51
+IsaacLab MuJoCo Real robot
+
+=== PAGE 10/49 ===
+Three questions
+INTRODUCTION   /   10 OF 51
+01
+What does the 
+policy
+actually control?
+02
+How do we teach it
+to move?
+03
+Why does it fail
+outside training?
+
+=== PAGE 11/49 ===
+A policy is one part of the control loop
+THE PHYSICAL INTERFACE   /   11 OF 51
+Observation Policy Actions Robot “Simulator”
+Sensor feedback
+Goal / reference
+Our target “simulator” is the real world.
+
+=== PAGE 12/49 ===
+Fixed base vs. floating base
+THE PHYSICAL INTERFACE   /   12 OF 51
+Joint motors move the arm.
+The mount holds the base fixed.
+Joint motors move the limbs.
+Contacts help move and balance the body.
+“Floating” means not fixed to the world, not hovering.
+Fixed-base arm Floating-base robot
+Base position and orientation are fixed. Base can move and rotate in the world.
+Bolted to the ground
+Base (pelvis)
+3 position +
+3 orientation DOFs
+
+=== PAGE 13/49 ===
+Contact changes what motion is possible
+THE PHYSICAL INTERFACE   /   13 OF 51
+WITHOUT CONTACT
+No ground force
+WITH CONTACT
+Ground exerts force
+
+=== PAGE 14/49 ===
+What the robot senses vs. what simulation knows
+THE PHYSICAL INTERFACE   /   14 OF 51
+PROPRIOCEPTION
+Sensing the robot’s own body
+Encoders: joint angles
+IMU: rotation rate and acceleration
+Tilt and joint speeds are estimated
+PRIVILEGED INFORMATION
+Training-only information that is
+unavailable to the deployed policy
+Examples: exact body velocity,
+contact forces, ground friction
+We typically train with asymmetric actor-critic observations
+
+=== PAGE 15/49 ===
+What can a policy action map to?
+THE PHYSICAL INTERFACE   /   15 OF 51
+Position target Velocity target Torque command
+Torque / current loop
+Three common interfaces to the same physical robot
+PD controller Velocity controller
+All produce motor torque. The interface changes what RL must learn.
+
+=== PAGE 16/49 ===
+PD control: a virtual spring and damper
+P only: a virtual spring P + D: spring and damper
+τ = Kp (q_target − q) − Kd q̇ 
+D opposes velocity, like friction. Both terms act together.
+PD CONTROL · ILLUSTRATIVE JOINT   /   16 OF 51
+
+=== PAGE 17/49 ===
+PD targets can make learning easier
+Example: a simulated planar raptor learns to run
+Normalized area under the learning curve (higher is better)
+Torque 0.38
+Velocity target 0.70
+PD position target 0.84
+Muscle activation 0.73
+0 1
+PD had the highest learning AUC on 5 of the 7 tested motions.
+Peng & van de Panne, SCA 2017 · Table 4 · planar imitation tasks, not G1 results
+THE PHYSICAL INTERFACE   /   17 OF 51
+
+=== PAGE 18/49 ===
+Physics and PD run faster than the policy
+THE PHYSICAL INTERFACE   /   18 OF 51
+RL policy
+50 Hz · every 20 ms
+Physics steps
+500 Hz · every 2 ms
+Hold target A Hold target B
+The target is held. PD keeps updating torque from fresh joint feedback.
+PD feedback
+500 Hz · every 2 ms
+G1 example: Unitree’s MuJoCo deployment. Rates vary by setup.
+0 ms 20 ms 40 ms
+10 PD + physics steps per policy update
+Sources: Unitree G1 MuJoCo config + control loop Hardware example: HUSKY (50 Hz policy / 500 Hz PD)
+
+=== PAGE 19/49 ===
+What can we train a robot to do?
+Locomotion
+Follow speed and heading 
+commands
+Manipulation
+Grasp, insert, or place objects
+Recovery
+Return to standing after a fall
+Motion tracking
+Follow a reference body motion
+Our entry point: motion tracking.
+LEARNING MOTION   /   19 OF 51
+
+=== PAGE 20/49 ===
+Motion tracking: a gateway from human data
+LEARNING MOTION   /   20 OF 51
+1. HUMAN DATA
+People provide rich 
+examples of 
+coordinated 
+movement.
+2. MOTION TRACKING
+Learn to execute 
+those motions with 
+the robot’s body.
+3. REUSE AND ADAPT
+Build a motion prior, 
+then optimize for 
+new tasks in 
+simulation.
+Learn how to move from demonstrations before learning new tasks.
+
+=== PAGE 21/49 ===
+Design the interface before training
+LEARNING MOTION   /   21 OF 51
+Make the humanoid follow a walking reference.
+1   What can the actor observe?
+2   What should one action mean?
+3   What changes if the sensors arrive late?
+
+=== PAGE 22/49 ===
+One practical design
+LEARNING MOTION   /   22 OF 51
+A feedback policy with PD joint targets.
+1   Joint angles/speeds, IMU, history, reference goals.
+2   Joint-position targets for a PD controller.
+3   Use recent history and train with realistic delays.
+
+=== PAGE 23/49 ===
+A motion clip is a goal, not a controller
+LEARNING MOTION   /   23 OF 51
+Motion clip Retargeting Robot reference Tracking policy
+Describe the motion Find actions that realize it
+Kinematic compatibility does not guarantee physical feasibility.
+
+=== PAGE 24/49 ===
+Motion tracking: turn pose error into reward
+LEARNING MOTION   /   24 OF 51
+An L2-style objective,
+used as an RL reward.
+error = ǁp − p*ǁ²
+reward = exp(−k · error)
+RL learns actions that reproduce the motion through physics.
+p: body positions    p*: reference
+Smaller error → higher reward
+
+=== PAGE 25/49 ===
+Reward the behavior you actually want
+LEARNING MOTION   /   25 OF 51
+MATCH MOTION
+Body poses
+and velocities
+CONTROL QUALITY
+Avoid abrupt
+action changes
+RESPECT LIMITS
+Penalize motion 
+near
+joint limits
+In robotics, good regularization is key to success
+
+=== PAGE 26/49 ===
+Resets decide which states are learned
+LEARNING MOTION   /   26 OF 51
+Sample a point
+in the motion
+Initialize the
+robot state
+Act and
+observe
+Continue
+or reset
+Recovery depends on the states and outcomes covered during training.
+
+=== PAGE 27/49 ===
+Train with more information than you deploy
+LEARNING MOTION   /   27 OF 51
+Robot observations Actor Actions
+Simulator state Critic Training only
+
+=== PAGE 28/49 ===
+A trained controller can become a teacher
+FROM TRACKING TO IMITATION   /   28 OF 51
+SO FAR: LEARN BY RL
+Track human motion
+using rewards in simulation.
+NEXT: LEARN FROM ACTIONS
+Use the tracker’s actions
+to train a student policy.
+
+=== PAGE 29/49 ===
+Can we just copy the trained controller?
+BEHAVIOR CLONING   /   29 OF 51
+Run expert
+Record
+observations + 
+actions
+Fit student Roll out student
+Matching actions in a dataset is not the same as succeeding in a rollout.
+
+=== PAGE 30/49 ===
+Why naive behavior cloning can fail
+BEHAVIOR CLONING   /   30 OF 51
+Demonstrated states After an imitation error
+state state state state state
+Unfamiliar states → larger errors → further drift
+
+=== PAGE 31/49 ===
+Teach the policy how to correct its mistakes
+BEHAVIOR CLONING   /   31 OF 51
+DAgger: STUDENT-DRIVEN
+Roll out the student.
+Ask the expert for actions.
+Add labels to the dataset.
+Retrain and repeat.
+NOISY EXPERT COLLECTION
+Perturb expert actions.
+Record clean expert targets
+at the states reached.
+Train BC on this dataset.
+
+=== PAGE 32/49 ===
+What if the world changes too?
+FROM IMITATION TO TRANSFER   /   32 OF 51
+SO FAR: DIFFERENT STATES
+DAgger and noisy experts
+teach corrections where
+the student may drift.
+NEXT: DIFFERENT PHYSICS
+Friction, mass, and delays
+may differ from training.
+
+=== PAGE 33/49 ===
+The real world is not one fixed setting
+SIM-TO-REAL   /   33 OF 51
+Same weights
+One training setting Real-world variation
+Handle both imperfect models and changing real-world conditions.
+A fixed floor, robot model, and timing Sand, rubber, wood; changing temperature
+
+=== PAGE 34/49 ===
+Domain randomization: vary the world
+SIM-TO-REAL   /   34 OF 51
+Friction Body dynamics
+Sensing / action noise Resets / pushes
+
+=== PAGE 35/49 ===
+Sim-to-sim helps, but deployment needs more
+SIM-TO-REAL   /   35 OF 51
+1. TEST TRANSFER
+Run the same 
+policy in another 
+simulator to expose 
+simulator-specific 
+behavior.
+2. CHECK THE MODEL
+Validate geometry, 
+mass, motor 
+response, and 
+delays against the 
+real robot.
+3. BUILD THE SYSTEM
+Integrate real-time 
+control, state 
+estimation, 
+perception, and 
+safety systems.
+Two simulators can agree and still share an unrealistic robot model.
+
+=== PAGE 36/49 ===
+Debug from the interface inward
+SIM-TO-REAL   /   36 OF 51
+Bad at reset Check assets, poses, and frames
+Unstable immediately Check actions, gains, and timing
+Fails after a push Check state coverage and terminations
+Fails after transfer Check conventions, then dynamics
+Inspect a rollout and isolate one cause before launching another run.
+
+=== PAGE 37/49 ===
+From theory to practice
+FROM THEORY TO PRACTICE   /   37 OF 51
+ROBOT ARMS
+AlphaNIST
+and ADEPT
+HUMANOIDS
+RoboGPC
+and Metatron
+YOUR EXPERIMENTS
+Build and test a
+walking controller
+
+=== PAGE 38/49 ===
+AlphaNIST: learn how to assemble
+No demonstrations.
+No scripted stages.
+Ten parts, one learned 
+sequence.
+Ten-part policy · Isaac Lab simulation · Zhang et al., 2026
+ROBOT-ARM MANIPULATION   /   38 OF 51
+
+=== PAGE 39/49 ===
+AlphaNIST: make sparse rewards learnable
+ROBOT-ARM MANIPULATION   /   39 OF 51
+1  VARIED STARTS
+Loose, grasped or
+partly assembled
+2  PICK PRACTICE
+Favor starts with
+~50% success
+3  TRAIN WITH PPO
+Reward success,
+not progress
+Zhang et al., 2026 · NVIDIA and University of Washington · Simulation
+0% 50% 100%
+Recent success rate
+More practice
+Completion: 1
+0 otherwise
+Also penalize
+excessive control effort
+Robot state + geometry → policy → joint targets + gripper
+
+=== PAGE 40/49 ===
+ADEPT: learned dexterity on real robots
+Grasp, reorient, insert Flip, grasp, place
+Insertion: 8/10 with vision + touch; 3/10 with vision alone.
+Flexiv–Sharpa insertion · 10 trials / condition · Lee et al., CoRL 2026
+ROBOT-ARM MANIPULATION   /   40 OF 51
+
+=== PAGE 41/49 ===
+ADEPT: pretrain, adapt, then deploy
+ROBOT-ARM MANIPULATION   /   41 OF 51
+1  PRETRAIN
+RL on object
+repositioning
+2  ADAPT
+Fine-tune for
+a specific task
+3  DISTILL
+Imitate using
+robot sensors
+Lee et al., NVIDIA and Michigan
+
+=== PAGE 42/49 ===
+From motion tracking to reusable control
+HUMANOID CONTROL   /   42 OF 51
+Track motions with
+discrete skill codes
+Train a dense
+motion tracker
+Predict skill codes
+from robot state
+Distill on-policy
+with masked goals
+Learn lightweight
+task adapters
+Freeze the policy
+Write skill code
+RoboGPC
+Metatron
+
+=== PAGE 43/49 ===
+RoboGPC: tracking with feedback
+Reference tracking With external forces
+RoboGPC · hardware demonstrations · separate trials
+HUMANOID CONTROL   /   43 OF 51
+
+=== PAGE 44/49 ===
+Recovery is part of the control problem
+HUMANOID CONTROL   /   44 OF 51
+How should it
+recover?
+Recovery needs
+experience beyond
+the nominal motion.
+RoboGPC · fall and get-up during steering
+
+=== PAGE 45/49 ===
+RoboGPC: adapt a motion prior
+Regular steering
+RL for joystick steering
+Stylized steering
+Learn a style, then RL for steering
+HUMANOID CONTROL   /   45 OF 51
+
+=== PAGE 46/49 ===
+RoboGPC: from motion data to task control
+HUMANOID CONTROL   /   46 OF 51
+1  LEARN CODES
+Motion-tracking RL
+2  LEARN A PRIOR
+Predict tracker codes
+3  ADAPT
+Task-reward RL
+Reference
++ state 2 0 3
+2 0 3Robot state Transformer prior
+Task goal
++ state
+Frozen prior
++ trainable adapters
+Encoder Quantize (FSQ)
+Round to
+fixed levels
+Decoder
++ state
+Joint
+targets
+Codes
+Codes
+2 0 3
+Codes
+Decoder
++ state
+Frozen
+Joint
+targets
+Decoder
++ state
+Frozen
+Joint
+targets
+
+=== PAGE 47/49 ===
+Metatron: new goals, same frozen controller
+Timed body goals Hands + steering
+Hurdles · MuJoCo simulation Teleoperation · real G1
+HUMANOID CONTROL   /   47 OF 51
+Scene + body goals
+Sit and stand · real G1
+
+=== PAGE 48/49 ===
+Metatron: learn motion, then prompt
+HUMANOID CONTROL   /   48 OF 51
+1  TRAIN A TRACKER
+Use RL to follow
+full-body motion.
+2  MASK + DISTILL
+Roll out the student.
+Imitate the tracker.
+3  FREEZE + PROMPT
+Skill code supplies
+partial motion goals.
+Metatron · dense tracking → masked distillation → runtime skills
+Full future motion
+↓
+Dense tracker
+Motion-tracking reward
+Mask selected goals
+↓
+Generative student
+Imitate tracker actions
+Skill code
+e.g., velocity + foot goals
+↓
+Metatron (frozen)
+Joint targets from feedback
+
+=== PAGE 49/49 ===
+Any questions?

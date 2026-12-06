@@ -1,0 +1,261 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/05.pdf
+
+=== PAGE 1/27 ===
+Practical RL:
+How applications drive algorithm design
+Ido Greenberg
+2026
+
+=== PAGE 2/27 ===
+Agenda
+• Yesterday:     Tabular RL   → Deep RL   → PPO   → cute GIFs
+• What else? Real application   → different setup   → modified algo
+• This talk: Notice setup aspects & terminology
+• Next talks: Solve some of them
+
+=== PAGE 3/27 ===
+Train framework: where does data come from?
+Play 𝜋𝑏 for 𝑁
+episodes Update 𝜋𝜃
+
+=== PAGE 4/27 ===
+Train framework: where does data come from?
+Behavior policy = 
+Learned policy?
+YesOn-policy
+No
+E.g. older / explorativeOff-policy
+Play 𝜋𝑏 for 𝑁
+episodes Update 𝜋𝜃
+
+=== PAGE 5/27 ===
+Train framework: where does data come from?
+Interactive?Behavior policy = Learned policy?
+Yes
+YesOn-policy
+No
+E.g. older / explorativeOff-policy
+NoNoOffline
+Examples: learn how to trade
+• Offline: learn from blue data
+• On/off-policy: learn from simulation based on blue data
+
+=== PAGE 6/27 ===
+Train framework: where does data come from?
+Train before 
+inferenceInteractive?Behavior policy = Learned policy?
+Train = inference
+⇒ exploration / 
+exploitation tradeoff
+YesOnline
+Yes
+Yes
+YesOn-policy
+No
+E.g. older / explorativeOff-policy
+NoNoOffline
+Examples: learn how to trade
+• Offline: learn from blue data
+• On/off-policy: learn from simulation based on blue data
+• Online learning: learn from red data as you trade
+
+=== PAGE 7/27 ===
+Training bottleneck:   data vs. processing
+• Processing bottleneck: time / compute
+• Common case: fast simulator
+• Example: TSP solver (Traveling Salesman)
+• Prioritize data simulation & scaling
+• Use fast optimizer
+• Parallelize
+• Strong GPU
+RL algorithm Agent
+
+=== PAGE 8/27 ===
+Training bottleneck:   data vs. processing
+• Processing bottleneck: time / compute
+• Data bottleneck: interaction with environment
+• Example: physical robots
+• Prioritize sample-efficiency, do more planning / optimization
+• World models
+
+=== PAGE 9/27 ===
+Inference bottleneck:   time vs. complexity
+• Bottleneck: time
+• Bottleneck: complexity
+
+=== PAGE 10/27 ===
+Inference bottleneck:   time vs. complexity
+• Bottleneck: time
+• Example: real-time Switch configuration – micro-sec decisions
+• Minimize input & model
+• Simplify settings   (e.g. 1-step multi-arm bandits)
+• Bottleneck: complexity
+
+=== PAGE 11/27 ===
+Inference bottleneck:   time vs. complexity
+• Bottleneck: time
+• Example: real-time Switch configuration – micro-sec decisions
+• Minimize input & model
+• Simplify settings   (e.g. 1-step multi-arm bandits)
+• Bottleneck: complexity
+• Example: board games
+• Leverage inference time for better decisions
+• E.g. simulate different actions and choose by predicted outcome
+• Training  inference protocol
+ ?
+??
+?
+
+=== PAGE 12/27 ===
+Exploration
+• Local optimum in RL
+• Any slight change only hurts     (∇𝜃𝐸 𝑅 = 0)
+Goal: get close to target
+
+=== PAGE 13/27 ===
+Exploration
+• Local optimum in RL
+• Any slight change only hurts
+Goal: get close to target
+ Goal: run fast
+
+=== PAGE 14/27 ===
+Exploration
+• Local optimum in RL
+• Any slight change only hurts
+• How to force looking for new behaviors?
+• Add randomness (𝜖-greedy, entropy bonus)
+
+=== PAGE 15/27 ===
+Exploration
+• Local optimum in RL
+• Any slight change only hurts
+• How to force looking for new behaviors?
+• Add randomness (𝜖-greedy, entropy bonus)
+• Bonus for new observations (RND)
+Montezuma’s Revenge (Atari)
+
+=== PAGE 16/27 ===
+Exploration
+• Local optimum in RL
+• Any slight change only hurts
+• How to force looking for new behaviors?
+• Add randomness (𝜖-greedy, entropy bonus)
+• Bonus for new observations (RND)
+• Optimism under uncertainty (Rmax, UCB)
+30/100 
+clicks
+17/50 
+clicks
+10/40 
+clicks
+0/2 
+clicks
+Little data, high 
+uncertainty
+
+=== PAGE 17/27 ===
+Exploration
+• Local optimum in RL
+• Any slight change only hurts
+• How to force looking for new behaviors?
+• Add randomness (𝜖-greedy, entropy bonus)
+• Bonus for new observations (RND)
+• Optimism under uncertainty (Rmax, UCB)
+• Use domain knowledge (reward shaping)
+Goal: run fast
+
+=== PAGE 18/27 ===
+Exploration
+• Local optimum in RL
+• Any slight change only hurts
+• How to force looking for new behaviors?
+• Add randomness (𝜖-greedy, entropy bonus)
+• Bonus for new observations (RND)
+• Optimism under uncertainty (Rmax, UCB)
+• Use domain knowledge (reward shaping)
+• Start from a good initial policy (start with supervised / curriculum)
+
+=== PAGE 19/27 ===
+Reward design
+• Wrong reward ⇒ Reward Hacking
+• Reward = user score   ⇒ learning to tell (wrong) fun facts
+• Reward = winning a game ⇒ learning to hack the game code
+
+=== PAGE 20/27 ===
+Reward design
+• Wrong reward ⇒ Reward Hacking
+• Correct reward ⇒ sometimes hard to learn
+• Correct math proof   ⇒ usually 𝑟 = 0 (sparse reward)
+• Run fast                          ⇒ run on head  (local optimum)
+
+=== PAGE 21/27 ===
+Reward design
+• Wrong reward ⇒ Reward Hacking
+• Correct reward ⇒ sometimes hard to learn
+• Reward Shaping: make the reward learnable
+
+=== PAGE 22/27 ===
+Scope & Generalization
+• Optimize per instance (Search)
+• Train via RL on every new instance
+ RL algorithm Solution
+Example: routing problems
+
+=== PAGE 23/27 ===
+Scope & Generalization
+• Optimize per instance (Search)
+• Train via RL on every new instance
+• Generalizing agent
+• Train on many instances
+• Inference on new instances
+• Fast but sensitive to data
+RL algorithm Solution
+Example: routing problems
+RL algorithm Agent
+Trained agent Solution
+Training
+Inference
+
+=== PAGE 24/27 ===
+Scope & Generalization
+• Optimize per instance (Search)
+• Train via RL on every new instance
+• Generalizing agent
+• Train on many instances
+• Inference on new instances
+• Option I: zero-shot
+• Option II: fine-tune (meta-RL)
+RL algorithm Solution
+Example: routing problems
+RL algorithm Agent
+Trained agent Solution
+Training
+Inference
+
+=== PAGE 25/27 ===
+Multi Agent RL:  When you’re not the only agent
+• Competitive
+• Competitors ≈ part of the env…
+→ unless they adapt to you   (adversarial non-stationarity)
+• Goal:   Optimization Equilibrium
+• Cooperative
+• Cooperators ≈ one single agent…
+→ unless info sharing is limited
+• Decentralized policy: Coordination
+
+=== PAGE 26/27 ===
+Other properties
+• Episodes fixed len / varying len / lifelong
+• Time regular steps / irregular / continuous
+• Action space small    / large / continuous / varying
+
+=== PAGE 27/27 ===
+Summary: application drives the algorithm
+• Training framework online / on-policy / off-policy / offline
+• Training bottleneck compute / data
+• Inference bottleneck time / complexity
+• Exploration avoid poor local optima
+• Reward correct / learnable
+• Generalization optimize once / per instance
+• Multi agent equilibrium / coordination

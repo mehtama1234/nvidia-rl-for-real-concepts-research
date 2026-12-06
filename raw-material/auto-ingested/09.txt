@@ -1,0 +1,265 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/09.pdf
+
+=== PAGE 1/17 ===
+RL & Optimization
+
+=== PAGE 2/17 ===
+Motivation
+ML solves an optimization problem
+Now invert the question
+Given an optimization problem, can we learn to solve it?
+2
+Why ML
+
+=== PAGE 3/17 ===
+• Choose order of visits
+• Goal: minimize distance
+• NP-hard problem
+Traveling Salesman Problem (TSP)
+3
+Why ML
+
+=== PAGE 4/17 ===
+Why bring learning into a solver?
+4
+Why ML Why SL
+Classical Algorithms
+Genetic algorithms, local search… - SOTA
+Solve each problem from scratch.
+Supervised learning
+Learn from solver-generated examples.
+Generative models
+Energy-based and diffusion models 
+propose candidates; decoding enforces a 
+tour.
+DIFUSCO · Gaussian edge diffusion · Sun & Yang, NeurIPS 2023
+
+=== PAGE 5/17 ===
+Why optimize the policy with RL?
+5
+Why ML Why SL Why RL
+• Imitation learns from a teacher. Exceeding it needs additional exploration.
+• labelled solutions can be costly to obtain.
+Why RL can help What makes RL expensive
+No labels
+Optimize route cost directly - improvement over 
+a teacher is possible.
+Match the sequential nature of route 
+construction.
+Adapt variants through the environment
+Data-hungry and compute-intensive.
+Long-horizon credit assignment and high-
+variance gradients complicate learning.
+Training can be unstable.
+
+=== PAGE 6/17 ===
+Which RL approach
+6
+Why ML Why SL Why RL Which RL
+Value-based approach
+Learning an exact optimal value function = Solve an NP hard problem in polynomial-time.
+Q-value-based approaches are sensitive to argmax instability when action values are close.
+Small value errors along a long trajectory can compound and destabilize training.
+Policy-gradient approach
+Learn the next decision directly
+May still need value approximation (critic)
+Critic-free workaround: a sampled (group-relative) rollout baseline (GRPO)
+Other workarounds…
+
+=== PAGE 7/17 ===
+• TSP + limited vehicle capacity
+• Need multiple vehicles
+• Goal: first minimize #vehicles, then minimize distance
+  
+  
+  
+  
+   
+    
+    
+    
+ 
+  
+ 
+ 
+  
+  
+   
+    
+  
+  
+ 
+ 
+  
+ 
+  
+  
+  
+  
+  
+  
+  
+  
+Capacitated Vehicle Routing Problem (CVRP)
+7
+
+=== PAGE 8/17 ===
+• TSP + limited vehicle capacity
+• U.S. freight transportation costs > $1,000B
+• 1% saving is worth over $10B
+• Addressed by NVIDIA’s cuOpt
+  
+  
+  
+  
+   
+    
+    
+    
+ 
+  
+ 
+ 
+  
+  
+   
+    
+  
+  
+ 
+ 
+  
+ 
+  
+  
+  
+  
+  
+  
+  
+  
+Vehicle Routing Problem (VRP)
+8
+
+=== PAGE 9/17 ===
+• Reward:
+• − Distance traveled
+• − Penalty on every new vehicle (depot visit)
+Nazari et al., Reinforcement Learning for Solving the Vehicle Routing Problem, NeurIPS 2018
+RL for VRP: · Problem Formulation
+9
+
+=== PAGE 10/17 ===
+• Data:
+• Generate problem instances for training
+• Test on new instances
+• Model:   Graph Neural Network   /   Attention Model
+• RL algorithm:   Policy Gradient (REINFORCE / PPO)
+𝜃𝑘+1 ← 𝜃𝑘 + 𝛼 ⋅ 𝛻 𝑙𝑜𝑔 𝜋𝜃𝑘 𝑠, 𝑎 ⋅ 𝑅𝑡:𝑇 − 𝑉𝜙𝑘 𝑠
+learning 
+rate
+probability to 
+choose 𝑎
+Return from 𝑠 Predicted return 
+from 𝑠
+Model update: Policy Gradient
+•  𝑅 > 𝑉 𝑠  ⇒ 𝑎 was beneficial ⇒  increase 𝜋𝜃 𝑠, 𝑎  next timed:3
+demand:4
+d:1 d:9
+demand:6
+d:5
+Depot
+d:7d:4
+Route 
+1
+Route 2
+RL for VRP: · Algorithm
+12
+
+=== PAGE 11/17 ===
+Does a trained RL model beat a SOTA solver?
+13
+No. But sometimes it does.
+Why?
+Smaller problems
+Shorter runtime
+Exotic setups
+Long trajectories (Reward 
+association problem)
+Poor critic / baseline 
+& Small gaps
+A single decision can ruin a 
+whole solution
+
+=== PAGE 12/17 ===
+• Current SOTA: Genetic Algorithms (GA)
+• Start with random solutions and improve them iteratively
+• Solve every instance from scratch
+RL for VRP: · How to actually improve SOTA?
+14
+
+=== PAGE 13/17 ===
+• Current SOTA: Genetic Algorithms (GA)
+• Start with random solutions and improve them iteratively
+• Solve every instance from scratch
+• EARLI: Evolutionary Algorithm with RL Initialization
+• Use RL to generate initial solutions  (leverage data)
+• Use GA to improve solutions  (leverage compute)
+Greenberg et al., Accelerating Vehicle 
+Routing via AI-Initialized Genetic 
+Algorithms, 2025
+RL for VRP: · How to actually improve SOTA?
+15
+
+=== PAGE 14/17 ===
+• On-policy RL: how to simulate data?
+• Simulation is different from real problems
+• Solution: derive problems from real delivery data
+• Data bottleneck: compute
+• Solution: efficient data collection
+• Parallelize both environment (VRP simulation) & policy (neural network)
+• Reward shaping
+• Vehicle penalty = sparse reward
+• Penalty may come hundreds of steps later
+• Solution: penalize unused capacity
+Real delivery data in Rio de 
+Janeiro
+Capacity penalty improves 
+vehicles-vs-cost tradeoff
+RL for VRP: · Challenges we met
+16
+
+=== PAGE 15/17 ===
+• 256 instances X 500 customers in Brazil
+• Accelerating SOTA solvers
+• Code available on GitHub
+10x
+GA with different initialization methods
+EARLI: · Same costs – much faster
+17
+
+=== PAGE 16/17 ===
+EARLI improves various solvers beyond cuOpt EARLI generalizes to new distributions
+EARLI can learn even with few training instances
+EARLI: · Same costs – much faster
+18
+
+=== PAGE 17/17 ===
+Optimization is a great test-bed for ideas
+19C
+0 1 0 1 1 0
+0 0 0 1 0 0
+An action is flipping 
+a few bits
+{ }
+Fast, easy to 
+implement
+1% $ Immense economic value
+Fundamental questions
+1 How to incorporate time / compute into the 
+ML formalism?
+2
++
+Solved NP-hard problems
+Generalization
+Polynomial average time?

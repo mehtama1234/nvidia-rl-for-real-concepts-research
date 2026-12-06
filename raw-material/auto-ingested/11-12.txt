@@ -1,0 +1,1165 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/11-12.pdf
+
+=== PAGE 1/85 ===
+Reinforcement Learning
+in Large Language Models
+Lior Shani
+
+=== PAGE 2/85 ===
+Roadmap
+• Training Language Models
+• Pre-training (MLE)→ Post-training (SFT & RL)
+• RL from Human Feedback (RLHF)
+• KL Regularization, Reward Models & Hacking, DPO, and Preference-Based RL (Nash-MD)
+• RL with Verifiable Rewards (RLVR)
+• Verifiable Rewards, Critique & Rubrics, Emergent Reasoning (DeepSeek-R1), and KL Revisited
+• Credit Assignment in LLMs
+• Bandit vs. MDP, Value Baselines, PRMs vs. ORMs, Multiple Rollouts, and GRPO
+• Beyond Vanilla RL
+• ReST, DAPO, MaxRL (pass@k), Test-Time Compute Scaling, and On-Policy Distillation
+• Multi-turn & Agentic RL
+• Conversation Preferences (MTPO), Multi-turn Credit Assignment, ReAct/Reflexion, and Open Questions
+Reinforcement Learning in LLMs — Lior Shani 2 / 81
+
+=== PAGE 3/85 ===
+Training Language Models
+
+=== PAGE 4/85 ===
+Pre-training
+A language model is a machine that predicts probabilities over a vocabulary
+• Goal:
+• Model the human language/knowledge as a whole
+• Learn a distribution of the textual world
+• How? Pretraining:
+• Crawl the whole open-source human corpus (∼ 10T Tokens)
+• Train a model using supervised learning loss (next slides)
+• Comments:
+• Mathematically this is supervised learning, but it is referred to as self-supervised
+• In practice, things are a bit more involved, but this is the main picture
+Reinforcement Learning in LLMs — Lior Shani 4 / 81
+
+=== PAGE 5/85 ===
+Architecture
+• Auto-regressive LLMs predict next-token probabilities:
+• xt : the vocabulary token at position t
+• pθ: the language model
+• x<t = (x1,··· , xt−1): the sequence up to t (excluding)
+• Predicts pθ(xt | x<t ) for all tokens xt in the vocabulary
+• Architecture:
+• A transformer-based autoregressive decoder-only model
+original post
+Reinforcement Learning in LLMs — Lior Shani 5 / 81
+
+=== PAGE 6/85 ===
+Learning the Language Model
+• Objective:
+• Supervised learning loss (MLE)
+• Minimize cross-entropy for all tokens xt :
+− log pθ(xt | x<t )
+• Teacher-forcing:
+• The whole sequence is used both for input and target
+original post
+Reinforcement Learning in LLMs — Lior Shani 6 / 81
+
+=== PAGE 7/85 ===
+Post-training: From a Language Model to an Agent
+The pretrained model is fine-tuned for the required behavior
+• Conceptually:
+• Pre-training: distribution of the textual world
+• Post-training: policy / agent
+• Phases:
+• SFT (Supervised Fine-Tuning)
+• Behavior Cloning
+• Examples of how the agent should act/answer for a given context/query
+• RL (Reinforcement Learning)
+• Teacher Model distillation is sometimes used
+Reinforcement Learning in LLMs — Lior Shani 7 / 81
+
+=== PAGE 8/85 ===
+RL from Human Feedback (RLHF)
+
+=== PAGE 9/85 ===
+Regularization
+• Vanilla RL starts from scratch
+• Random LLM initialization will lead us nowhere due to high dimensionality
+• How can we continue learning on top of a pretrained model?
+• Alternative A: Just do RL on top of the model
+• Issue: post-training tasks are not as wide as pre-training =⇒ we might lose model capability
+• Alternative B: Regularization
+• KL-loss with respect to the model at step 0 (pretrained/std model)
+• Similar to what’s done in offline RL / imitation learning instantiation: Improve but stay close
+• TD3+BC
+• BRAC: max
+πθ
+E(s,a,r,s′)∼D
+[︂
+Ea′′∼πθ (·|s)[Qψ(s, a′′)]−αˆD (︁ πθ(·| s),πb(·| s) )︁]︂
+• BC+SAC: Es,a∼π[Q(s, a) +H(π(·| s))] +λEs,a∼D[logπ(a| s)]
+Reinforcement Learning in LLMs — Lior Shani 9 / 81
+
+=== PAGE 10/85 ===
+Preferences Feedback
+RL relies on optimizing a reward
+• Problem: Reward specification is hard
+• Solution: Collect preferences data
+Reinforcement Learning in LLMs — Lior Shani 10 / 81
+
+=== PAGE 11/85 ===
+Reinforcement Learning from Human Feedback
+Reinforcement Learning in LLMs — Lior Shani 11 / 81
+
+=== PAGE 12/85 ===
+RLHF: Preference Data
+Data structure:
+• A context (task) x
+• Two alternative generations (episodes) y1, y2
+• Label: Which is preferred of the two?
+Important:
+• Generations should be on-policy
+Stiennon et al. (2020)
+Reinforcement Learning in LLMs — Lior Shani 12 / 81
+
+=== PAGE 13/85 ===
+Reinforcement Learning from Human Feedback (RLHF)
+1. Collect Preferences Data
+• Gather human preference comparisons over pair-wise model outputs.
+2. Learn Reward Model r(x, y)
+• Bradley-Terry Model Assumption (preferences fit underlying rewards):
+P(y≻ y′| x) = 1
+1 + exp
+(︁
+r(x, y′)− r(x, y) )︁ =σ
+(︁
+r(x, y)− r(x, y′) )︁
+• Cross-Entropy Loss (optimizes reward gradient):
+loss(rθ) =−E(x,y0,y1,i)∼D
+[︂
+logσ
+(︁
+rθ(x, yi )− rθ(x, y1−i )
+)︁]︂
+3. Optimize Policy Using Vanilla RL
+R(x, y) = rθ(x, y)−β log
+[︂
+πRL ϕ (y| x)/πSFT(y| x) ]︂
+Reinforcement Learning in LLMs — Lior Shani 13 / 81
+
+=== PAGE 14/85 ===
+RLHF Empirical Evidence
+Reinforcement Learning in LLMs — Lior Shani 14 / 81
+
+=== PAGE 15/85 ===
+RLHF Empirical Evidence: Scaling & Overoptimization
+Reinforcement Learning in LLMs — Lior Shani 15 / 81
+
+=== PAGE 16/85 ===
+Classifier-Based Reward Model
+• Same methodology for any classification-based reward model
+Factually Consistent Summarization via Reinforcement Learning with Textual Entailment Feedback (Roit et al., 2022)
+Reinforcement Learning in LLMs — Lior Shani 16 / 81
+
+=== PAGE 17/85 ===
+Reward Hacking
+• Goodhart’s Law: “When a measure becomes a target, it ceases to be a good measure”
+• Policy optimizes the proxy reward instead of the true reward, hurting generalization
+• Unconstrained extrapolation
+• The reward model assigns rewards even in low-confidence, out-of-distribution regions
+• Spurious correlations: Reward models capture superficial patterns in training data
+• E.g., length bias: lengthy responses look smarter and are preferred
+• Penalizing length yields overly short responses that omit key information
+• Sim-to-real gap
+• In simulated environments, models exploit unrealistic simulator quirks that fail in reality
+Reinforcement Learning in LLMs — Lior Shani 17 / 81
+
+=== PAGE 18/85 ===
+Mitigating Reward Hacking: Ensembles & Pessimism
+• Reward Model Ensembles (Coste et al., 2023)
+• Train an ensemble{r1,..., rk } and optimize a conservative reward objective:
+• Worst-Case (WCO): mini ri (x, y) or Uncertainty-Weighted (UWO): ¯r(x, y)−λ Vari
+(︁
+ri (x, y)
+)︁
+• Ensembles Mitigate, But Do Not Eliminate Hacking (Eisenstein et al., 2023)
+• Reward models are underspecified OOD; pre-training diversity helps more than fine-tuning diversity
+• Ensembles still fail when all members share systematic biases (e.g., length or formatting heuristics)
+• Pessimistic Preference / Reward Optimization (P3O / PRPO) (Gupta et al., 2025)
+• Standard KL regularization penalizes policy drift blindly, independent of data coverage
+• Optimizes against the worst-case reward/preference model consistent with offline dataD
+Reinforcement Learning in LLMs — Lior Shani 18 / 81
+
+=== PAGE 19/85 ===
+Offline RLHF: Direct Preference Optimization
+• Offline approach for learning from preferences
+• Does not require sampling with a model
+• Can re-use SFT pipelines
+• Much cheaper to run
+• No need to learn a reward / preference model
+Reinforcement Learning in LLMs — Lior Shani 19 / 81
+
+=== PAGE 20/85 ===
+Direct Preference Optimization: Derivation
+• The RLHF objective: max
+πθ
+Ex∼D, y∼πθ(y|x)
+[︁
+rϕ(x, y)
+]︁
+−βDKL
+[︁
+πθ(y| x)∥πref (y| x)
+]︁
+• Can be solved in closed form: πr (y| x) = 1 Z (x) πref (y| x) exp (︃ 1 β r(x, y) )︃
+• Simple algebra: r(x, y) =β log πr (y| x) πref (y| x) +β log Z (x)
+• By Bradley-Terry: p∗(y1 ≻ y2 | x) =σ (︁ r∗(x, y1)− r∗(x, y2) )︁
+• Plugging in the reward: p∗(y1 ≻ y2 | x) = 1
+1 + exp
+(︂
+β log π∗(y2|x) πref (y2|x) −β log π∗(y1|x) πref (y1|x) )︂
+• MLE gives the following loss:
+LDPO(πθ;πref ) =−E(x,yw ,yl )∼D
+[︃
+logσ
+(︃
+β log πθ(yw | x) πref (yw | x) −β log πθ(yl | x) πref (yl | x) )︃]︃
+Reinforcement Learning in LLMs — Lior Shani 20 / 81
+
+=== PAGE 21/85 ===
+Direct Preference Optimization: Analysis
+• Loss:
+LDPO(πθ;πref ) =−E(x,yw ,yl )∼D
+[︃
+logσ
+(︃
+β log πθ(yw | x) πref (yw | x) −β log πθ(yl | x) πref (yl | x) )︃]︃
+• What happens? (Gradient Analysis)
+∇θLDPO(πθ;πref ) =−βE(x,yw ,yl )∼D
+[︃
+σ
+(︁
+ˆrθ(x, yl )− ˆrθ(x, yw )
+)︁
+⏞ ⏟⏟ ⏞
+higher weight when reward estimate is wrong
+[︂
+∇θ logπ(yw | x)⏞ ⏟⏟ ⏞
+increase likelihood of yw
+− ∇θ logπ(yl | x)⏞ ⏟⏟ ⏞
+decrease likelihood of yl
+]︂]︃
+where ˆrθ(x, y) =β log πθ(y|x) πref (y|x) .
+Reinforcement Learning in LLMs — Lior Shani 21 / 81
+
+=== PAGE 22/85 ===
+Direct Preference Optimization (DPO, Rafailov et al. 2024)
+• Offline approach for learning from preferences
+• Does not require sampling with a model
+• Can re-use SFT pipelines; much cheaper to run
+• No need to learn a reward/preferences model
+• Issues:
+• The preferences are measured with respect to the initial model or data
+• Teacher-forcing / Off-policy:
+• The signal does not evolve with the policy
+• The policy is frozen from the algorithm’s perspective
+• Assumes regularization to the base model
+• Relies on the Bradley-Terry assumption
+Reinforcement Learning in LLMs — Lior Shani 22 / 81
+
+=== PAGE 23/85 ===
+SimPO: Simple Preference Optimization (Meng et al., 2024)
+• DPO without anchor regularization:
+LSimPO(πθ) =−E(x,yw ,yl )∼D
+[︃
+logσ
+(︃ β
+|yw | logπθ(yw | x)− β |yl | logπθ(yl | x)−γ )︃]︃
+• Key changes:
+• Length-normalized log-likelihood replaces reference model ratio
+• Replaces the anchor regularization with a fixed target reward marginγ > 0
+Reinforcement Learning in LLMs — Lior Shani 23 / 81
+
+=== PAGE 24/85 ===
+Why Preference-Based RL?
+Vanilla RLHF: Learn a reward from preferences
+• However:
+• Data is made of preferences and not scores!
+• Reward model can be misspecified (Bradley-Terry assumption)
+• Human preference is not always captured by a scalar reward
+max
+π
+min
+π′
+E
+[︁
+P(y≻ y′| x) ⃓⃓ y∼π, y′∼π′]︁
+Instead, learn directly from preferences:
+• Find a policy which is preferred over any other policy (Nash Equilibrium).
+Reinforcement Learning in LLMs — Lior Shani 24 / 81
+
+=== PAGE 25/85 ===
+Problems with Reward Model
+• Cannot capture non-transitive preferences:
+• A≻ B≻ C≻ A (Rock-Paper-Scissors cycle)
+• Maximizing Elo̸= maximizing win rate:
+• Constrained setting:π(y1) = 2π(y2)
+• Elo-optimal policy:π∗ R = ( 2 3 , 1 3 , 0) • Preference-optimal policy:π∗ P = (0, 0, 1) beatsπ∗ R :
+P(π∗ P≻π∗ R ) =P(y3 ≻ y1)· 2 3 +P(y3 ≻ y2)· 1 3 = 50 99 > 1 2
+P(y≻ y′) y = y1 y = y2 y = y3
+y′ = y1 1/2 9/10 2/3
+y′ = y2 1/10 1/2 2/11
+y′ = y3 1/3 9/11 1/2
+Reinforcement Learning in LLMs — Lior Shani 25 / 81
+
+=== PAGE 26/85 ===
+Problems with Reward Model
+Setup: Cyclic Population Preferences
+• Groups: A, B, C Actions:{1, 2, 3}
+• Near-uniform population:
+• P(A) = 1 3 −ε • P(B) = P(C) = 1 3 + ε 2
+• Cyclic preferences (0.5 otherwise):
+• Group A: prefers 2≻ 1
+• Group B: prefers 1≻ 3
+• Group C: prefers 3≻ 2
+RLHF Collapse vs. Nash Equilibrium
+• Aggregate preference:
+Pε = ( 1 3 −ε)PA + ( 1 3 + ε 2 )(PB + PC)
+• Standard RLHF (Problem):
+• Collapses deterministically to Action 1 just
+because Group A is slightly smaller
+• Nash Equilibrium (Optimal):
+• π∗ = ( 1 3 + ε 2 , 1 3 + ε 2 , 1 3 −ε) • Preserves policy diversity across groups!
+Reinforcement Learning in LLMs — Lior Shani 26 / 81
+
+=== PAGE 27/85 ===
+Preference-Based RL
+• Mathematical definition:
+P(π≻π′) def = Ex∼ρ Ey∼π(·|x), y′∼π′(·|x) [︁ P(y≻ y′| x) ]︁
+• Objective:
+• Find a policy that is preferred over any other policy:
+π∗ def = arg max
+π
+min
+π′
+P(π≻π′)
+• Min-max zero-sum game between two policies
+Reinforcement Learning in LLMs — Lior Shani 27 / 81
+
+=== PAGE 28/85 ===
+Direct Preference Optimization: Beyond Bradley-Terry
+• DPO relies on the reward assumption:
+max
+πθ
+Ex∼D, y∼πθ(y|x)
+[︁
+rϕ(x, y)
+]︁
+−βDKL
+[︁
+πθ(y| x)∥πref (y| x)
+]︁
+• Vanilla RL maximizes rewards — so we needed to convert preferences to rewards
+• What if we instead operate directly on preferences? (ΨPO, Azar et al. 2023)
+max
+π
+E x∼ρ
+y∼π(·|x)
+y′∼µ(·|x)
+[︁
+Ψ(p∗(y≻ y′| x)) ]︁ −τDKL(π∥πref )
+• Can be shown as a more general case than DPO (Ψ(q) = log q 1−q )
+• Identity Preference Optimization (IPO): directly optimize preferences (Ψ(q) = q):
+max
+π
+p∗ ρ(π≻µ)−τDKL(π∥πref )
+Reinforcement Learning in LLMs — Lior Shani 28 / 81
+
+=== PAGE 29/85 ===
+Online Preference Optimization & Nash-MD
+• From Offline to Online Preferences (Calandriello et al., 2024; Guo et al., 2024):
+• Offline DPO/IPO suffers from distribution shift asπθ drifts away from the static dataset
+• Online fix: Sample y, y′∼πθ(·| x) on-policy and score with a preference modelP(y≻ y′| x)
+• Nash Learning from Human Feedback (Nash-MD) (Munos et al., 2024):
+• Solve the KL-regularized minimax game (staying close to anchorµ):
+max
+π
+min
+π′
+P(π≻π′)−αDKL(π∥µ) +αDKL(π′∥µ)
+• Key Idea (Self-Play Mirror Descent): Improveπt+1 againstπt while staying close toµ andπt :
+πt+1(·| x) = arg max π ηt P(π≻πt | x)−αηt DKL(π∥µ)[x]− (1−αηt )DKL(π∥πt )[x]
+• Converges to the unique Nash equilibrium — we will cover the full algorithm & analysis in Multi-turn RL!
+Reinforcement Learning in LLMs — Lior Shani 29 / 81
+
+=== PAGE 30/85 ===
+RL with Verifiable Rewards
+
+=== PAGE 31/85 ===
+Rewards
+• Human feedback:
+• Heuristic on Goldens
+• Preferences (alignment)
+• Thumbs-up / Thumbs-down
+• Verifiable:
+• Math / Coding / Information Seeking
+Reinforcement Learning in LLMs — Lior Shani 31 / 81
+
+=== PAGE 32/85 ===
+Rewards
+• Human feedback is used for soft-tasks where success is hard to capture
+• Verifiable tasks allow for a more consistent reward (math/coding)
+Can we have verifiable rewards for soft-tasks?
+• Critique-Based (LLM-as-a-Judge):
+• Generative: Judge produces a Chain-of-Thought critique before scoring to improve accuracy
+• Rubrics: Decompose open-ended quality into explicit, verifiable checklist criteria
+Reinforcement Learning in LLMs — Lior Shani 32 / 81
+
+=== PAGE 33/85 ===
+RLVR & Emergent Reasoning (OpenAI o1, 2024; DeepSeek-R1, 2025)
+• Pure RL on Verifiable Rewards (DeepSeek-R1-Zero):
+• Train directly with RL using binary rule-based rewards (accuracy + format), without PRM or SFT
+• Thinking time (CoT length) naturally scales up during training as the model tackles harder problems
+• Emergent Test-Time Reasoning Behaviors:
+• Spontaneous self-verification, backtracking, and reflection (“Wait, let me re-evaluate. . . ”)
+• Shifts compute from model parameters to test-time thinking tokens
+• Practical Multi-Stage Recipe (DeepSeek-R1) — fixes R1-Zero’s readability & language mixing:
+1. Cold-start SFT: Fine-tune on a small set of curated, readable long-CoT examples
+2. Reasoning RL: RL on verifiable tasks (math, code, logic) + language consistency reward
+3. Rejection Sampling SFT: Filter correct RL rollouts and combine with general SFT data
+4. Hybrid RL: Final RL stage combining verifiable rewards (reasoning) and RLHF (general tasks)
+Reinforcement Learning in LLMs — Lior Shani 33 / 81
+
+=== PAGE 34/85 ===
+Regularization Revisited
+• Is anchor regularization still needed?
+• Anchor can be seen as a way not to diverge from the original model
+• Some variants remove anchor regularization (e.g., SimPO, DAPO)
+• This is an open discussion:
+• Preference vs. Verifiable: Verifiable rewards are harder to hack than learned reward models
+• If using PPO / trust-region / step-wise KL regularization, the updates are still proximal
+Reinforcement Learning in LLMs — Lior Shani 34 / 81
+
+=== PAGE 35/85 ===
+Credit Assignment in LLMs
+
+=== PAGE 36/85 ===
+Auto-regressive Models and RL
+• So far we learned about RLHF — Is it truly RL?
+• Single-turn:
+• Model generates a sequence of actions; no external environment
+• Actually a contextual bandit problem!
+• The true action is the whole generation; autoregression is just a modeling choice
+• However, language is indeed causal, and CoT can be seen as compute
+• Credit assignment is still an issue:
+• How to attribute the reward to different parts of the sequence?
+• Especially important when Chain-of-Thought (CoT) is used.
+Reinforcement Learning in LLMs — Lior Shani 36 / 81
+
+=== PAGE 37/85 ===
+Value Baseline in LLMs
+• Value is fundamental in RL:
+• Handles credit assignment
+• Advantage reduces variance (REINFORCE with baseline)
+• Learning value in LLMs:
+• A language model outputs tokens
+• Can remove the unembedding head and create a new scalar value head following the representation
+• Problems:
+• No value pretraining
+• Hard to train accurately at LLM scale
+Reinforcement Learning in LLMs — Lior Shani 37 / 81
+
+=== PAGE 38/85 ===
+Outcome vs. Process Reward Models (ORMs vs. PRMs)
+• Outcome Reward Models (ORMs):
+• Score only the final response R(x, y) =⇒ sparse credit assignment over long Chain-of-Thought
+• Model can reach the right final answer via flawed intermediate reasoning (false positives)
+• Process Reward Models (PRMs) (Lightman et al., 2023; Wang et al., 2024):
+• Score each intermediate reasoning step r(x, y≤k ) to provide dense step-level credit
+• Trained via human step annotations or automated Monte-Carlo rollouts from step k
+• Why PRMs Are Challenging in Large-Scale RL:
+• Expensive to label (requires many rollouts per step) and hard to define step boundaries
+• Vulnerable to step-level reward hacking (e.g., generating trivial or repetitive steps)
+Reinforcement Learning in LLMs — Lior Shani 38 / 81
+
+=== PAGE 39/85 ===
+Single Prompt, Multiple Rollouts
+• Academic RL:
+• Overfitting: see only a single domain many times until convergence
+• RL for LLMs (Meta-RL):
+• Generalization: We want to be good at unseen problems (prompts)
+• Practical solution: Sample N candidate solutions for each prompt
+• We see more than a single solution
+• Solutions are generated in parallel — no environment state transition across rollouts
+• Comparison is important: understanding what is good builds on comparing to alternatives
+• Enables shallow exploration to find and teach the policy to differentiate between good and bad solutions
+• Should we see a prompt more than once?
+• Naively, solving complex problems requires many repetitions
+• Practically, generalization allows working once (or few times) on each prompt
+Reinforcement Learning in LLMs — Lior Shani 39 / 81
+
+=== PAGE 40/85 ===
+GRPO: Group Relative Policy Optimization (Shao et al., 2024)
+• Sample G generations per prompt
+• Monte-Carlo estimate of the advantage
+(normalized by std):
+Ai =
+ri − mean
+(︁
+{r1, r2,··· , rG}
+)︁
+std
+(︁
+{r1, r2,··· , rG}
+)︁
+• Comments:
+• Baseline is estimated just at the prompt level
+• Credit assignment for later tokens is not truly
+addressed
+• In RLHF, std-normalizing helps in scaling the
+advantage
+• Zero-variance prompts do not get any signal!
+Reinforcement Learning in LLMs — Lior Shani 40 / 81
+
+=== PAGE 41/85 ===
+GRPO: Empirical Performance (Shao et al., 2024)
+Reinforcement Learning in LLMs — Lior Shani 41 / 81
+
+=== PAGE 42/85 ===
+Beyond Vanilla RL
+
+=== PAGE 43/85 ===
+Naive RL: Recursive Improvement (ReST)
+• See Reinforced Self-Training (ReST) for Language Modeling (Gulcehre et al., 2023)
+A repetitive two-phase algorithm:
+• Grow:
+• Sample data out of the current policy
+• Possible to sample N generations per prompt, or just a single one
+• Improve:
+• Filter data according to reward signal and thresholdτ:
+F(x, y;τ) = IR(x,y)>τ
+• Use a loss for training on the selected examples:
+J(θ) = E(x,y)∼Dg
+[︁
+F(x, y;τ)L(x, y;θ)
+]︁
+• Usually just SFT (negative log-likelihood) on the filtered examples
+Reinforcement Learning in LLMs — Lior Shani 43 / 81
+
+=== PAGE 44/85 ===
+Naive RL: Recursive Improvement (Results)
+• Reinforced Self-Training (ReST) for Language Modeling (2023) — iterative Grow & Improve stages:
+Reinforcement Learning in LLMs — Lior Shani 44 / 81
+
+=== PAGE 45/85 ===
+DAPO: Tweaking the RL Pipeline and Algorithm (1/4) (Yu et al., 2025)
+JDAPO (θ) = E(q,a)∼D,{oi }G i=1∼πθold (·|q)
+[︃
+1
+∑︁G
+i=1
+|oi |
+G∑︂
+i=1
+|oi |∑︂
+t=1
+min
+(︁
+ri,t (θ)ˆAi,t , clip
+(︁
+ri,t (θ), 1−εlow , 1 +εhigh
+)︁
+ˆAi,t
+)︁]︃
+s.t. 0<
+⃓⃓{oi | is_equivalent(a, oi )} ⃓⃓< G, ri,t (θ) = πθ(oi,t | q, oi,<t ) πθold (oi,t | q, oi,<t ) , ˆAi,t = Ri − mean({Ri }G i=1) std({Ri }G i=1)
+• Remove anchor regularization (no KL penalty):
+• On verifiable tasks, KL regularization toπref is not necessarily needed, as the reward is grounded and
+verifiable.
+Reinforcement Learning in LLMs — Lior Shani 45 / 81
+
+=== PAGE 46/85 ===
+DAPO: Tweaking the RL Pipeline and Algorithm (2/4) (Yu et al., 2025)
+JDAPO (θ) = E(q,a)∼D,{oi }G i=1∼πθold (·|q)
+[︃
+1
+∑︁G
+i=1
+|oi |
+G∑︂
+i=1
+|oi |∑︂
+t=1
+min
+(︁
+ri,t (θ)ˆAi,t , clip
+(︁
+ri,t (θ), 1−εlow , 1 +εhigh
+)︁
+ˆAi,t
+)︁]︃
+s.t. 0<
+⃓⃓{oi | is_equivalent(a, oi )} ⃓⃓< G, ri,t (θ) = πθ(oi,t | q, oi,<t ) πθold (oi,t | q, oi,<t ) , ˆAi,t = Ri − mean({Ri }G i=1) std({Ri }G i=1)
+• Asymmetric clipping “CLIP-HIGHER”:
+• Vanilla PPO uses a single clipping thresholdε
+• This implies that tokens with higher probability are less
+constrained
+• For tokens with small probability, increasing the probability
+becomes challenging (entropy collapse)
+Reinforcement Learning in LLMs — Lior Shani 46 / 81
+
+=== PAGE 47/85 ===
+DAPO: Tweaking the RL Pipeline and Algorithm (3/4) (Yu et al., 2025)
+JDAPO (θ) = E(q,a)∼D,{oi }G i=1∼πθold (·|q)
+[︃
+1
+∑︁G
+i=1
+|oi |
+G∑︂
+i=1
+|oi |∑︂
+t=1
+min
+(︁
+ri,t (θ)ˆAi,t , clip
+(︁
+ri,t (θ), 1−εlow , 1 +εhigh
+)︁
+ˆAi,t
+)︁]︃
+s.t. 0<
+⃓⃓{oi | is_equivalent(a, oi )} ⃓⃓< G, ri,t (θ) = πθ(oi,t | q, oi,<t ) πθold (oi,t | q, oi,<t ) , ˆAi,t = Ri − mean({Ri }G i=1) std({Ri }G i=1)
+• Dynamic Sampling:
+• With GRPO, prompt accuracy 0 or 1 means
+zero advantage
+• This issue increases during training
+• These samples should be removed for training stability,
+so all batches have effective gradients
+Reinforcement Learning in LLMs — Lior Shani 47 / 81
+
+=== PAGE 48/85 ===
+DAPO: Tweaking the RL Pipeline and Algorithm (4/4) (Yu et al., 2025)
+JDAPO (θ) = E(q,a)∼D,{oi }G i=1∼πθold (·|q)
+[︃
+1
+∑︁G
+i=1
+|oi |
+G∑︂
+i=1
+|oi |∑︂
+t=1
+min
+(︁
+ri,t (θ)ˆAi,t , clip
+(︁
+ri,t (θ), 1−εlow , 1 +εhigh
+)︁
+ˆAi,t
+)︁]︃
+s.t. 0<
+⃓⃓{oi | is_equivalent(a, oi )} ⃓⃓< G, ri,t (θ) = πθ(oi,t | q, oi,<t ) πθold (oi,t | q, oi,<t ) , ˆAi,t = Ri − mean({Ri }G i=1) std({Ri }G i=1)
+• Token-wise loss:
+• Normalize across total generated tokens ∑︁G i=1 |oi | (rather than averaging per response first)
+Reinforcement Learning in LLMs — Lior Shani 48 / 81
+
+=== PAGE 49/85 ===
+Training vs. Inference
+A task with verifiable binary rewards
+• In GRPO:
+• Generation: k rollouts for Monte-Carlo value estimation
+• Optimization: optimizing pass@1 (regular RL)
+• Optimizing pass@k would help to improve exploration & training
+• Optimizing pass@1 is our actual goal for single-sample inference
+Reinforcement Learning in LLMs — Lior Shani 49 / 81
+
+=== PAGE 50/85 ===
+MaxRL: Maximum Likelihood RL (Tajwar et al., 2026)
+• What if we try to optimize success as in SFT (Maximum Likelihood)?
+∇θJRL = Ex∼ρ
+[︁
+∇θpθ(x)
+]︁
+∇θJML = Ex∼ρ
+[︁
+∇θ log pθ(x)
+]︁
+= Ex∼ρ
+[︃ 1
+pθ(x) ∇θpθ(x)
+]︃
+• pθ(x) denotes the probability of success on prompt x (not the policy itself!)
+• You can think of the policy mθ(z| x) as a latent variable generator:
+pθ(y| x) =
+∑︂
+z∈Z
+mθ(z| x) I{f (z) = y}
+Reinforcement Learning in LLMs — Lior Shani 50 / 81
+
+=== PAGE 51/85 ===
+MaxRL: Taylor Expansion & Estimator
+• Let’s do a Taylor expansion:
+JML(x) = log p =−
+∞∑︂
+k=1
+(1− p)k
+k =−
+∞∑︂
+k=1
+fail@k(x)
+k
+• Optimization tries to maximize all pass@k:
+∇θJML(x) =
+∞∑︂
+k=1
+1
+k ∇θpass@k(x)
+• Interpolates between training (pass@k) and test (pass@1)
+• Replacement for GRPO:
+• Instead of dividing by the STD, divide by K = Nˆr(x), the number of successes
+• The rarer the success, the higher the gradient weight:
+ˆg(x)←
+⎧
+⎪⎨
+⎪⎩
+1
+Nˆr(x)
+N∑︂
+j=1
+(︁
+rj − ˆr(x) )︁ Sj , ˆr(x)> 0,
+0, otherwise
+where Si :=∇θ log mθ(zi | x)
+Reinforcement Learning in LLMs — Lior Shani 51 / 81
+
+=== PAGE 52/85 ===
+MaxRL: Scaling Difference & Results
+• The prompt-level gradient weight scaling difference:
+RL GRPO MaxRL (T ) ML
+w(p) 1 1√︁
+p(1− p)
+1− (1− p)T
+p
+1
+p
+• GRPO is better than baseline on pass@1, but lower on pass@N for big N
+• MaxRL is always superior to the baseline as it jointly optimizes pass@k for all k
+Reinforcement Learning in LLMs — Lior Shani 52 / 81
+
+=== PAGE 53/85 ===
+Test-Time Compute & Inference-Time Scaling (Snell et al., 2024)
+• Trading Inference Compute for Performance:
+• Allocate more test-time FLOPs on hard prompts instead of only scaling model parameters
+• Two Axes of Test-Time Scaling:
+• Parallel Sampling (pass@k→ pass@1): Best-of-N with a verifier/reward model, or Majority Voting
+• Sequential Revision & Search: Long internal CoT trace, iterative refinement, or tree search (MCTS)
+• Closing the Loop — Distilling Test-Time Compute Back into the Policy:
+• Use expensive inference-time search / Best-of-N as a teacher to improve single-sampleπθ
+• Best-of-N Distillation (BOND) (Sessa et al., 2024): Trainπθ to match the Best-of-N distribution on-policy
+Reinforcement Learning in LLMs — Lior Shani 53 / 81
+
+=== PAGE 54/85 ===
+On-Policy Distillation: Teacher vs. Student
+• Teacher–Student: A larger teacher pT trains a smaller, faster student pθ S
+• Supervised Distillation (Teacher Forcing):
+• Imitate teacher on fixed data =⇒ train–inference mismatch
+LSD(θ) = E(x,y)∼(X,Y )
+[︁
+DKL(pT ∥ pθ S)(y| x) ]︁
+• On-Policy Distillation (GKD, Agarwal et al., 2024):
+• Student generates its own rollouts and gets teacher feedback on its mistakes
+LOD(θ) = Ex∼X, y∼pθ S(·|x)
+[︁
+D(pT ∥ pθ S)(y| x) ]︁
+Reinforcement Learning in LLMs — Lior Shani 54 / 81
+
+=== PAGE 55/85 ===
+Multi-turn & Agentic RL
+
+=== PAGE 56/85 ===
+The LLM Evolution: From Answers to Agents
+Three Generations of LLM Capabilities:
+1. Single-Turn Generation: Directly map a prompt to a final answer in a single pass
+2. Internal Reasoning (Chain-of-Thought): Adapt compute via thinking tokens — an “inner tool”
+3. Agentic & Multi-Turn Interaction: Agents communicate and act in the world
+Comment:
+• User interaction was always multi-turn in practice (recovering from errors, follow-up requests)
+• Yet LLMs were historically trained only for single-turn responses!
+Reinforcement Learning in LLMs — Lior Shani 56 / 81
+
+=== PAGE 57/85 ===
+What Is Agentic RL? Interacting with the World
+Three Ways to Interact with the External World:
+1. Humans: Communicating with a user through multi-turn dialogue
+2. Tools: Editing code, calling search, and running external programs
+3. Other Agents: Delegating tasks or collaborating in multi-agent systems
+Deterministic vs. Stochastic Environment Transitions:
+• Tools (compilers, calculators, static lookups) are typically deterministic
+• Humans are inherently stochastic (hidden state, evolving intent, diverse responses)
+• Other Agents: Using another LLM agent as a tool makes the transition stochastic too!
+Reinforcement Learning in LLMs — Lior Shani 57 / 81
+
+=== PAGE 58/85 ===
+Motivation: Trajectory-Level Optimization
+• Communication and tool-use are multi-turn processes
+• Both user conversations and agentic workflows unfold over several dependent turns
+• Achieving complex goals requires planning across multiple interactions!
+• Myopic (turn-level) feedback is insufficient
+• Optimizing single-turn preference̸= good long-term trajectory behavior
+• E.g., asking a clarifying question or running a test sacrifices immediate completion for final success
+• Core Principle: RL must optimize conversation / trajectory-level outcomes
+Reinforcement Learning in LLMs — Lior Shani 58 / 81
+
+=== PAGE 59/85 ===
+Conversation Level Feedback
+Which is better?
+User: Can you give me some recommendations for dinner in New York City for less than
+$50?
+Agent A
+Agent: Sure, here are some recommended spots in New York
+City. [. . . ]
+User: I was looking more for Mexican or Southwestern spots.
+Agent: In that case, how about these Mexican or Southwestern
+spots? [. . . ]
+Agent B
+Agent: Sure, any particular options you had in mind?
+User: Mostly some Mexican or Southwestern spots.
+Agent: Perfect, how about these Mexican or Southwestern
+spots? [. . . ]
+• Easier to tell by the end of the conversation!
+Reinforcement Learning in LLMs — Lior Shani 59 / 81
+
+=== PAGE 60/85 ===
+Multi-turn vs. Single-turn
+Multi-turn is an RL scenario:
+• Compare two episodes (conversations)
+• Environment (user / tool-use) turn between agent turns
+• Preference is over the whole conversation
+Reinforcement Learning in LLMs — Lior Shani 60 / 81
+
+=== PAGE 61/85 ===
+Multi-turn Reinforcement Learning from Preference Human Feedback
+RL method for learning from conversation-level preferences (Shani et al., 2024):
+• Theory: Provide convergence guarantees
+• Practice: Implement the algorithm and show its benefits
+Reinforcement Learning in LLMs — Lior Shani 61 / 81
+
+=== PAGE 62/85 ===
+Multi-turn Preference Optimization (MTPO)
+• Objective: Find a policy that is preferred over any other policy
+• Self-Play: Improve the policy against itself
+• Policy Gradient: How much in expectation:
+the policy from the current state
+>
+the policy from the start state
+• Update: Mirror Descent Policy Optimization on self-play policy gradient
+• Converges to a unique Nash Equilibrium
+Reinforcement Learning in LLMs — Lior Shani 62 / 81
+
+=== PAGE 63/85 ===
+MTPO: Formulation
+• Like the single-turn case, we want to keep proximity to the anchorµ:
+Pα(π≻π′| c) ≜P(π≻π′| c)−αKLp(π∥µ) +αKLp(π′∥µ)
+• Objective:
+max
+π
+min
+π′
+Ep
+[︁
+Pα(π≻π′| c) ]︁
+• Find a policy that is preferred over any other policy,
+given that the policies are not too far from the initial modelµ.
+Reinforcement Learning in LLMs — Lior Shani 63 / 81
+
+=== PAGE 64/85 ===
+MTPO: Policy Gradient
+• We derive the policy gradient for the preference objective:
+∇π(yh|xh)P(π≻π′) = Pr(xh |π) ∑︂
+xH+1
+Pr(xH+1 | xh, yh,π)P(xH+1 ≻π′)
+⏞ ⏟⏟ ⏞
+Qπ,π′ (xh,yh)
+• Regularized Q-function:
+Qπ,π′ α (xh, yh) = Eπ,p
+[︄
+P(xH+1 ≻π′)−α
+H∑︂
+h′=h
+KL(π∥µ)[xh′]
+⃓⃓⃓⃓⃓ xh, yh ]︄
+• Expected preference of following policyπ from (xh, yh) over following
+policyπ′ from the start state
+• A new term — does not appear in the single-turn case!
+• Can be learned similarly to a regular Q-function
+Reinforcement Learning in LLMs — Lior Shani 64 / 81
+
+=== PAGE 65/85 ===
+MTPO: Algorithm
+Policy update:
+πt+1(·| xh) = arg max π ηt
+⟨︁
+π, Qπt ,πt α ⟩︁ [xh]−αηt KL(π∥µ)[xh]− (1−αηt )KL(π∥πt )[xh]
+• Regularized self-play mirror descent update:
+• Improve an action if it is preferred over the current policy in expectation
+• Regularization: Stay close to the anchorµ
+• MD-term: Stay close to the previous policyπt
+Reinforcement Learning in LLMs — Lior Shani 65 / 81
+
+=== PAGE 66/85 ===
+MTPO: Algorithm
+Policy update:
+πt+1(·| xh) = arg max π ηt
+⟨︁
+π, Qπt ,πt α ⟩︁ [xh]−αηt KL(π∥µ)[xh]− (1−αηt )KL(π∥πt )[xh]
+• Regularized self-play mirror descent update:
+• Improve an action if it is preferred over the current policy in expectation
+• Regularization: Stay close to the anchorµ
+• MD-term: Stay close to the previous policyπt
+Reinforcement Learning in LLMs — Lior Shani 65 / 81
+
+=== PAGE 67/85 ===
+MTPO: Algorithm
+Policy update:
+πt+1(·| xh) = arg max π ηt
+⟨︁
+π, Qπt ,πt α ⟩︁ [xh]−αηt KL(π∥µ)[xh]− (1−αηt )KL(π∥πt )[xh]
+• Regularized self-play mirror descent update:
+• Improve an action if it is preferred over the current policy in expectation
+• Regularization: Stay close to the anchorµ
+• MD-term: Stay close to the previous policyπt
+Reinforcement Learning in LLMs — Lior Shani 65 / 81
+
+=== PAGE 68/85 ===
+MTPO: Algorithm
+Policy update:
+πt+1(·| xh) = arg max π ηt
+⟨︁
+π, Qπt ,πt α ⟩︁ [xh]−αηt KL(π∥µ)[xh]−(1−αηt )KL(π∥πt )[xh]
+• Regularized self-play mirror descent update:
+• Improve an action if it is preferred over the current policy in expectation
+• Regularization: Stay close to the anchorµ
+• MD-term: Stay close to the previous policyπt
+Reinforcement Learning in LLMs — Lior Shani 65 / 81
+
+=== PAGE 69/85 ===
+MTPO: Algorithm
+Policy update:
+πt+1(·| xh) = arg max π ηt
+⟨︁
+π, Qπt ,πt α ⟩︁ [xh]−αηt KL(π∥µ)[xh]− (1−αηt )KL(π∥πt )[xh]
+• Regularized self-play mirror descent update:
+• Improve an action if it is preferred over the current policy in expectation
+• Regularization: Stay close to the anchorµ
+• MD-term: Stay close to the previous policyπt
+• State-level update! (does not optimize over the entire trajectory at once)
+Reinforcement Learning in LLMs — Lior Shani 65 / 81
+
+=== PAGE 70/85 ===
+MTPO: Convergence
+Theorem 4.2 (Convergence to Unique Nash Equilibrium)
+Letπ∗ α be the Nash equilibrium of the regularized preference model, and Q be a bound on the magnitude of
+the Q-functions. Then, forηt = 2 α(t+2) , MTPO guarantees at every iteration t:
+KLp(π∗ α∥πt )≤ 32HQ2 α2(t + 1) .
+Letµmin be the minimal non-zero probability assigned byµ, then Q≤ max
+{︁
+4αH log 1 µmin , 1 }︁ .
+Reinforcement Learning in LLMs — Lior Shani 66 / 81
+
+=== PAGE 71/85 ===
+MTPO: Convergence (Proof Sketch)
+Proof Sketch:
+• Two policies = Two Players: A zero-sum game analysis
+• Self-play: Due to the symmetry of the players
+• Adversarial MDPs: Each player can view the other player as an adversarial choice of rewards chosen
+prior to each iteration
+• Uniqueness: Anchor regularization makes the problem strongly convex, allowing convergence to a
+unique policyπ∗ α
+Reinforcement Learning in LLMs — Lior Shani 67 / 81
+
+=== PAGE 72/85 ===
+MTPO: Implementation — Preference Model
+Preference Model Learning
+• Input: Context, Episode A, Episode B
+• Label: Which is preferred: A or B?
+• Output: Preference probabilityP(A≻ B| c)
+Reinforcement Learning in LLMs — Lior Shani 68 / 81
+
+=== PAGE 73/85 ===
+MTPO: Implementation — Sampling & Actor-Critic
+Sampling
+• Context is sampled from the data
+• Two episodes are generated given the context
+• Compare using the learned preference model
+Learning
+• Actor-critic policy gradient algorithm based on the
+new Q-function:
+Lpolicy(θ; x, y) =−ˆA πθt ,πθt α (x, y) logπθ(y| x) +αKL(πθ∥µ)[x]
+Lvalue(ϕ; x) =
+(︂
+ˆV πθt ,πθt α (x)− V πθt ,πθt α,ϕ (x) )︂2
+Reinforcement Learning in LLMs — Lior Shani 69 / 81
+
+=== PAGE 74/85 ===
+Experiments: Education Dialogue
+Scenario: The agent is required to teach the user some topic
+Data:
+• List of topics (Periodic table, Pythagorean theorem, etc.)
+• Gemini is prompted to create conversations (per topic)
+• Gemini judges between each two conversations
+Reinforcement Learning in LLMs — Lior Shani 70 / 81
+
+=== PAGE 75/85 ===
+Experiments: Baselines
+Single-turn Reward
+• Prompt that predicts the turn’s effect
+on the entire conversation
+• Simulates the way humans reason
+Single-turn Value
+• Single-turn preferences are
+estimated by unrolling the entire
+conversation
+Multi-turn RLHF
+• A conversation-level reward model
+learned using Bradley-Terry
+Reinforcement Learning in LLMs — Lior Shani 71 / 81
+
+=== PAGE 76/85 ===
+Results: Education Dialogue
+Multi-turn significantly outperforms
+single-turn:
+• Hard to capture the effect of a single decision on
+a conversation
+• Depends on the rest of the conversation
+• The policy changes in training, making static
+estimation biased
+Multi-turn preference learning is better
+than multi-turn RLHF
+SL Single-turn-reward Single-turn-value Multi-turn
+SFT RLHF Nash RLHF Nash RLHF MTPO MTPO-τ
+SFT – 0.164 0.347 0.197 0.324 0.212 0.091 0.093
+RLHF-reward 0.836 – 0.628 0.515 0.654 0.399 0.392 0.354
+Nash-reward 0.653 0.372 – 0.411 0.510 0.328 0.281 0.242
+RLHF-value 0.803 0.485 0.589 – 0.568 0.408 0.396 0.366
+Nash-value 0.676 0.346 0.490 0.432 – 0.450 0.298 0.270
+RLHF-multi 0.788 0.601 0.672 0.592 0.550 – 0.433 0.412
+MTPO 0.909 0.608 0.719 0.604 0.702 0.567 – 0.439
+MTPO-τ 0.907 0.646 0.758 0.634 0.730 0.588 0.561 –
+Reinforcement Learning in LLMs — Lior Shani 72 / 81
+
+=== PAGE 77/85 ===
+Summary: Multi-turn Preference Optimization
+• We devise a preference-based multi-turn RL algorithm (MTPO)
+• Theory: MTPO converges to the optimal Nash policy
+• Practice: MTPO outperforms multi-turn and single-turn baselines
+• Takeaway: Learning from multi-turn feedback is crucial to unlock conversational & agentic LLMs
+Reinforcement Learning in LLMs — Lior Shani 73 / 81
+
+=== PAGE 78/85 ===
+Multi-turn and Credit Assignment (1/2)
+• In multi-turn GRPO, we generate N episodes
+• This allows assigning credit at the episode level
+• Is it sufficient?
+• Example:
+• Episode A:
+• User Turn 1: Write a pipeline in Python for training a model to play ATARI
+• Agent Turn 1: Code with bugs
+• User Turn 2: But it doesn’t work, you have tons of bugs
+• Agent Turn 2: Working code
+• Episode B:
+• User Turn 1: Write a pipeline in Python for training a model to play ATARI
+• Agent Turn 1: Working code
+• Naively, GRPO will assign a good reward to the buggy code!
+Reinforcement Learning in LLMs — Lior Shani 74 / 81
+
+=== PAGE 79/85 ===
+Multi-turn and Credit Assignment (2/2)
+Alternatives to vanilla GRPO:
+• Value function — hard to train, but the didactic way
+• Do GRPO from an intermediate state along the episode
+• Splitting strategies:
+• Uniform
+• At the first source of error — requires a post-hoc judge
+Credit Assignment with Resets in Language Models (Samanta et al., 2026)
+Reinforcement Learning in LLMs — Lior Shani 75 / 81
+
+=== PAGE 80/85 ===
+Multi-turn and DPO
+• A multi-turn trajectoryτ = (x1, y1,..., xH , yH ) includes environment transitions p:
+Pr(τ|π) =ρ(x1)
+H∏︂
+h=1
+π(yh | xh) p(xh+1 | xh, yh)⏞ ⏟⏟ ⏞
+environment / user
+• By soft Bellman optimality, the policy at turn h depends on the value function V∗:
+β log π∗(yh | xh) πref (yh | xh) = Q∗(xh, yh)− V∗(xh) = r(xh, yh) + Ex′ h+1∼p(·|xh,yh) [︁ V∗(x′ h+1) ]︁ − V∗(xh)
+• Summing over the trajectoryτ, intermediate values do not cancel in stochastic MDPs:
+R(τ)− V∗(x1) =
+H∑︂
+h=1
+[︄
+β log π∗(yh | xh) πref (yh | xh) + V∗(xh+1)− Ex′ h+1∼p(·|xh,yh) [︁ V∗(x′ h+1) ]︁ ]︄
+• Stochastic environment: Requires learning a value function V∗ (otherwise DPO conflates lucky environment transitions
+with good policy actions).
+• Deterministic environment (p(xh+1 | xh, yh) = 1, e.g., single-turn token generation): Environment probability & value
+discrepancy terms cancel out (Ep[V∗(x′ h+1)] = V∗(xh+1)), recovering standard DPO!
+Reinforcement Learning in LLMs — Lior Shani 76 / 81
+
+=== PAGE 81/85 ===
+In-Context RL: ReAct and Reflection (1/2)
+• ReAct (Yao et al., 2023): Prompt an agentic model to act as a planning policy
+• At each step:
+• Model gets Observation (external knowledge)
+• Model Thinks / Plans (CoT)
+• Model Acts
+• Creates a repetitive loop until the goal is achieved
+Reinforcement Learning in LLMs — Lior Shani 77 / 81
+
+=== PAGE 82/85 ===
+In-Context RL: ReAct and Reflection (2/2)
+• Reflection (Reflexion, Shinn et al., 2023): Give feedback in context alongside the observation
+• Feedback options:
+• Another critique LLM that reflects on the action and result
+• Real external feedback — e.g., run unit tests / compute reward and include in context
+Reinforcement Learning in LLMs — Lior Shani 78 / 81
+
+=== PAGE 83/85 ===
+How to Add Capabilities Using RL?
+• Goal: Add a new capability to the model (e.g., calling a new tool) via RL
+• Issue: The initial probability that the model will call this tool is very low (sparse exploration)
+• Solution A — Behavior Cloning:
+• Show the model how it needs to do it (create SFT data for using this tool)
+• Solution B — Instruction Injection:
+• Tell the model how to use the tool in the prompt
+• Remove this (or apply probabilistically) during training
+• Make sure the injected instructions are not propagated in the generations (thoughts, etc.)
+• Solution C — Hinting:
+• Add a hint to elicit the required behavior, then remove the hint when using successful rollouts for SFT/RL
+Reinforcement Learning in LLMs — Lior Shani 79 / 81
+
+=== PAGE 84/85 ===
+Scaling Laws and RL
+• In pre-training we have scaling laws
+• (Scaling Laws for Neural Language Models, Kaplan
+et al.)
+• This allows testing model architecture changes on
+smaller models
+• In RL, the “loss” is on-policy
+• Model capability affects the task we can work with
+• Need to scale the tasks while scaling the model
+• Harder to generalize/extrapolate
+• E.g., hard to work on a very long-horizon problem
+using small academic models
+Reinforcement Learning in LLMs — Lior Shani 80 / 81
+
+=== PAGE 85/85 ===
+Open Research Questions
+• Credit Assignment Problem
+• How to make a value LLM?
+• Can we have a textual value?
+• RL and Generalization
+• How does the curriculum affect learning?
+• Should we complete a task, or build on similar tasks in the mixture?
+• Long Horizon
+• Multi-agent
+• Parallel Credit Assignment — How is the credit spread across agents?
+• Multi-agent value function?
+Reinforcement Learning in LLMs — Lior Shani 81 / 81

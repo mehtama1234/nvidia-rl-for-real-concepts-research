@@ -1,0 +1,476 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/10.pdf
+
+=== PAGE 1/32 ===
+R L  F O R  R E A L   ·   R E C E N T  R E A L - W O R L D  R L  A P P L I C AT I O N S
+RL Beyond
+the Lab
+Real-time agents for the datacenter network
+Congestion control  ·  Gradient-boosted RL
+Training on live hardware  ·  Link power
+Gal Dalal ·   NVIDIA Research
+
+=== PAGE 2/32 ===
+Why RL for networking?
+2
+• Networks are full of sequential decisions: every NIC 
+and switch keeps deciding how fast to send and when 
+to sleep
+• Consequences are delayed and shared: a rate change 
+shows up in queues an RTT later, and every flow on the 
+link feels it
+• There is no label for the right action, only feedback on 
+the outcome, so we learn from a reward, not from 
+labels
+• Today's controllers are hand-written heuristics, tuned 
+by experts per fabric and workload
+Agent
+policy on the NIC / switch
+Environment
+the network: all other flows
+action
+rate up / down,
+sleep / wake
+observation, reward
+RTT, idle gaps;
+latency, throughput
+Sunday's agent–environment loop, on a network
+
+=== PAGE 3/32 ===
+Why it's hard: six challenges of RL in networking
+3
+The hardware sets the 
+rules
+• Very fast latency: a decision 
+every RTT, in µs
+• Tiny compute budget: no 
+floating point, tiny memory
+Answer: fix the model class, design 
+the learner for it
+Acts 1, 2
+The simulator is not the 
+real world
+• Non-stationarity: traffic and 
+workloads keep changing
+• No comprehensive simulator
+of a real fabric
+Answer: train on the real system, 
+online
+Act 3
+Agents can't talk
+• A dynamical system: an action 
+in one place ripples to others
+• Distributed, partially 
+observable: each entity sees 
+only its local view
+Answer: build coordination in by 
+design
+Acts 1, 4
+
+=== PAGE 4/32 ===
+One research line, 2020–2026
+4
+Congestion control
+& on-prem training
+Learning with trees
+Link power
+2020
+ 2021
+ 2022
+ 2023
+ 2024
+ 2025
+ 2026
+RL congestion
+control starts
+RLCC
+AAAI'22
+RLCC on NICs,
+via trees
+CCGrid'23
+Distributed
+on-prem design
+Live-cluster
+training
+GBRL
+ICML'25
+Split-RL
+NeurIPS'26
+LinkRL
+ICLR'27 (review)
+
+=== PAGE 5/32 ===
+01
+Teaching the NIC to control 
+congestion
+RLCC  ·  AAAI 2022  ·  CCGrid 2023
+Hardware sets the rules
+ Agents can't talk
+
+=== PAGE 6/32 ===
+Congestion control in one slide
+6
+queue builds up
+• Runs on the NIC, per flow, on every 
+RTT
+• In: RTT or switch telemetry. Out: the 
+sending rate
+• Today it is rule-based (DCQCN, Swift, 
+HPCC), hand-tuned per fabric
+• Incast is the classic failure: many 
+senders, one receiver, queues build, 
+latency spikes, packets drop
+
+=== PAGE 7/32 ===
+Formulate it as an RL problem
+7
+• Agent = one flow; all flows run copies of the 
+same policy
+• Observation: its own RTT measurements, 
+rate and past actions (local only)
+• Action: increase or decrease its own rate 
+each RTT, rate ← a · rate
+• Reward: high bandwidth, low latency, 
+fairness, no drops
+
+=== PAGE 8/32 ===
+Why congestion control breaks standard RL
+8
+Partially observable
+a flow sees only its own RTT, never the 
+other flows
+Multi-agent, non-stationary
+competing flows come and go constantly
+Multi-objective
+throughput vs latency vs fairness vs drops
+Unstable dynamics
+multiplicative control amplifies every 
+mistake
+• Off-the-shelf PPO and Aurora-style agents failed here; two design choices fixed it
+
+=== PAGE 9/32 ===
+Key idea #1: a reward whose only fixed point is fair
+9
+P E R - F L O W R E WA R D
+U NI Q U E  E Q U IL I BR IU M
+• Every flow on a bottleneck sees the same RTT inflation
+• Local information only, yet the equilibrium is global and fair
+• Coordination by design, not by communication
+Illustrative simulation of the reward's fixed point
+
+=== PAGE 10/32 ===
+Key idea #2: ADPG, REINFORCE without a critic
+10
+RE I N FO RC E   (S U N DA Y' S  L E C TU RE )
+A DP G  (O U RS )
+THE POLIC Y
+FC 32→16
+ LSTM 16
+ FC → 1 ≈2.7K parameters
+• Known reward: use its analytic form 
+instead of a sampled return
+• Deterministic policy: no score 
+function, no sampling noise
+• No critic: nothing to estimate in a 
+non-stationary, multi-agent system
+
+=== PAGE 11/32 ===
+Train small, generalize big
+11
+Trained on
+• a few small-scale scenarios
+• many-to-one and all-to-all
+• one switch, in simulation
+Generalizes to
+• thousands of flows
+• unseen traffic patterns
+• multi-switch fat trees
+• real NICs, live cluster
+• Scales to thousands of flows without loss: at 8,192 → 1, 92% utilization and zero packet drops
+• Every other learning method dropped packets there (PPO, REINFORCE, Aurora), as did HPCC and Swift
+
+=== PAGE 12/32 ===
+The hardware wall: distill the policy into trees
+12
+Fit boosted trees to the
+trained policy's actions
+INFERENC E TIM E PER DECIS ION  (log  sc ale)
+LSTM 450 µs
+MLP 17 µs
+Trees 0.9 µs
+budget ≈2 µs
+• The neural net is ≈500× too slow for the NIC, so we distill it into ≤10 small 
+trees
+• Trees suit the NIC's RISC-V cores: no floating point, tiny memory, and a tree 
+is just if-else
+• Distilling costs nothing: same goodput in simulation; 0.86 vs 0.33 for the 
+slow MLP on a real rack
+
+=== PAGE 13/32 ===
+RLCC on a live 64-host cluster
+13
+64 hosts  ·  ConnectX-6Dx NICs  ·  two-level fat tree  ·  100G RoCE
+PACKET DROPS  P ER FLOW  (lo wer is b etter )
+Scenario DCQCN Swift RLCC
+Incast, 128 flows 886 0 0
+Incast, 4,096 flows 25.7 9.1 2.8
+All-to-all, 2,048 flows 26.7 6.5 1.2
+• The only method that succeeded 
+on all four live benchmarks
+• Fewest drops on large incasts and 
+all-to-all
+• Interpretable: as congestion 
+persists it cuts its rate more gently, 
+the opposite of DCQCN
+
+=== PAGE 14/32 ===
+Next: keep learning on the live network?
+14
+• Where we are: trained in simulation, distilled, frozen at deployment
+• Where we want to be: keep learning on the live network
+• The catch: the NIC only runs trees, so how do we train on it?
+Distill after every NN update slow, and each distillation shifts the state distribution: BC's compounding error, in a loop
+Wait for NN-capable hardware years away
+Learn directly in the space of trees Gradient Boosting Reinforcement Learning (next act)
+
+=== PAGE 15/32 ===
+02
+Reinforcement learning in the 
+space of trees
+GBRL  ·  ICML 2025  ·  Split-RL  ·  NeurIPS 2026
+Hardware sets the rules
+
+=== PAGE 16/32 ===
+Why trees?
+16
+Neural nets Boosted trees
+Structured / categorical 
+inputs Poor Excellent
+Interpretability Low High
+Inference footprint Heavy Lightweight (NIC, edge)
+Threshold effects Smooth Native
+XGBoost, LightGBM and CatBoost rule supervised learning on structured data…
+…so why not in RL?
+• GBT libraries assume a fixed 
+dataset with fixed labels
+• RL has neither: data and 
+targets change every iteration
+
+=== PAGE 17/32 ===
+How GBRL works: functional policy gradient
+17
+P O L I CY  G RA DI E N T W .R . T.  TH E  O UT P UTS
+ E A C H S T E P  IS  A  T RE E ;  T HE  P O L I C Y IS  T HE I R S U M
+
+=== PAGE 18/32 ===
+Built for RL: fast, and competitive with neural nets
+18
+GBRL vs neural nets (PPO), normalized score
+ Training throughput as the ensemble grows (CartPole)
+• On par or better on structured inputs; neural nets still win on raw Atari RAM
+• Built for incremental updates: stays fast as the ensemble grows, while XGBoost and CatBoost slow down by orders 
+of magnitude
+• Sharing trees between actor and critic halves memory and doubles throughput, with the same returns
+
+=== PAGE 19/32 ===
+A bonus: trees are robust where neural nets break
+19
+Spurious 
+correlations
+ignores a distractor that 
+correlates with the goal
+Input noise
+degrades gracefully 
+under Gaussian noise
+Out-of-distribution
+trained vs 10 
+opponents, solves 11 vs 
+11
+Signal dilution
+solves equation 
+isolation where the NN 
+plateaus
+■ GBRL     ■ Neural net
+
+=== PAGE 20/32 ===
+Split-RL (NeurIPS 2026): split first, combine later
+20
+GU IDED SP LIT S CORE
+H: label impurity
+ρ: gradient conflict at the node
+• Guidance labels steer the splits, so conflicting updates land in different leaves (used in training only)
+• Constrained RL: feasible in all 15 scenarios, from traffic signals to building energy; the next best manages 11
+• Offline RL: near-expert from mixed-quality data, 0.93 vs 0.65 for Decision Transformer
+
+=== PAGE 21/32 ===
+03
+Train where the traffic is
+Closing the loop on a live cluster  ·  ongoing work
+Simulator ≠ real world
+
+=== PAGE 22/32 ===
+Why train on the live network?
+22
+• Sim-to-real gap: simulators are slow and imperfect
+• Distribution shift: every cluster and workload differs, 
+and operators won't share their traffic
+• Static deployment: a policy frozen at ship time can't 
+adapt
+• With GBRL, nothing to distill: the NIC runs the model 
+we train
+BEFORE
+Train in sim
+ Distill
+ Update FW
+ Deploy
+N OW
+NIC acts
+Collect
+Update
+Push policy
+
+=== PAGE 23/32 ===
+The on-prem training loop
+23
+• NIC infers each flow's rate on 
+the data path
+• Hosts collect data and compute 
+the update
+• All-reduce: every host gets the 
+same update, no central learner
+• New weights go to the NIC live,
+≈2–3 s per loop
+• Our 2023 design had a central 
+learner; now fully distributed
+
+=== PAGE 24/32 ===
+Trained live in 45 minutes: ≈3× lower latency
+24
+• ≈3× lower latency than the production CC, at the 
+same bandwidth (46.2 vs 46.3 Gbps)
+• Generalizes to unseen loads: trained on 2, 8 and 
+32 connections, tested on 1 and 4
+• Adapts online: each flow's rate tracks the fair 
+share as the load changes
+• Setup: 3 hosts, ConnectX-8 NICs, many-to-one 
+traffic, trained from scratch
+5.9 µs 6.9 µs
+19.2 µs 19.9 µs
+1 connection 4 connections
+Average latency on unseen loads
+RL (trained live) Production RTT-based CC
+
+=== PAGE 25/32 ===
+04
+The same playbook for power
+LinkRL  ·  under review at ICLR 2027
+Agents can't talk
+
+=== PAGE 26/32 ===
+Idle links burn power
+26
+compute phase:
+link idle, ~full power
+communication bursts time →
+• Networking is a big slice of datacenter power: ≈20%
+• Links sit idle most of the time in LLM training (50–80%, during GPU compute), yet draw nearly full power
+• Sleeping isn't free: entering or exiting low power takes >100 µs, about 10× a datacenter RTT
+• The dilemma: wake too late and the job stalls; sleep too little and power is wasted
+
+=== PAGE 27/32 ===
+Agreement by construction
+27
+switch
+ GPU
+one link
+agent sees
+→ SLEEP
+agent sees
+→ SLEEP
+identical
+inputs ⇒
+identical
+actions
+• Both ends of a link must agree, with no messages 
+and ≈175 ns per decision
+• One agent per link end, sharing one policy (IPPO)
+• Inputs restricted to what both ends see identically:
+idle-gap history, time in state, recent wake-ups
+• Deterministic policy + identical inputs ⇒ identical 
+actions
+• Remove the symmetric features and the GPU gain falls 
+from 8.9% to 1.6%
+
+=== PAGE 28/32 ===
+How LinkRL learns and acts
+28
+A sleeps through a 2.7 ms compute gap
+B stays awake through a short 0.4 ms gap
+C wakes 200 µs before the next burst
+• Trained on real LLM traffic: 6 training 
+traces, 14.4M points
+• In a hardware-validated simulator,
+packet-level, within 5% of real 
+hardware
+• Small enough for switch silicon: a 
+9.3K-parameter CNN-MLP in INT8
+• Cheap to train: ≈4 days on CPUs only
+
+=== PAGE 29/32 ===
+LinkRL: +8.9% GPU performance from idle links
+29
++8.9%
++2.7%
++2.2%
++1.3%
+LinkRL
+Pattern predictor
+Supervised + Bayesian
+Threshold policy
+Net GPU throughput gain
+• Saves 10.9% of datacenter power at only 0.9% job-time 
+overhead
+• Close to optimal: ≈74% of the oracle upper bound
+• Transfers without retraining to held-out LLM workloads
+• Integrated into the design of NVIDIA's next-generation 
+networking hardware
+Pareto curves showing power reduction vs. performance 
+retained % i.e., 1−JTO. Annotations indicate net throughput 
+gain from power reallocation.
+
+=== PAGE 30/32 ===
+Lessons for your own real-world RL problem
+30
+1
+ Let deployment constraints pick the model class, then build the learner for it
+2
+ Encode domain knowledge in the reward, not the policy
+3
+ Design coordination in; don't hope agents learn it
+4
+ Train where the data lives, or validate your simulator hard
+5
+ Systems work is most of the work: observability, pipelines, reproducibility
+
+=== PAGE 31/32 ===
+The self-optimizing datacenter
+Every NIC and switch runs a small learned agent: learn locally, 
+share globally.
+O PEN  PRO B LE MS  ·  PR OJECT IDEA S
+Safe online exploration on production traffic
+Continual learning without forgetting
+Bounded tree ensembles (compression)
+Off-policy & continuous-action RL with trees
+Credit assignment across thousands of 
+agents
+31
+
+=== PAGE 32/32 ===
+Thank you
+With Benjamin Fuhrer, Chen Tessler, Yuval Shpigelman, Shie Mannor, Gal 
+Chechik, Eitan Zahavi, Jonathan Paul, Amit Kazimirsky, and many more.
+PA P E RS
+AAAI 2022 RL for datacenter congestion control
+CCGrid 2023 RL congestion control in NVIDIA NICs
+ICML 2025 Gradient Boosting RL (GBRL)
+NeurIPS 2026 Split-RL
+ICLR 2027 (under review) LinkRL: agreement by construction

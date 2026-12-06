@@ -1,0 +1,949 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/02.pdf
+
+=== PAGE 1/77 ===
+Foundationsof Reinforcement 
+Learning
+Shie Mannor, NVR TLV/ECE @ 
+Technion
+2026
+1
+
+=== PAGE 2/77 ===
+RLfrom Bird’s eye view
+•Our RL book 
+Preprint
+https://sites.google.com/view/rlfound
+ations/home
+Amazon
+https://www.amazon.com/Reinforce
+ment-Learning-Foundations-Shie-
+Mannor/dp/1009711105
+2
+
+=== PAGE 3/77 ===
+Playing Board Games
+3
+Gerald Tesauro, 
+TD-gammon 1992
+AlphaGo, DeepMind  2015-17
+
+=== PAGE 4/77 ===
+Other notable board games
+4
+Arthur Samuel 1962
+Deep Blue1996
+
+=== PAGE 5/77 ===
+Playing Atari Games
+5
+
+=== PAGE 6/77 ===
+Controlling Robots
+6
+
+=== PAGE 7/77 ===
+Self Driving Cars
+7
+
+=== PAGE 8/77 ===
+Today Outline: Overview
+•Basics
+–Goal of Reinforcement 
+Learning
+–Mathematical Model 
+(MDP)
+•Planning
+–Value iteration
+–Policy iteration
+•Learning Algorithms
+–Model based
+–Model Free
+•Large state space
+–Function approx
+8
+
+=== PAGE 9/77 ===
+Goal of Reinforcement Learning
+Goal oriented learning through interaction
+Control of large-scale stochasticenvironments with
+partialknowledge.
+Supervised / Unsupervised Learning
+Learn from labeled / unlabeled examples
+9
+
+=== PAGE 10/77 ===
+10
+
+=== PAGE 11/77 ===
+Mathematical Model -Motivation
+Model of uncertainty:
+Environment, actions, our knowledge.
+Focus on decision making.
+Maximize long term reward (but where is it coming 
+from?
+Markov Decision Process (MDP) 11
+
+=== PAGE 12/77 ===
+Contrast with Supervised Learning
+The system has a “state”.
+The algorithm influences the state distribution and 
+dynamics
+Inherent Tradeoff: Exploration versus Exploitation.
+* There is a cost to discover information !
+12
+
+=== PAGE 13/77 ===
+Mathematical Model -MDP
+Markov Decision Processes 
+S-set of states
+A-set of actions
+P-Transition probability
+R -Reward function
+13
+
+=== PAGE 14/77 ===
+MDP model -states and actions
+Actions = transitions
+action a
+Environment = states
+0.3
+0.7
+14
+
+=== PAGE 15/77 ===
+MDP model -rewards
+R(s,a)= reward at state s
+for doing action a
+(a random variable).
+Example:
+R(s,a)=    -1 with probability 0.5
++10 with probability 0.35
++20 with probability 0.15 15
+
+=== PAGE 16/77 ===
+MDP model -trajectories
+trajectory:
+s0 a0 r0 s1 a1 r1 s2 a2 r2
+16
+
+=== PAGE 17/77 ===
+MDP -Return function.
+Combining all the  immediate rewards to a single value.
+Modeling issues: 
+Are early rewards more valuable than later rewards?
+Is the system “terminating” or continuous?
+Usuallythe return is linear in the immediate rewards. 
+17
+
+=== PAGE 18/77 ===
+MDP model -return functions
+Finite Horizon -parameter H !"# $ ! "! !#$%&’()&* !"" =
+Infinite Horizon 
+discounted -parameter  g<1. !"#$%&!’()*’+ ,,
+,
+,
+!
+"
+=
+=
+!
+undiscounted !"#$!%&’()*+, --
+,
+!!"!#"
+$
+=
+% !
+"
+#$
+"
+Terminating MDP
+18
+
+=== PAGE 19/77 ===
+MDP Example: Inventory 
+19
+𝑥!
+𝑎! 𝑑!
+𝑥!"#=
+𝑥!+𝑎!−𝑑!"
+𝑅!=𝑃𝑑!−𝐽𝑎!−𝐶𝑥!"#
+P=	Price/item,	
+J(.)=order	cost
+C(.)=inventory	cost
+𝑠!=min(𝑥!+𝑎!,𝑑!)
+
+=== PAGE 20/77 ===
+MDP model -action selection
+Policy -mapping from states to actions
+Fully Observable-can “see” the “exact” “state”.
+AIM:Maximize the expected return.
+This talk: discounted return 
+Optimal policy: optimal from any start state.
+THEOREM: There exists a deterministic optimal policy
+20
+
+=== PAGE 21/77 ===
+MDP model -summary
+-set of states, |S|=n.
+-set of kactions, |A|=k.
+-transition function.
+-immediate reward function.
+-policy.
+-discounted cumulative return.
+!"!
+!"!
+R(s,a)
+!"!!"
+!
+!
+!"! "
+=!
+#
+21
+P(s,a,s’)
+
+=== PAGE 22/77 ===
+Contrast with Supervised Learning
+Supervised Learning:
+Fixed distribution on examples.
+Reinforcement Learning:
+The state distribution is policy dependent
+A smalllocal change in the policy can make a huge
+global change in the return.
+22
+
+=== PAGE 23/77 ===
+Simple setting: 
+Multi-armed bandit (the 
+strawman)
+Single state.
+a1
+a2
+a3
+s
+Goal: Maximize sum of 
+immediate rewards.
+Difficulty: 
+unknown rewards.
+Given the model: 
+Greedy action.
+23
+
+=== PAGE 24/77 ===
+N-Armed Bandit: Models
+•Stochastic/i.i.d. per action/Finite Horizon
+•Upper Confidence Bound (UCB)  [A-CB-F]
+•Stochastic/Markov per action/Discounted
+•Gittins Index [G]
+•Adversarial
+•Exponential weights EXP3  [A-CB-F-S]
+•Uses importance sampling
+–Unbiased estimate
+–Bounded 2ndmoment
+24
+
+=== PAGE 25/77 ===
+Stochastic bandit: Model 
+•Model:
+–K actions
+–Each action a has 
+reward distribution Za
+•Bounded in [0,1]
+•μa= E[Za]
+–rewards
+•Optimal action
+–a*=argmaxaμa
+–𝜇∗=max𝜇"
+•Δ!=𝜇∗−𝜇!
+•Online Algorithm
+–Selects distxt
+–Reward:  rt= <xt,μt>
+–Cumulative:
+𝑅*=∑!+# * 𝑟!
+•Regret:
+𝑇𝜇∗−𝑅*
+25
+
+=== PAGE 26/77 ===
+Upper Confidence Bound (UCB)
+•UCB algorithm:
+–Sample each action 
+once (first K times)
+–̂𝜇-= average action a
+–Ta = num. action a
+•At time t:
+–𝑈-=̂𝜇-+ ./01* *#
+–𝑎!=maxarg-𝑈-
+•Conceptually:
+–Per action 
+[…..̂𝜇𝑎.….]
+–Selecting:
+[…..̂𝜇𝑎.…[̂𝜇𝑎∗].]
+•Theorem:
+•𝑅𝑒𝑔𝑟𝑒𝑡=∑!"# $ Δ!𝐸[𝑇!]
+≤∑!"# $ %&’()* +!
++𝑐∑!"% $ Δ!
+26
+
+=== PAGE 27/77 ===
+Proof idea (UCB)
+•With probability 1-T-4
+–For all 𝑠≤𝑇
+𝜇-−̂𝜇-≤2log𝑇 𝑠
+•Assume it holds:
+𝜇-∗−2log𝑇 𝑚-∗ ≤̂𝜇-∗!
+̂𝜇-!≤𝜇-+2log𝑇 𝑚-
+•Bounding Ta
+–𝑈-∗!≤𝑈-!
+–𝜇-∗≤𝜇-+2./01* 2#
+–Δ-≤2./01* 2#
+–𝑚-≤8Δ-3.log𝑇
+–𝐸𝑇-≤8Δ-3.log𝑇+c
+27
+
+=== PAGE 28/77 ===
+Today Outline: Overview
+•Basics
+–Goal of Reinforcement 
+Learning
+–Mathematical Model 
+(MDP)
+•Planning
+–Value iteration
+–Policy iteration
+•Learning Algorithms
+–Model based
+–Model Free
+•Large state space
+–Function Approx
+28
+
+=== PAGE 29/77 ===
+Planning-Basic Problems.
+Policy evaluation-Given a policy p, evaluate its return.
+Optimal control-Find an optimal policy p*(maximizes 
+the return from any start state).
+Given a fully specified MDP model.
+29
+
+=== PAGE 30/77 ===
+Planning -Value Functions
+Vp(s)The expectedreturn starting at state sfollowingp.
+Qp(s,a)The expectedreturn starting at state swith
+action aand then followingp.
+V*(s)and Q*(s,a)are define usingan optimal policy p*.
+V*(s) = maxpVp(s)
+30
+
+=== PAGE 31/77 ===
+Planning -Policy Evaluation
+Discounted infinite horizon (Bellman Eq.)
+Rewrite the expectation
+Vp(s) = Es’~ (s,p(s))[ R(s,p(s)) ]+g𝚺𝒔"𝑷(𝒔,p(s),s’) Vp(s’)]
+Linear system of equations.
+Vp(s) = Es’~ (s,p(s))[ R(s,p(s)) +  gVp(s’)]
+31
+
+=== PAGE 32/77 ===
+Algorithms -Policy Evaluation 
+Example
+A={+1,-1}
+g= 1/2
+P(si,a)= si+a
+prandom
+s0 s1
+s3 s2
+"a: R(si,a) = i
+0 1
+23
+32
+Vp(s0)= 0 +g[p(s0,+1)Vp(s1)+ p(s0,-1)Vp(s3)]
+
+=== PAGE 33/77 ===
+Algorithms -Policy Evaluation 
+Example
+A={+1,-1}
+g= 1/2
+d(si,a)= si+a
+prandom
+s0 s1
+s3 s2
+"a: R(si,a) = i
+0 1
+23
+Vp(s2)= 2 + (Vp(s1)+ Vp(s3))/4
+Vp(s0) = 5/3
+Vp(s1) = 7/3
+Vp(s2) = 11/3
+Vp(s3) = 13/3
+33
+Vp(s1)= 1 + (Vp(s0)+ Vp(s2))/4
+Vp(s3)= 3 + (Vp(s0)+ Vp(s2))/4
+Vp(s0)= 0 + (Vp(s1)+ Vp(s3))/4
+
+=== PAGE 34/77 ===
+Algorithms -optimal control
+State-Action Value function:
+Note !!"#"!" !!"!# !!! =
+Qp(s,a)=E [ R(s,a)] + gEs’~ (s,p(s))[Vp(s’)]
+For a deterministic policy  p.
+34
+
+=== PAGE 35/77 ===
+Algorithms -Optimal control 
+Example
+A={+1,-1}
+g= 1/2
+d(si,a)= si+a
+prandom
+s0 s1
+s3 s2
+R(si,a) = i
+0 1
+23
+Qp(s0,+1) = 0 +gVp(s1) 
+Qp(s0,+1) = 7/6
+Qp(s0,-1) = 13/6
+35
+
+=== PAGE 36/77 ===
+Algorithms -optimal control
+CLAIM:A policy pis optimal if and only if at each state s:
+Vp(s)=MAXa{Qp(s,a)}        (Bellman Eq.)
+PROOF:(only if) Assume there is a state sand action as.t.,
+Vp(s)<Qp(s,a).
+Then the strategy of performing aat state s(the first time)
+is better than p.
+This is true each time we visit s, so the policy that
+performs action aat state sis better than p. p36
+
+=== PAGE 37/77 ===
+37
+Algorithms -optimal control
+PROOF: (part II, sketch)The main issue is that V*is unique.
+We define a non-linear operator T:
+The operator T is contracting: ||TV1 –TV2||∞≤ γ||V1-V2||∞
+For any optimal policy TV*= V*
+This implies that V*is unique!
+SimilarlyQ* is unique!
+Thereforeif for πwe have:
+Vp(s)=MAXa{Qp(s,a)}
+Then Vp=TVp p
+!"#$%!#&&$!&$’()*!$ # !"!#!#!$!%" !# !+" #$
+
+=== PAGE 38/77 ===
+38
+Algorithms -Optimal control 
+Example
+A={+1,-1}
+g= 1/2
+d(si,a)= si+a
+prandom
+s0 s1
+s3 s2
+R(si,a) = i
+0 1
+23
+Qp(s0,+1) = 0 +gVp(s1) 
+Qp(s0,+1) = 5/6
+Qp(s0,-1) = 13/6
+
+=== PAGE 39/77 ===
+Algorithms -optimal control 
+Example
+A={+1,-1}
+g= 1/2
+d(si,a)= si+a
+prandom
+s0 s1
+s3 s2
+R(si,a) = i
+0 1
+23
+Changing the policy using the state-action valuefunction.
+39
+
+=== PAGE 40/77 ===
+MDP -computing optimal policy
+1. Linear Programming (primal and dual)
+2. Value Iteration method.
+!"#$%&’(’)*!$ + !"#" $
+!
+$
+!= ""
+!"#$%!#&&$!&$’()*!$ # + !"!#!#!$!" ! % # % !+"+ #$
+3. Policy Iteration method.
+40
+
+=== PAGE 41/77 ===
+Example: Grid world 
+41
+ACTIONS
+Initial	State	=	Red
+Final	State	=	Blue
+COST	=	steps	to	target	(blue)
+
+=== PAGE 42/77 ===
+Example: Grid world 
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ 0
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+42
+Initial	Values
+t=0
+
+=== PAGE 43/77 ===
+Example: Grid world 
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ 1 0
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ 1
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+43
+One	Iteration
+t=1
+
+=== PAGE 44/77 ===
+Example: Grid world 
+∞ ∞ ∞ ∞ ∞ ∞ ∞ 2 1 0
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ 2 1
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ 2
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞ ∞
+44
+Two	Iterations
+t=2
+
+=== PAGE 45/77 ===
+Example: Grid world 
+•Optimal Policy
+45
+Q(s,à)=	walk	à
+and	add	distance	to	target
+Optimal	policy	
+Derive	from	Q(s,	-)
+
+=== PAGE 46/77 ===
+Convergence
+•Value Iteration 
+–Decrease the distance from optimal
+•By a factor of γ
+•Policy Iteration
+–Policy improves
+–Number of iteration less than Value Iteration
+–Super fast convergence in practice 
+46
+
+=== PAGE 47/77 ===
+47
+Convergence: Value Iteration
+•Distance of Vifrom the optimal V*(in L∞)
+!!
++
++
+!
+"#"
+"#"
+"#
+"="
++=
+$
+$
+!!!!!!!!
+"#$"$"$"$
+!!!!%%%%%%%%%%%%%%%%%%%%%%%%%%%
+"&’$"’$(%"’##$"#$"$
+"’$%"’##$"#$"#$
+)*)
+))*)
+)
+’
+))))
+’
+!!
+!!
+!
+!
+"
+!
+"
+!!
+####
+$"%"#"#"#
+##
+"#"#"$"$"%"#
+"#"$"$"&$"%
+%
+%
+&%
+&%
+Convergence Rate: 1/(1-g) ONLY Pseudo Polynomial
+
+=== PAGE 48/77 ===
+48
+Convergence: Policy Iteration
+•Policy Iteration Algorithm:
+oCompute Qπ(s,a)
+oSet π(s)  = argmaxaQπ(s,a)
+oReiterate
+•Convergence:
+oPolicy can only improve
+"sVt+1(s) ³Vt(s)
+§Less iterations thenValue Iteration, 
+–But more expensive iterations.
+•Complexity: worse case both poly and exp
+oExponential–arbitrary discount factor [HDJ]
+oPolynomial –constant discount factor [Y]
+
+=== PAGE 49/77 ===
+Today Outline: Overview
+•Basics
+–Goal of Reinforcement 
+Learning
+–Mathematical Model 
+(MDP)
+•Planning
+–Value iteration
+–Policy iteration
+•Learning Algorithms
+–Model based
+–Model Free
+•Large state space
+–Function approx
+49
+
+=== PAGE 50/77 ===
+Learning Algorithms
+Given access only to actions perform:
+1.   policy evaluation.
+2.   control -find optimal policy.
+Two main approaches: 
+1. Model based.
+2. Model free.
+50
+
+=== PAGE 51/77 ===
+Learning -Model Based
+Estimate the model from the observation.
+(Both transition probability and rewards.)
+Use the estimated model as a true model,
+and find a near optimal policy.
+If we have a “good” estimated model, we should
+have a “good” estimation.
+51
+
+=== PAGE 52/77 ===
+52
+Learning -Model Based: 
+off policy
+•Let the policy run for a “long” time.
+owhat is “long” ?!
+oAssuming some “exploration”
+•Build an “observed model”:
+oTransition probabilities
+oRewards
+§Both are independent!
+•Use the “observed model” learn optimal policy.
+
+=== PAGE 53/77 ===
+Learning -Model Based
+off-policy algorithm
+•Observe a trajectory generated by a policy π
+ooff-policy: not need to control 
+•For every 𝑠,𝑠j∈𝑆and 𝑎∈𝐴:
+o𝑃′(𝑠,𝑎,𝑠’)=#(𝑠,𝑎,𝑠′)/#(𝑠,𝑎,·)
+o𝑅′(𝑠,𝑎)=𝐴𝑉𝐺(𝑟|𝑠,𝑎)
+•Find an optimal policy for (𝑆,𝑎,𝑃′,𝑅′)
+53
+
+=== PAGE 54/77 ===
+Learning -Model Based
+•Claim: if the model is “accurate” we will 
+compute a near-optimal policy.
+•Hidden assumption: 
+oEach (s,a,·) is sampled many times.
+oThis is the “responsibility” of the policy π
+§Off-policy
+•Simple question: How many samples we 
+need for each (s,a,·)
+54
+
+=== PAGE 55/77 ===
+55
+Learning -Model Based: 
+on policy (KWIK)
+•The learner has control over the action.
+oThe immediate goal is to learn a model
+•As before:
+oBuild an “observed model”:
+§Transition probabilities and Rewards
+oUse the “observed model” to estimate value of 
+the policy.
+•Accelerating the learning:
+oHow to reach “unexplored” states ?!
+
+=== PAGE 56/77 ===
+56
+Learning -Model Based: 
+on policy
+Well sampled states Relatively unknown states
+
+=== PAGE 57/77 ===
+57
+Learning -Model Based: 
+on policy
+Well sampled states Relatively unknown states
+HIGH 
+REAWRD
+Exploration àPlanning in new MDP
+
+=== PAGE 58/77 ===
+Learning: Policy improvement
+•Assume that we can perform:
+–Given a policy p,
+–Compute Vπand Qπfunctions of p
+•Can run policy improvement:
+–p= Greedy (Qπ)
+•Process converges if estimates are accurate.
+58
+
+=== PAGE 59/77 ===
+Model-Free learning
+61
+
+=== PAGE 60/77 ===
+62
+Q-Learning: off policy
+Basic Idea:Learn the Q-function.
+On a move  (s,a) ®s’ update:
+Old estimate
+New estimateLearning rate  at (s,a)=1/tw
+!"#$%&’(!#%!)#%*******************
+!#%!!#%+%!#%+
+!"#$"%$"
+$"#$"$"#
+&!&&
+&&&
+!"
+"
++
++#=+
+
+=== PAGE 61/77 ===
+63
+Q-Learning: update equation
+Old estimate New estimate
+updatelearning rate
+!"#$%&’!"$!"$((((((((((((
+!"$!"$!"$)
+!"#$"%$"#
+$"$"#$"#
+&!&&
+&&&
+!
+"
++#=$
+$#=+
+
+=== PAGE 62/77 ===
+64
+Q-Learning: Intuition
+•Updates based on the difference:
+Δ=𝑄k𝑠,𝑎−[𝑅k𝑠,𝑎+𝛾maxl 𝑄k(𝑠j,𝑢)]
+•Assume we have the right Q function
+•Good news: The expectation is זero
+•Challenge: understand the dynamics
+–stochastic process
+
+=== PAGE 63/77 ===
+65
+QL: Classical Convergence Results
+•Convergence in the limit (off policy)
+–If every (s,a)performed infinitely often,
+–Learning rates, for every (s,a): 
+!! ="= ! !! ! "#$#$ !"#!$#%%&’(%%%!$# )##
+Q
+t
+(
+s,a
+)
+Converges with probability 1 to 
+Q
+*
+(
+s,a
+)
+
+=== PAGE 64/77 ===
+67
+QL: Classical Proof Methodology
+•Divide the error to two parts:
+–One which contracts.
+–One which is noise
+•the difference of the expected and sampled values.
+•The first drops deterministically (as expected).
+•The second has zero expectation, 
+–bound it using law of large numbers.
+•needs to be bounded for an entire phase.
+•Quantitative bounds
+
+=== PAGE 65/77 ===
+Learning -Model Free
+Policy evaluation: TD(0)
+An online view:
+At state stwe performed action at, 
+received reward rtand moved to state st+1.
+Our “estimation error” isErrt=rt+gV(st+1)-V(st),
+The update:
+Vt +1(st) = Vt(st ) + aErrt
+Note that for the correctvalue function we have:
+E[r+gV(s’)-V(s)] =E[Errt]=0 71
+
+=== PAGE 66/77 ===
+Learning -Model Free
+Policy evaluation: TD(l)
+Again: At state stwe performed action at, 
+received reward rtand moved to state st+1.
+Our “estimation error” Errt=rt+gV(st+1)-V(st),
+Update everystate s:
+Vt +1(s) = Vt(s) + aErrte(s)
+Update of e(s) :
+When visiting s: incremented by 1: e(s) = e(s)+1
+For all other s’:
+decremented by glfactor:e(s’) = gle(s’) 72
+
+=== PAGE 67/77 ===
+Different Model-Free Algorithms
+•On-policy versus Off-policy
+•The function approximated (V vs Q)
+•Fairly similar general methodologies
+•Challenges: controlling stochastic process
+73
+
+=== PAGE 68/77 ===
+Today Outline: Overview
+•Basics
+–Goal of Reinforcement 
+Learning
+–Mathematical Model 
+(MDP)
+•Planning
+–Value iteration
+–Policy iteration
+•Learning Algorithms
+–Model based
+–Model Free
+•Large state space
+–Function approx
+74
+
+=== PAGE 69/77 ===
+Large state MDP
+Previous Methods: Tabular. (small state space).
+Large state Exponential size.
+Similar tobasic view of learning.
+Planning can be achieved by learning
+75
+
+=== PAGE 70/77 ===
+Large state MDP:Inprinciple
+intractable
+Approaches:
+1.  Restricted Value function.
+2.  Restricted policy class.
+3.  Restricted model of MDP.
+4.  Different MDP representation: Generative Model
+76
+
+=== PAGE 71/77 ===
+Large MDP -Restricted Value Function
+Applications: Many of the early famous works (AlphaGo, Atari etc.)
+Vague Idea: reduce to a supervised (deep) learning.
+(Value) Function Approximation: 
+Use a limited class of functions to estimate the value function.
+Given a good approximation of the value function, we can
+estimate the optimal policy.
+77
+
+=== PAGE 72/77 ===
+Large MDP: Restricted Policy
+•Fix a policy class Π={𝜋:𝑆→𝐴}
+–Given a policy 𝜋∈Π
+–Approximate Vπand Qπ
+•Run policy improvement:
+–p= Greedy (Qπ)
+•Quality depends on approximation.
+–Convergence not guaranteed.
+78
+
+=== PAGE 73/77 ===
+Large MDP: Policy Gradient
+•Improving the parameter of a policy
+–Taking the gradient
+•Challenge:
+–The update impacts both:
+•Action probabilities
+•Distribution over states
+–Use off-policy
+•compute the gradient from policy history
+79
+
+=== PAGE 74/77 ===
+Large MDP: Generative Model.
+Algorithm for estimating optimal policy (for discounted infinite
+horizon) in time independent of the number of states 
+s
+a
+s’
+rGenerator
+Generator representation:
+Clearlywe cannot use matrix representation.
+80
+
+=== PAGE 75/77 ===
+Large state MDP: Generative Model.
+•Use generative model for “look ahead”
+•Sample a tree of a shallow depth
+•Using generative model
+•Compute optimal policy on the tree
+•Result in approximate optimal policy in the MDP
+81
+
+=== PAGE 76/77 ===
+Today Outline: Overview
+•Basics
+–Goal of Reinforcement 
+Learning
+–Mathematical Model 
+(MDP)
+•Planning
+–Value iteration
+–Policy iteration
+•Learning Algorithms
+–Model based
+–Model Free
+•Large state space
+82
+
+=== PAGE 77/77 ===
+RLfrom Bird’s eye view
+•Our RL book 
+Preprint
+https://sites.google.com/view/rlfound
+ations/home
+Amazon
+https://www.amazon.com/Reinforce
+ment-Learning-Foundations-Shie-
+Mannor/dp/1009711105
+83

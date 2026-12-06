@@ -1,0 +1,380 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/04.pdf
+
+=== PAGE 1/29 ===
+R L  F O R  R E A L   ·   D E E P  R L  I I
+Don't Move
+Too Far
+Trust regions, PPO, and policy gradients today
+Gal Dalal ·   NVIDIA Research   ·   Oct 11, 2026
+
+=== PAGE 2/29 ===
+REC A P
+Where we left off
+Deep RL II  ·  Gal Dalal  ·  RL for Real 2
+∇ log π which way to push each action Â how much — critic + GAE (Ido)
+Today:  how big a step can we safely take?
+
+=== PAGE 3/29 ===
+01
+Why step size is everything
+In RL, one bad update ruins the next batch of data
+
+=== PAGE 4/29 ===
+S TEP  S I Z E
+In RL, your data comes from your policy
+Deep RL II  ·  Gal Dalal  ·  RL for Real 4
+Supervised learning
+Fixed dataset.
+A bad step costs one step.
+Reinforcement learning
+π → data → gradient → π
+A bad step poisons the next batch.
+
+=== PAGE 5/29 ===
+S TEP  S I Z E
+A small step in θ can be a huge step in π
+Deep RL II  ·  Gal Dalal  ·  RL for Real 5
+Just lower the LR?
+Too slow where π is flat
+Still unsafe where π is steep
+Measure the step in policy space, 
+not parameter space
+
+=== PAGE 6/29 ===
+S TEP  S I Z E
+Measure steps by KL, not by ‖Δθ‖
+Deep RL II  ·  Gal Dalal  ·  RL for Real 6
+mean KL = KL averaged over visited states
+F = Fisher information = Hessian of the mean KL
+→ the natural gradient (Kakade, 2001)
+
+=== PAGE 7/29 ===
+S TEP  S I Z E
+The surrogate L(θ): score a new policy on old data
+Deep RL II  ·  Gal Dalal  ·  RL for Real 7
+Old-policy data
+reuse states & actions sampled by π_old
+Probability ratio r_θ
+how much likelier a becomes under π_θ
+Advantage Â
+was a better or worse than expected?
+L(θ_old) = 0 (exact A): L measures improvement, not return
+First order: J(θ) ≈ J(θ_old) + κ·L(θ),   κ = 1/(1−γ)
+Far from θ_old: values diverge, trust only nearby
+d^π_old: normalized discounted state occupancy of π_old.  With estimated Â, these identities hold only 
+approximately.
+
+=== PAGE 8/29 ===
+02
+TRPO
+Turn “stay close” into a constraint
+
+=== PAGE 9/29 ===
+TR P O
+A guarantee: maximize a lower bound
+Deep RL II  ·  Gal Dalal  ·  RL for Real 9
+Tight at θ_old  (L = 0, KL = 0)
+Raise the bound → J can only go up
+Monotonic improvement, in theory
+Needs exact A and max-state KL. Practical TRPO (estimated Â, mean 
+KL) has no exact guarantee.
+Kakade & Langford, 2002;  Schulman et al., 2015 (Thm. 1)
+
+=== PAGE 10/29 ===
+TR P O
+TRPO: a KL-constrained step
+Deep RL II  ·  Gal Dalal  ·  RL for Real 10
+max KL  →  mean KL
+estimable from samples
+penalty C  →  constraint δ
+δ is in KL units: one value (≈ 0.01)
+works across tasks
+
+=== PAGE 11/29 ===
+TR P O
+Solving it in practice
+Deep RL II  ·  Gal Dalal  ·  RL for Real 11
+1
+Rollout
+collect data with π_old,
+estimate the gradient
+2
+Conjugate gradient
+iteratively solve F x = g
+each iteration: one F·v by
+autodiff; F is never formed
+~10 iterations
+ 3
+Scale
+make the quadratic KL
+model exactly δ
+4
+Line search
+check actual mean KL ≤ δ
+and L improves; else 
+shrink
+Δθ, ½Δθ, ¼Δθ, …
+CG is an inner solver, not training: the policy changes once per update, after the line search.
+Schulman et al., 2015
+
+=== PAGE 12/29 ===
+TR P O
+Why the field moved on
+Deep RL II  ·  Gal Dalal  ·  RL for Real 12
+Expensive
+CG + line search
+on every update
+Rigid
+awkward with shared
+actor-critic nets, dropout
+Off the SGD path
+doesn't fit minibatch
+Adam training
+Can we get TRPO's stability with plain first-order SGD?   → PPO
+
+=== PAGE 13/29 ===
+03
+PPO
+TRPO's idea at first-order prices
+
+=== PAGE 14/29 ===
+PPO
+Option A: back to a penalty, with β tuned to hit δ
+Deep RL II  ·  Gal Dalal  ·  RL for Real 14
+Adaptive β
+KL > 1.5 δ
+ β × 2
+KL < δ / 1.5
+ β ÷ 2
+β = the constraint's multiplier, found by trial instead of CG.
+Same target δ, first-order only.
+Keep this form in mind
+A similar KL-regularized objective returns in RLHF, 
+with KL to a frozen π_ref, not π_old.
+DPO is derived from that RLHF objective.
+
+=== PAGE 15/29 ===
+PPO
+Option B: clip the ratio
+Deep RL II  ·  Gal Dalal  ·  RL for Real 15
+
+=== PAGE 16/29 ===
+PPO
+Clipping is not a true trust region
+Deep RL II  ·  Gal Dalal  ·  RL for Real 16
+Outside the clip: zero gradient
+…but nothing pulls r back
+Over K epochs, ratios and KL drift
+Fix: watch KL, stop early
+Wang et al., 2019;  Engstrom et al., 2020
+
+=== PAGE 17/29 ===
+PPO
+The whole algorithm
+Deep RL II  ·  Gal Dalal  ·  RL for Real 17
+for it in range(100):
+rollout = collect(policy, N=4096)
+A, R = gae(rollout, γ, λ)
+A = (A - A.mean()) / A.std()
+for epoch in range(10): # reuse!
+for mb in minibatches(256):
+loss = ppo_loss(old_logp, logp, A)
++ 0.5 * value_loss(V, R)
+loss.backward()
+clip_grad_norm(0.5); step()
+vs. REINFORCE
++ critic V(s) and GAE
++ 10 epochs on the same data
+→ needs the ratio and the clip
+Entropy bonus: common in libraries, not 
+in toy-ppo
+
+=== PAGE 18/29 ===
+PPO
+Implementation details matter
+Deep RL II  ·  Gal Dalal  ·  RL for Real 18
+37
+implementation details of PPO
+Huang et al., 2022
+Much of PPO's edge over TRPO came from code-level choices, not the 
+clip
+Engstrom et al., 2020
+Advantage normalization Obs / reward normalization
+Orthogonal init LR annealing
+Grad-norm clipping Timeout ≠ terminal
+Value clipping (often hurts) Separate actor & critic
+
+=== PAGE 19/29 ===
+PPO
+What to watch while it trains
+Deep RL II  ·  Gal Dalal  ·  RL for Real 19
+Rules of thumb — you'll read these curves all week
+approx KL
+≈ 0.01 – 0.02
+clip fraction
+≈ 0.1 – 0.3
+explained variance
+→ 1
+entropy
+slow, steady decay
+value loss
+goes down
+episode return
+what you actually want
+
+=== PAGE 20/29 ===
+PPO
+Every knob sets the step size
+Deep RL II  ·  Gal Dalal  ·  RL for Real 20
+Knob toy-ppo Turn it up →
+clip ε 0.2 bigger steps, less stable
+epochs K 10 more data reuse, more drift
+learning rate 1e-4 bigger steps
+minibatch 256 less noise, fewer updates
+rollout N 4096 better estimates, slower iterations
+GAE λ 1.0 less bias, more variance
+
+=== PAGE 21/29 ===
+04
+Policy gradients today
+Same ideas, new scales: simulation, off-policy, LLMs
+
+=== PAGE 22/29 ===
+P G  TO DAY
+PPO at scale: massively parallel simulation
+Deep RL II  ·  Gal Dalal  ·  RL for Real 22
+1000s
+parallel envs
+1
+GPU
+minutes
+to learn to walk
+Rudin et al., 2021 — Isaac Gym
+Samples nearly free → on-policy waste doesn't matter
+Huge batches, short rollouts, very stable
+Up next  i n the week
+RL for Robotics
+Chen Tessler & Shir Gur
+Thursday
+
+=== PAGE 23/29 ===
+P G  TO DAY
+Off-policy policy gradients: SAC
+Deep RL II  ·  Gal Dalal  ·  RL for Real 23
+PPO
+on-policy rollouts
+clipped surrogate
+likelihood ratio
+samples are cheap
+sample hungry
+SAC
+replay buffer
+reward + entropy
+reparameterized via Q
+samples are expensive
+tuning-sensitive
+Data
+Objective
+Gradient
+Best when
+Watch out
+Haarnoja et al., 2018 (SAC);  Fujimoto et al., 2018 (TD3)
+
+=== PAGE 24/29 ===
+P G  TO DAY
+PPO for LLMs
+Deep RL II  ·  Gal Dalal  ·  RL for Real 24
+state prompt + tokens so far
+action next token
+reward RM / verifier, at the end
+ KL to π_ref ≠ KL to π_old
+stay sane  vs.  step small
+Four models in memory
+Policy Reference Reward model Critic
+the pain point
+
+=== PAGE 25/29 ===
+P G  TO DAY
+GRPO: replace the critic with a group
+Deep RL II  ·  Gal Dalal  ·  RL for Real 25
+prompt x
+y1 r = 1 +1
+y2 r = 0 −1
+y3 r = 0 −1
+y4 r = 1 +1
+G samples reward advantage
+Everything else is PPO
+ratio  ·  clip  ·  KL to π_ref
+no critic, no value loss
+Group mean = Monte-Carlo baseline
+(Ido's lecture).  RLOO: leave-one-out mean
+Shao et al., 2024 (DeepSeekMath);  Ahmadian et al., 2024 (RLOO)
+
+=== PAGE 26/29 ===
+P G  TO DAY
+GRPO in practice
+Deep RL II  ·  Gal Dalal  ·  RL for Real 26
+Why it took over
+Verifiable rewards: math, code
+No critic → less memory, less tuning
+Many samples per prompt are cheap
+Known fixes
+Dr. GRPO
+drop std & length normalization biases
+DAPO
+clip-higher, skip all-same-reward groups
+Liu et al., 2025 (Dr. GRPO);  Yu et al., 2025 (DAPO)
+You'll compare PPO vs. GRPO in the LLM exercise
+
+=== PAGE 27/29 ===
+P G  TO DAY
+DPO: skip the RL loop
+Deep RL II  ·  Gal Dalal  ·  RL for Real 27
+1 optimal RLHF policy
+2 solve for the reward
+3 Bradley–Terry (Z cancels)
+Trade-off
+No sampling
+No critic
+No RL loop
+But: offline
+fixed preference data → no 
+exploration
+Rafailov et al., 2023
+
+=== PAGE 28/29 ===
+WR AP- UP
+One idea, many algorithms
+Deep RL II  ·  Gal Dalal  ·  RL for Real 28
+REINFORCE Actor-critic + GAE
+ Natural PG
+ TRPO
+ PPO
+SAC
+off-policy
+Isaac-scale PPO
+robotics
+PPO-RLHF
+LLMs
+GRPO
+no critic
+DPO
+no RL loop
+Estimate the advantage well.
+Don't move the policy too far.
+
+=== PAGE 29/29 ===
+U P  N E X T   ·   1 6 : 1 0
+Your turn: implement PPO
+def compute_ppo_loss(
+old_log_probs, new_log_probs,
+advantages, clip_eps=0.2):
+# TODO 5: clipped surrogate
+#         3–4 lines
+...
+1 Read main.py end-to-end
+2 Fill the 5 TODOs, run tester.py
+3 REINFORCE vs. PPO on
+CartPole & LunarLander
+Extensions:  MountainCar — why does it fail?   ·   GAE λ sweep
+github.com/ido90/toy-ppo

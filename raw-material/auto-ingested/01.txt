@@ -1,0 +1,203 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/01.pdf
+
+=== PAGE 1/24 ===
+Introduction to
+Real-World Reinforcement Learning
+Ido Greenberg
+2026
+
+=== PAGE 2/24 ===
+
+
+=== PAGE 3/24 ===
+Go with Supervised Learning
+• Classification: learn to choose the “right action”
+• Input = board state
+• Output = action probabilities
+• Need data of “right actions” (e.g. professional games records)
+𝑝1 𝑝2 𝑝3 𝑝4
+
+=== PAGE 4/24 ===
+Supervised Learning: Limitations
+• Can’t learn without supervision
+• Can’t beat the supervision
+2016: AlphaGo uses RL to beat Lee Sedol
+
+=== PAGE 5/24 ===
+Supervised Learning is not enough
+Often we can’t provide the right choice,
+but we can measure how good a choice is
+Supervised Learning
+“You did A; you should’ve done B”
+Reinforcement Learning
+“You did A; your score is R”
+
+=== PAGE 6/24 ===
+How to Go beyond supervision?
+• On training:
+• Which actions to try?   (Exploration)
+• How to measure success?
+• Which action caused the success?
+• Which opponent actions to simulate?
+• On inference:
+• How to use compute to look ahead?   (Planning / Search)
+
+=== PAGE 7/24 ===
+Reinforcement Learning (RL)
+Learn from data / experience
+to make decisions under uncertainty
+
+=== PAGE 8/24 ===
+Reinforcement Learning (RL)
+State 𝑠𝑡
+Reward 𝑟𝑡
+Action
+𝑎𝑡~𝜋 ⋅ |𝑠𝑡
+Policy 𝜋 𝑎|𝑠
+learned by Agent
+Environment
+
+=== PAGE 9/24 ===
+Reinforcement Learning (RL)
+• Episode: 𝑠𝑡, 𝑎𝑡, 𝑟𝑡 𝑡=0 𝑇
+• Return: 𝑅 ≔ σ𝑡 𝑟𝑡
+• Goal: max
+𝜋
+𝐸𝜋 𝑅
+State 𝑠𝑡
+Reward 𝑟𝑡
+Action
+𝑎𝑡~𝜋 ⋅ |𝑠𝑡
+Policy 𝜋 𝑎|𝑠
+learned by Agent
+Environment
+
+=== PAGE 10/24 ===
+RL   vs.   Supervised
+State 𝑠𝑡
+Reward 𝑟𝑡
+Action
+𝑎𝑡~𝜋 ⋅ |𝑠𝑡
+Policy 𝜋 𝑎|𝑠
+learned by Agent
+Environment • Episode: 𝑠𝑡, 𝑎𝑡, 𝑟𝑡 𝑡=0 𝑇
+• Return: 𝑅 ≔ σ𝑡 𝑟𝑡
+• Goal: max
+𝜋
+𝐸𝜋 𝑅
+RLSupervised
+Output’s rewardOutput you should’ve chosenFeedback
+
+=== PAGE 11/24 ===
+RL   vs.   Supervised
+State 𝑠𝑡
+Reward 𝑟𝑡
+Action
+𝑎𝑡~𝜋 ⋅ |𝑠𝑡
+Policy 𝜋 𝑎|𝑠
+learned by Agent
+Environment
+RLSupervised
+Output’s rewardOutput you should’ve chosenFeedback
+Yes: output (action) 
+affects next input 
+(state)
+No: inputs are 
+independent of 
+previous outputs
+Interactive?
+• Episode: 𝑠𝑡, 𝑎𝑡, 𝑟𝑡 𝑡=0 𝑇
+• Return: 𝑅 ≔ σ𝑡 𝑟𝑡
+• Goal: max
+𝜋
+𝐸𝜋 𝑅
+
+=== PAGE 12/24 ===
+RL: some applications
+Board games
+Medical devices / treatment
+Driving
+Strategy
+Robotics
+LLMs
+
+=== PAGE 13/24 ===
+Example: RL for LLMs
+• State = text so far
+• Action = next token (word)
+• Reward = feedback at the end of answer
+
+=== PAGE 14/24 ===
+Example: RL for LLMs
+• State = text so far
+• Action = next token (word)
+• Reward = feedback at the end of answer
+• Why RL?
+• Go beyond mimic text
+• Alignment with preferences (sentiment / privacy / harmfulness)
+• Distribution shifts (train for different situations from data)
+• Coding & reasoning (new math proofs, reasoning behind the scenes)
+
+=== PAGE 15/24 ===
+Example: RL prevents LLM hallucinations
+Supervised fine-tuning (SFT)
+Katie Kang et al. (Berkeley & DeepMind), Unfamiliar Finetuning Examples Control How Language Models Hallucinate, 2024
+RL with a conservative reward model
+(reward can be adjusted to our needs)
+
+=== PAGE 16/24 ===
+Example: RL improves Cursor’s code suggestions
+Jacob Jackson et al., Online RL for Cursor Tab, Cursor’s blog, 2025
+
+=== PAGE 17/24 ===
+When to use RL – even when having supervision
+• Example: mimic motion from examples (supervised)
+Tessler et al., MaskedMimic, SIGGRAPH 2024
+
+=== PAGE 18/24 ===
+When to use RL – even when having supervision
+• Example: mimic motion from examples (supervised)
+• Small motion errors  → out-of-distribution (e.g. fall)
+Tessler et al., MaskedMimic, SIGGRAPH 2024
+
+=== PAGE 19/24 ===
+When to use RL – even when having supervision
+• Example: mimic motion from examples (supervised)
+• Small motion errors  → out-of-distribution (e.g. fall)
+• Supervised: no examples of falling  → can’t learn to recover
+Tessler et al., MaskedMimic, SIGGRAPH 2024
+
+=== PAGE 20/24 ===
+When to use RL – even when having supervision
+• Example: mimic motion from examples (supervised)
+• Small motion errors  → out-of-distribution (e.g. fall)
+• Supervised: no examples of falling  → can’t learn to recover
+• RL: learn reward  → can train beyond original data
+Tessler et al., MaskedMimic, SIGGRAPH 2024
+
+=== PAGE 21/24 ===
+When NOT to use RL
+• True supervision available
+• Example: car plate identification
+
+=== PAGE 22/24 ===
+When NOT to use RL
+• True supervision available
+• Example: car plate identification
+• Policy derived from perception
+• Example: limited driving (e.g. keep distance)
+
+=== PAGE 23/24 ===
+When NOT to use RL
+• True supervision available
+• Example: car plate identification
+• Policy derived from perception
+• Example: limited driving (e.g. keep distance)
+• No decision, just prediction
+• Example: Expected Goals (xG)
+
+=== PAGE 24/24 ===
+Summary
+• Reinforcement Learning:
+• Feedback = reward
+• Interactive: decision affects next state

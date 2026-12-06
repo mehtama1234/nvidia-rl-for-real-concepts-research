@@ -1,0 +1,98 @@
+[
+  {
+    "key": "01",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/01.pdf",
+    "file": "raw-material/auto-ingested/01.txt",
+    "sha256": "4797f786e0013bd36d9488ba58266a36ad8b3fa64092cbda893405bb086e5c29",
+    "pages": 24,
+    "chars": 4790
+  },
+  {
+    "key": "02",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/02.pdf",
+    "file": "raw-material/auto-ingested/02.txt",
+    "sha256": "4feac8e1b9853df0af41ac8bd8c1f19e4a66f5360e2678b652e838e7ca8b9ce8",
+    "pages": 77,
+    "chars": 17227
+  },
+  {
+    "key": "03",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/03.pdf",
+    "file": "raw-material/auto-ingested/03.txt",
+    "sha256": "758c227e8f1d0c374f7719095d7905bdb86de83e962525a70a88e17f1f81332d",
+    "pages": 40,
+    "chars": 9279
+  },
+  {
+    "key": "04",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/04.pdf",
+    "file": "raw-material/auto-ingested/04.txt",
+    "sha256": "edb38e48786810c7417703fd609d2bfaa8f8a28e383dc5e5c559316beb164f62",
+    "pages": 29,
+    "chars": 8747
+  },
+  {
+    "key": "05",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/05.pdf",
+    "file": "raw-material/auto-ingested/05.txt",
+    "sha256": "8ddd2b24de5f9b85cb66fcc936c63ff65ded622edad9c63400790aa0e0b0f606",
+    "pages": 27,
+    "chars": 6657
+  },
+  {
+    "key": "06",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/06.pdf",
+    "file": "raw-material/auto-ingested/06.txt",
+    "sha256": "17dddd8465e65be4df7eec526de258b07715d0bb0b9f5f0643ebb92f3bbbee56",
+    "pages": 15,
+    "chars": 6679
+  },
+  {
+    "key": "07-08",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/07-08.pdf",
+    "file": "raw-material/auto-ingested/07-08.txt",
+    "sha256": "f4f7e5c3bc4ebce72d3803e91895d91054828778f69d8c8c415cfcde77d8a1cc",
+    "pages": 51,
+    "chars": 17745
+  },
+  {
+    "key": "09",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/09.pdf",
+    "file": "raw-material/auto-ingested/09.txt",
+    "sha256": "832ea109a8dafb39e199eaada22d8559414dddd30398806442aa3aed9cdfb9db",
+    "pages": 17,
+    "chars": 5364
+  },
+  {
+    "key": "10",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/10.pdf",
+    "file": "raw-material/auto-ingested/10.txt",
+    "sha256": "ed5c41594ebcbb53d9d6bb0ffde023b91b67c2e223305fff509e1d755f98621f",
+    "pages": 32,
+    "chars": 12700
+  },
+  {
+    "key": "11-12",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/11-12.pdf",
+    "file": "raw-material/auto-ingested/11-12.txt",
+    "sha256": "f1ea76a80ae0ec213c0102fe2f12a50432b397f350cc320b0c293daaf1d35c35",
+    "pages": 85,
+    "chars": 39900
+  },
+  {
+    "key": "13",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/13.pdf",
+    "file": "raw-material/auto-ingested/13.txt",
+    "sha256": "8dc0631a75890e36513a37822d19bfc44883ca413961a89ba01f5beb37a05d80",
+    "pages": 42,
+    "chars": 19948
+  },
+  {
+    "key": "14",
+    "url": "https://nvlabs.github.io/rl-for-real/slides/14.pdf",
+    "file": "raw-material/auto-ingested/14.txt",
+    "sha256": "cf83937602e36ec0ed1e1cb817b468b0ecc56a87ed8bc4e5b1a5212199c7b3b4",
+    "pages": 49,
+    "chars": 13659
+  }
+]

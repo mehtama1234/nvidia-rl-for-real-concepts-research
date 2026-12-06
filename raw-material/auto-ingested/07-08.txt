@@ -1,0 +1,850 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/07-08.pdf
+
+=== PAGE 1/51 ===
+Exploration in Reinforcement Learning
+From Bandits to Deep Exploration
+RL for Real
+Yonathan Efroni Claude
+Tel Aviv University, DoubleAI Anthropic
+1 / 46
+
+=== PAGE 2/51 ===
+Outline
+Part I — Foundations
+1 Motivation & Intuition
+2 Multi-Armed Bandits — Offline Setting
+3 Multi-Armed Bandits — Online Setting: Optimism & UCB
+Part II — From Theory to Practice
+4 From UCB to Deep Exploration
+5 Random Network Distillation (RND)
+6 Prediction Error ≈ Counts
+7 Experiments
+8 Limitations: The Noisy TV
+9 Exploration in LLMs
+10 Summary & References
+2 / 46
+
+=== PAGE 3/51 ===
+Part I
+Foundations
+3 / 46
+
+=== PAGE 4/51 ===
+Choosing an AI Agent
+You need the best AI model for your task. There are many options:
+OpenAI (GPT) Anthropic (Claude) Google (Gemini) Meta (Muse)
+Mistral Cohere xAI (Grok) DeepSeek
+How do you decide which is best?
+4 / 46
+
+=== PAGE 5/51 ===
+The Experiment
+Be methodical: each day, pick one model, use it, score its quality.
+Each model has an unknown average quality µi (plus noise)
+You have a limited budget of T days
+Day 1
+GPT
+7/10
+Day 2
+Claude
+8/10
+Day 3
+Gemini
+6/10
+Day 4
+Claude
+9/10
+Day 5
+Muse
+5/10
+Day 6
+GPT
+8/10
+Day 7
+Claude
+7/10
+Day 8
+? · · ·
+Day T
+Goal: get the highest total quality over the T days.
+This is a variation of the canonical multi-armed bandit problem.
+5 / 46
+
+=== PAGE 6/51 ===
+The Multi-Armed Bandit Problem
+A slot machine is a one-armed bandit. Many machines: a multi-armed bandit.
+? ? ?
+Arm 1
+µ1 = ?
+? ? ?
+Arm 2
+µ2 = ?
+? ? ?
+Arm K
+µK = ?
+· · ·
+Model = arm, day = pull, quality score = reward.
+Robbins (1952); see Lattimore & Szepesv´ari (2020) for a modern treatment.
+6 / 46
+
+=== PAGE 7/51 ===
+How Should You Choose?
+Random Sampling
+Try models uniformly
+at random
+Wastes many days on bad models
+Greedy
+Always pick the
+current best
+Might miss a better model you
+tried only once
+ε-Greedy
+Usually pick the best,
+sometimes try random
+Better, but still undirected
+None of these uses uncertainty to direct exploration.
+Can we do better?
+7 / 46
+
+=== PAGE 8/51 ===
+Before tackling many arms —
+let’s simplify. What if there are only two?
+Start offline: assume we have n samples from each arm.
+8 / 46
+
+=== PAGE 9/51 ===
+Setup: Two-Armed Bandit
+Simplest identification problem:
+Two arms with means µ1, µ2
+Gap: ∆ = |µ1 − µ2|
+Rewards bounded in [0, 1]
+We have n samples per arm
+Goal: identify the best arm from the data.
+0
+1
+Arm 1
+µ1
+Arm 2
+µ2
+0
+1
+∆
+9 / 46
+
+=== PAGE 10/51 ===
+When Can We Identify the Best Arm?
+By Hoeffding’s inequality and a union bound, with probability ≥ 1 − δ, for both arms:
+ˆµi ∈
+[
+µi −
+√
+log(4/δ)
+2n , µi +
+√
+log(4/δ)
+2n
+]
+Case 1: Enough samples — CIs don’t overlap ⇒ we can tell the arms apart!
+reward
+Arm 1
+ˆµ1 CIµ1
+Arm 2
+ˆµ2 CIµ2
+∆
+CIs separated — pick Arm 1!
+The empirical best arm ˆa = argmaxi ˆµi is the optimal arm — zero suboptimality!
+10 / 46
+
+=== PAGE 11/51 ===
+When Can We Identify the Best Arm?
+By Hoeffding’s inequality and a union bound, with probability ≥ 1 − δ, for both arms:
+ˆµi ∈
+[
+µi −
+√
+log(4/δ)
+2n , µi +
+√
+log(4/δ)
+2n
+]
+Case 1: Enough samples — CIs don’t overlap ⇒ we can tell the arms apart!
+reward
+Arm 1
+ˆµ1 CIµ1
+Arm 2
+ˆµ2 CIµ2
+∆
+CIs separated — pick Arm 1!
+The empirical best arm ˆa = argmaxi ˆµi is the optimal arm — zero suboptimality!
+10 / 46
+
+=== PAGE 12/51 ===
+When Identification Fails
+Not enough samples: CIs overlap.
+reward
+Arm 1
+ˆµ1 CIµ1
+Arm 2
+ˆµ2 CIµ2 ∆overlap
+CIs overlap — but we can still act!
+Pick ˆa = argmaxi ˆµi . The suboptimality is bounded by the CI width:
+µ∗ − µˆa ≤ 2
+√
+log(4/δ)
+2n = O
+( 1√n )
+11 / 46
+
+=== PAGE 13/51 ===
+Offline Identification: Summary
+Pick the empirical best arm: ˆa = argmaxi ˆµi . How well does it perform?
+µ∗ − µˆa =
+
+
+
+0 if n > 2 log(4/δ) ∆2 (CIs separated)
+O
+( 1√n ) otherwise (CIs overlap)
+Next question: what if we get to choose which arm to sample?
+12 / 46
+
+=== PAGE 14/51 ===
+Online Setting
+So far the data was given to us. Now we choose which model to try each day.
+Protocol: at each round t = 1, 2, . . . , T :
+1 Pick a model (arm) at ∈ {1, . . . , K }
+2 Use it and observe a score rt ∼ νat
+3 Update your estimates and strategy
+Day 1
+GPT
+7/10
+Day 2
+Claude
+8/10
+Day 3
+Gemini
+6/10
+Day 4
+Claude
+9/10
+Day 5
+Muse
+5/10
+Day 6
+GPT
+8/10
+Day 7
+Claude
+7/10
+Day 8
+? · · ·
+Day T
+13 / 46
+
+=== PAGE 15/51 ===
+Regret: Measuring Online Performance
+Performance measure — Regret:
+RT =
+T∑
+t=1
+µ∗ − µat where µ∗ = max i µi
+The exploration–exploitation tradeoff:
+Exploit
+Pick the model that looks best so far ⇒
+maximize today’s score, but risk missing a
+better option.
+Explore
+Try a less-tested model to learn more ⇒
+sacrifice today’s score for better future
+decisions.
+Low regret requires balancing both.
+14 / 46
+
+=== PAGE 16/51 ===
+Start Simple: Deterministic Arms
+We start from a simple setting: deterministic arms.
+Every pull of arm i returns exactly µi — no noise.
+15 / 46
+
+=== PAGE 17/51 ===
+Optimism in the Face of Uncertainty (OFU)
+When uncertain, assume the best.
+16 / 46
+
+=== PAGE 18/51 ===
+OFU — Round 1: No Data Yet
+Example: two deterministic arms, µ1 = 0.5, µ2 = 0.8 (unknown). Rewards in [0, 1].
+0
+1
+Arm 1
+optimistic = 1
+Arm 2
+optimistic = 1
+Pick either — say Arm 1.
+17 / 46
+
+=== PAGE 19/51 ===
+OFU — Round 2: After Observing Arm 1
+Observed Arm 1: r = 0.5 (deterministic ⇒ CI collapses to a point).
+0
+1
+Arm 1
+optimistic = 0.5
+Arm 2
+optimistic = 1
+Optimism ⇒ pick Arm 2.
+18 / 46
+
+=== PAGE 20/51 ===
+OFU — Both Arms Known
+Observed Arm 2: r = 0.8. Both CIs collapsed.
+0
+1
+Arm 1
+µ1 = 0.5
+Arm 2
+µ2 = 0.8
+∆ = 0.3
+After just 2 rounds, we identified the best arm.
+Without optimism, a greedy agent would have stuck with Arm 1 forever.
+19 / 46
+
+=== PAGE 21/51 ===
+From Optimism to UCB
+What if rewards are stochastic?
+Be optimistic — but use confidence intervals.
+20 / 46
+
+=== PAGE 22/51 ===
+UCB Algorithm
+UCB1 (Auer et al., 2002): at each round t, select:
+at = argmax
+i ∈{1,...,K }
+ˆµi (t)| {z }
+estimate
++
+√
+2 ln t
+ni (t) | {z }
+bonus
+where ˆµi (t) = empirical mean, ni (t) = number of pulls.
+Why is this optimistic?
+The bonus is an upper confidence bound on the estimation error
+ˆµi (t) + bonus ≥ µi with high probability
+We pick the arm with the highest optimistic estimate — just like OFU!
+21 / 46
+
+=== PAGE 23/51 ===
+UCB: Properties
+Exploration bonus shrinks:
+More pulls (ni ↑) ⇒ smaller bonus
+Well-explored arms are chosen only if
+genuinely good
+Exploration bonus grows:
+As t increases (ln t), rarely pulled arms
+get a relative boost
+No arm is ignored forever
+Key feature: no tuning parameters — balances exploration and exploitation automatically.
+22 / 46
+
+=== PAGE 24/51 ===
+UCB: Confidence Intervals Shrinking Over Time
+t
+Value
+µ1 = µ∗
+µ2
+Arm 1
+Arm 2
+Bar = highest upper bound ⇒ the arm UCB picks. Arm 2’s bonus grows while it is ignored, so it is still
+picked occasionally — O(log T ) times.
+23 / 46
+
+=== PAGE 25/51 ===
+UCB: Regret Bound
+Theorem (UCB1 Regret)
+For K arms with rewards in [0, 1], the UCB1 algorithm achieves:
+E[RT ] = O
+( ∑
+i :∆i >0
+ln T
+∆i
++ K
+K∑
+i =1
+∆i
+)
+.
+In the worst case over the gaps, this also gives E[RT ] = O
+(√
+KT ln T
+)
+.
+Interpretation:
+Regret is O(log T ) for fixed gaps, O(
+√
+KT ln T ) in the worst case — vs. linear for
+non-adaptive strategies
+Each suboptimal arm i is pulled only O(ln T /∆2 i ) times
+Hard-to-distinguish arms (small ∆i ) are pulled more — sensible!
+24 / 46
+
+=== PAGE 26/51 ===
+UCB Regret: Proof Sketch 1
+Key idea: replace µ∗ with the UCB of the chosen arm (optimism!).
+Step 1: By optimism, w.h.p. µ∗ ≤ UCB(a∗). Since UCB picks at = argmaxi UCB(i ):
+µ∗ ≤ UCB(a∗) ≤ UCB(at ) ←− this is where optimism helps!
+Step 2: Substitute into the regret; w.h.p. ˆµat ≤ µat + bonus, so:
+RT =
+T∑
+t=1
+(
+µ∗ − µat ) ≤ T∑
+t=1
+(
+UCB(at ) − µat
+)
+≤
+T∑
+t=1
+2
+√
+2 ln t
+nat (t)
+Step 3: Cauchy–Schwarz:
+T∑
+t=1
+√
+1
+nat (t) ≤ 2
+√
+KT
+(Each arm’s contribution: ∑ni j=1 1/√j ≤ 2√ni . Sum over K arms + Cauchy–Schwarz.)
+Result: RT = O
+(√
+KT ln T
+)
+25 / 46
+
+=== PAGE 27/51 ===
+UCB Regret: Proof Sketch 1
+Key idea: replace µ∗ with the UCB of the chosen arm (optimism!).
+Step 1: By optimism, w.h.p. µ∗ ≤ UCB(a∗). Since UCB picks at = argmaxi UCB(i ):
+µ∗ ≤ UCB(a∗) ≤ UCB(at ) ←− this is where optimism helps!
+Step 2: Substitute into the regret; w.h.p. ˆµat ≤ µat + bonus, so:
+RT =
+T∑
+t=1
+(
+µ∗ − µat ) ≤ T∑
+t=1
+(
+UCB(at ) − µat
+)
+≤
+T∑
+t=1
+2
+√
+2 ln t
+nat (t)
+Step 3: Cauchy–Schwarz:
+T∑
+t=1
+√
+1
+nat (t) ≤ 2
+√
+KT
+(Each arm’s contribution: ∑ni j=1 1/√j ≤ 2√ni . Sum over K arms + Cauchy–Schwarz.)
+Result: RT = O
+(√
+KT ln T
+)
+25 / 46
+
+=== PAGE 28/51 ===
+UCB Regret: Proof Sketch 1
+Key idea: replace µ∗ with the UCB of the chosen arm (optimism!).
+Step 1: By optimism, w.h.p. µ∗ ≤ UCB(a∗). Since UCB picks at = argmaxi UCB(i ):
+µ∗ ≤ UCB(a∗) ≤ UCB(at ) ←− this is where optimism helps!
+Step 2: Substitute into the regret; w.h.p. ˆµat ≤ µat + bonus, so:
+RT =
+T∑
+t=1
+(
+µ∗ − µat ) ≤ T∑
+t=1
+(
+UCB(at ) − µat
+)
+≤
+T∑
+t=1
+2
+√
+2 ln t
+nat (t)
+Step 3: Cauchy–Schwarz:
+T∑
+t=1
+√
+1
+nat (t) ≤ 2
+√
+KT
+(Each arm’s contribution: ∑ni j=1 1/√j ≤ 2√ni . Sum over K arms + Cauchy–Schwarz.)
+Result: RT = O
+(√
+KT ln T
+)
+25 / 46
+
+=== PAGE 29/51 ===
+UCB Regret: Proof Sketch 2 (1/3)
+Key idea: bound how often each suboptimal arm i is pulled.
+Step 1: Decompose regret by arm:
+E[RT ] =
+∑
+i :∆i >0
+∆i · E[ni (T )]
+Good event Gt : all confidence intervals are valid at time t,
+Gt =
+{
+|ˆµj (t) − µj | ≤
+√
+2 ln t
+nj (t) for all arms j
+}
+By Hoeffding and a union bound, Pr(G c t ) ≤ 2Kt −3.
+26 / 46
+
+=== PAGE 30/51 ===
+UCB Regret: Proof Sketch 2 (2/3)
+Key idea: bound how often each suboptimal arm i is pulled.
+Step 2: UCB picks arm i at time t only if
+UCB(i ) ≥ UCB(a∗), UCB(j) = ˆµj (t) + √ 2 ln t nj (t)
+Step 3: On Gt , UCB(a∗) ≥ µ∗ and ˆµi ≤ µi + √ 2 ln t/ni (t). So if arm i is picked:
+µi + 2
+√
+2 ln t
+ni (t) ≥ UCB(i ) ≥ UCB(a∗) ≥ µ∗
+Rearranging with ∆i = µ∗ − µi :
+ni (t) ≤ 8 ln T ∆2 i
+On the good event, a suboptimal arm stops being pulled once it has enough samples.
+27 / 46
+
+=== PAGE 31/51 ===
+UCB Regret: Proof Sketch 2 (3/3)
+Key idea: bound how often each suboptimal arm i is pulled.
+Step 4: Split each round into Gt and G c t . Off the good event, charge one pull to arm i :
+E[ni (T )] ≤ 8 ln T ∆2 i + T∑ t=1 Pr(G c t ) ≤ 8 ln T ∆2 i + ∞∑ t=1 2Kt−3 = 8 ln T ∆2 i + O(K )
+Result: plug into Step 1:
+E[RT ] = O
+( ∑
+i :∆i >0
+ln T
+∆i
++ K
+∑
+i
+∆i
+)
+28 / 46
+
+=== PAGE 32/51 ===
+UCB: Confidence Intervals Shrinking Over Time
+t
+Value
+µ1 = µ∗
+µ2
+Arm 1
+Arm 2
+Bar = highest upper bound ⇒ the arm UCB picks. Arm 2’s bonus grows while it is ignored, so it is still
+picked occasionally — O(log T ) times.
+29 / 46
+
+=== PAGE 33/51 ===
+Part II
+From Theory to Practice
+30 / 46
+
+=== PAGE 34/51 ===
+Why Random Exploration Fails
+In RL, the agent must find the right
+sequence of actions.
+Random / ε-greedy succeeds w.p. |A|−H
+per episode
+⇒ Ω(|A|H ) episodes — exponential in H
+We need directed exploration
+Combination Lock
+s1 s1 s1 · · · s1
+a∗ 1 a∗ 2
+r = 5
+s0 s0 s0 · · · s0
+∀a ∀a
+r = 0
+a ̸= a∗ :
+r = 0.1 Ber( 1 2 )
+h = 1 h = 2 h = 3 h = H
+Wrong action ⇒ stuck in s0 forever.
+31 / 46
+
+=== PAGE 35/51 ===
+Optimism in MDPs: Optimistic Q-Learning
+Idea (Jin et al., 2018): add a UCB bonus inside the Q-learning update, then act greedily.
+Qh(s, a) ← (1 − αn) Qh(s, a) + αn
+[
+r + Vh+1(s ′) + bn ] bn ∝ 1√n
+n = nh(s, a) is the visit count.
+Rarely visited (s, a) ⇒ large bonus
+Bonus propagates through Bellman backups ⇒ deep exploration
+Regret ~O ( poly(H) √ SAT ) — polynomial, not exponential
+32 / 46
+
+=== PAGE 36/51 ===
+Large State Spaces Break Counts
+The regret bound scales with
+√
+S. In real problems:
+Domain State space |S|
+Small grid (10 × 10) 100
+Chess ∼ 1047
+Atari (pixels) ∼ 256210×160×3
+Robotics (continuous) ∞
+States rarely repeat ⇒ counts n(s, a) are almost always 0
+We need a bonus that generalizes across similar states
+How do we measure novelty without counting?
+33 / 46
+
+=== PAGE 37/51 ===
+Exploration Bonuses
+Add an intrinsic reward that is large on novel states:
+rtotal(s, a) = rext(s, a) + β rint(s)
+Method Bonus rint(s)
+Counts (UCB) 1/
+√
+n(s)
+Pseudo-counts (Bellemare ’16) 1/
+√
+ˆn(s), from a density model
+ICM (Pathak ’17) forward-model prediction error
+RND (Burda ’19) ∥ ˆfθ(s) − f ∗(s)∥2
+All give a high bonus where the agent has little data ⇒ optimism.
+34 / 46
+
+=== PAGE 38/51 ===
+Random Network Distillation (RND)
+Burda et al., 2019
+1 Target f ∗ : S → Rd — random network, fixed
+2 Predictor ˆfθ : S → Rd — trained on visited
+states to match f ∗
+3 Bonus:
+rint(s) = ∥ ˆfθ(s) − f ∗(s)∥2
+State s
+f ∗(s)
+Fixed random
+ˆfθ (s)
+Trained
+∥ ˆfθ − f ∗∥2
+rint(s)
+35 / 46
+
+=== PAGE 39/51 ===
+RND as Optimism: Prediction Error as a Count
+Tabular: Count-Based
+s1 s2 s3
+n = 5 n = 20 n = 1
+1/
+√
+5 1/
+√
+20 1/
+√
+1bonus:
+rint(s) = 1/
+√
+n(s)
+Requires enumerable states
+Neural: Prediction Error
+s1 s2 s3
+err = 0.3 err = 0.05 err = 2.1
+medium low high
+rint(s) = ∥ ˆfθ(s) − f ∗(s)∥2
+Works for any state space
+Familiar states ⇒ low error. Novel states ⇒ high error.
+Same optimism as UCB — but it generalizes across states.
+36 / 46
+
+=== PAGE 40/51 ===
+Prediction Error ≈ Counts: A Linear Model
+Model:
+Targets y = w ∗⊤ϕ(s) + ε, noise variance σ2
+Fit ˆw by least squares on visited states
+Covariance Σ = ∑ t ϕ(st )ϕ(st )⊤
+Error at s:
+E
+[
+|( ˆw − w ∗)⊤ϕ(s)|2
+]
+= σ2 ∥ϕ(s)∥2 Σ−1 tabular= σ2 n(s)
+But one error is a single noisy draw. With d independent targets, the sum concentrates:
+d∑
+j=1
+|( ˆwj − w ∗ j )⊤ϕ(s)|2 ≈ d σ2 n(s)
+RND’s f ∗ : S → Rd provides the d targets.
+37 / 46
+
+=== PAGE 41/51 ===
+Prediction Error ≈ Counts: A Linear Model
+Model:
+Targets y = w ∗⊤ϕ(s) + ε, noise variance σ2
+Fit ˆw by least squares on visited states
+Covariance Σ = ∑ t ϕ(st )ϕ(st )⊤
+Error at s:
+E
+[
+|( ˆw − w ∗)⊤ϕ(s)|2
+]
+= σ2 ∥ϕ(s)∥2 Σ−1 tabular= σ2 n(s)
+But one error is a single noisy draw. With d independent targets, the sum concentrates:
+d∑
+j=1
+|( ˆwj − w ∗ j )⊤ϕ(s)|2 ≈ d σ2 n(s)
+RND’s f ∗ : S → Rd provides the d targets.
+37 / 46
+
+=== PAGE 42/51 ===
+Prediction Error ≈ Counts: A Linear Model
+Model:
+Targets y = w ∗⊤ϕ(s) + ε, noise variance σ2
+Fit ˆw by least squares on visited states
+Covariance Σ = ∑ t ϕ(st )ϕ(st )⊤
+Error at s:
+E
+[
+|( ˆw − w ∗)⊤ϕ(s)|2
+]
+= σ2 ∥ϕ(s)∥2 Σ−1 tabular= σ2 n(s)
+But one error is a single noisy draw. With d independent targets, the sum concentrates:
+d∑
+j=1
+|( ˆwj − w ∗ j )⊤ϕ(s)|2 ≈ d σ2 n(s)
+RND’s f ∗ : S → Rd provides the d targets.
+37 / 46
+
+=== PAGE 43/51 ===
+RND Bonus: Matching UCB
+Under this model, ∥ ˆf (s) − f ∗(s)∥2 ≈ d σ2/n(s). UCB’s bonus is 1/√n ⇒ use the norm:
+rint(s) = ∥ ˆfθ(s) − f ∗(s)∥ ∝ 1√ n(s)
+Caveats
+Standard RND (and our notebook) uses ∥ · ∥2
+RND’s targets are noiseless; the analysis needs noise ⇒ perturb the targets during training
+38 / 46
+
+=== PAGE 44/51 ===
+Experimental Setup
+ε-greedy DQN vs. RND + DQN on a diabolical combination lock (Misra et al., 2020):
+One correct action per step; a wrong action traps the agent until step H
+Misleading reward for entering the bad chain; noisy observations
+s1,a
+h = 1
+s2,a
+h = 2
+s3,a
+h = 3
+sH,a
+h = H
+s2,b s3,b sH,b
+· · ·
+· · ·
+u1 u2 u3 uH−1
+r = 5
+uH
+a ̸= uh:
+r = 0.1 × Ber( 1 2 )
+∀a, r = 0
+stuck until h = H
+(episode does not end)
+Observation (state is never seen): x = R
+(
+[ es; eh ] + ε
+)
+, ε ∼ N (0, 0.12I), R: Hadamard matrix (±1 entries)
+Random actions succeed with probability |A|−H .
+39 / 46
+
+=== PAGE 45/51 ===
+Results
+ε-greedy: fails for H ≥ 5
+RND: explores systematically, solves longer horizons
+Episodes
+Reward
+RND
+ε-greedy
+Schematic — see notebook for actual curves.
+40 / 46
+
+=== PAGE 46/51 ===
+The Noisy TV Problem
+A TV showing random static: every frame is
+novel
+Prediction error never shrinks ⇒ the bonus
+stays high
+The agent watches TV instead of exploring
+Open problem: how to filter out irrelevant
+information when exploring — still not well
+understood, in practice or in theory (e.g., exogenous
+noise: Efroni et al., 2022).
+rint ≫ 0
+always!
+41 / 46
+
+=== PAGE 47/51 ===
+Exploration in LLMs: Open Questions
+How can we train LMs to produce outputs that are both high quality and diverse?
+How can we train agents to explore properly in long-horizon agentic tasks?
+What does exploration look like in vision-language models?
+. . . and many more.
+42 / 46
+
+=== PAGE 48/51 ===
+Summary
+1 Optimism (tabular): UCB is near-optimal
+Not covered: Thompson sampling, information-directed sampling, . . .
+2 Deep RL: uncertainty metrics as a bonus (e.g., RND)
+value for acting = estimate + β · uncertainty
+3 Open questions:
+Deep RL exploration is ad hoc: can it be principled and general?
+Exploration in long-horizon, real-world tasks (robotics, automated research, . . . )
+43 / 46
+
+=== PAGE 49/51 ===
+References I
+Robbins, H. (1952). Some Aspects of the Sequential Design of Experiments. Bulletin of the American
+Mathematical Society.
+Auer, P., Cesa-Bianchi, N., & Fischer, P. (2002). Finite-time analysis of the multiarmed bandit problem.
+Machine Learning.
+Jin, C., Allen-Zhu, Z., Bubeck, S., & Jordan, M.I. (2018). Is Q-Learning Provably Efficient? NeurIPS.
+Burda, Y., Edwards, H., Storkey, A., & Klimov, O. (2019). Exploration by Random Network Distillation.
+ICLR.
+Pathak, D., Agrawal, P., Efros, A.A., & Darrell, T. (2017). Curiosity-driven Exploration by Self-Supervised
+Prediction. ICML.
+Misra, D., Henaff, M., Krishnamurthy, A., & Langford, J. (2020). Kinematic State Abstraction and
+Provably Efficient Rich-Observation Reinforcement Learning. ICML.
+Efroni, Y., Misra, D., Krishnamurthy, A., Agarwal, A., & Langford, J. (2022). Provable RL with
+Exogenous Distractors via Multistep Inverse Dynamics. ICLR.
+44 / 46
+
+=== PAGE 50/51 ===
+References II
+Bellemare, M., Srinivasan, S., Ostrovski, G., et al. (2016). Unifying Count-Based Exploration and Intrinsic
+Motivation. NeurIPS.
+Lattimore, T. & Szepesv´ari, C. (2020). Bandit Algorithms. Cambridge University Press.
+45 / 46
+
+=== PAGE 51/51 ===
+Thank You!
+Questions?
+See the companion notebook for full RND implementation and experiments.
+46 / 46

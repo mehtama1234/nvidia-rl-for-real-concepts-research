@@ -1,0 +1,452 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/03.pdf
+
+=== PAGE 1/40 ===
+Scaling up:
+Deep Reinforcement Learning
+Ido Greenberg
+2026
+
+=== PAGE 2/40 ===
+Tabular RL: Overview
+Unknown model
+Known model:
+PlanningEnvironment Model-free Model-based
+Policy-basedValue-based
+Policy searchQ-learning, SARSA, Temporal DifferencesDyna Dynamic Programming, Value Iteration, Policy Iteration Tabular
+Policy gradient / 
+Actor-critic
+REINFORCE, PPO
+DQN,
+QR-DQN
+World models
+MuZero,
+Dreamer
+Approx planning 
+MCTS
+Simulated-RL (→)
+Deep RL
+• Large / continuous
+• Function 
+approximation
+1960s-
+1990s
+
+=== PAGE 3/40 ===
+Tabular RL: Limitation
+• Tabular RL:
+• Consider each state 𝑠 ∈ 𝑆 individually
+• Propagate values across states
+• Complexity ≥ 𝑶 𝑺
+• What if 𝑆 = 1080?
+• What if 𝑆 = ∞?
+
+=== PAGE 4/40 ===
+And if the problem is small?
+• Example: optimize 2 elevators for 10 floors
+• Actions: next elevator stops
+• State space (simplified):
+• Location & dest. per elevator: ~ 𝑛𝑓𝑙𝑜𝑜𝑟𝑠
+2⋅𝑛𝑙𝑖𝑓𝑡𝑠
+= 104
+• Location & dest. per user: ~ 𝑛𝑓𝑙𝑜𝑜𝑟𝑠 2⋅𝑛𝑢𝑠𝑒𝑟𝑠 ≈ 106
+𝑺 ≈ 𝟏𝟎𝟏𝟎
+בהשראת אלחנן אילת
+1932-2025
+
+=== PAGE 5/40 ===
+Deep RL
+• Function approximation: generalize over states
+• Value-based: 𝑉𝜃 𝑠 or 𝑄𝜃 𝑠, 𝑎
+• Policy-based: 𝜋𝜃 𝑎 𝑠
+
+=== PAGE 6/40 ===
+Unknown model
+Known model:
+PlanningEnvironment Model-freeModel-based: Learn model, 
+then plan Policy-basedValue-based
+Policy searchQ-learning, SARSA, Temporal DifferencesDyna Dynamic Programming, Value Iteration, Policy Iteration Tabular
+Policy gradient / 
+Actor-critic
+REINFORCE, PPO
+DQN,
+QR-DQN
+World models
+MuZero,
+Dreamer
+Approx planning 
+MCTS
+Simulated-RL (→)
+Deep RL
+RL: Algorithm Overview
+
+=== PAGE 7/40 ===
+Unknown model
+Known model:
+PlanningEnvironment Model-freeModel-based: Learn model, 
+then plan Policy-basedValue-based
+Policy searchQ-learning, SARSA, Temporal DifferencesDyna Dynamic Programming, Value Iteration, Policy Iteration Tabular
+Policy gradient / 
+Actor-critic
+REINFORCE, PPODQN, QR-DQN World models MuZero, Dreamer
+Approx planning 
+MCTS
+Deep RL
+RL: Algorithm Overview
+Approximate Planning
+(separate talk)
+• Propagate rewards over states
+• Deep RL: can’t iterate all states
+• Learn Policy:    which actions to sample
+• Learn Value:     choose over sampled actions
+
+=== PAGE 8/40 ===
+Unknown model
+Known model:
+PlanningEnvironment Model-freeModel-based: Learn model, 
+then plan Policy-basedValue-based
+Policy searchQ-learning, SARSA, Temporal DifferencesDyna Dynamic Programming, Value Iteration, Policy Iteration Tabular
+Policy gradient / 
+Actor-critic
+REINFORCE, PPODQN, QR-DQN World models MuZero, Dreamer
+Approx planning 
+MCTS
+Deep RL
+RL: Algorithm Overview
+Q-learning
+𝑄 𝑠, 𝑎 += 𝛼 𝑟 + max
+𝑎′ 𝑄 𝑠′, 𝑎′ − 𝑄 𝑠, 𝑎
+• Propagate next → current
+DQN
+argmin𝜃 𝐸 𝑟 + max 𝑎′ 𝑄𝜃 𝑠′, 𝑎′ − 𝑄𝜃 𝑠, 𝑎 2
+Detach grads Keep grads
+Curr value𝒓 + next valueCurr value
+
+=== PAGE 9/40 ===
+Value-based
+• “How good is this state/action?”
+
+=== PAGE 10/40 ===
+Value-based
+• “How good is this state/action?” 
+– hard to learn value
+DeepSeek-R1, Nature, 2025
+
+=== PAGE 11/40 ===
+Value-based   vs.   Policy-based
+• “How good is this state/action?” 
+– hard to learn value
+• “Which action is better?”              
+– often easier
+• Even when model is known
+
+=== PAGE 12/40 ===
+Unknown model
+Known model:
+PlanningEnvironment Model-freeModel-based: Learn model, 
+then plan Policy-basedValue-based
+Policy searchQ-learning, SARSA, Temporal DifferencesDyna Dynamic Programming, Value Iteration, Policy Iteration Tabular
+Policy gradient / 
+Actor-critic
+REINFORCE, PPODQN, QR-DQN World models MuZero, Dreamer
+Approx planning 
+MCTS
+Deep RL
+RL: Algorithm Overview
+
+=== PAGE 13/40 ===
+Deep RL
+• Policy-based: 𝜋𝜃 𝑎 𝑠
+• Representation:
+• Discrete actions: 𝜋𝜃 ⋅ 𝑠 = vector with softmax
+• Continuous actions: parametric, e.g.   𝜋𝜃 ⋅ 𝑠 = 𝑁 𝜇𝜃 𝑠 , 𝜎𝜃 𝑠
+
+=== PAGE 14/40 ===
+Policy Gradient (PG)
+• Goal:
+𝐦𝐚𝐱
+𝜽
+𝑬𝝅𝜽 𝑹
+• Method:
+• Play 𝜋𝜃 𝑎 𝑠 Play 𝜋𝜃 for 𝑁
+episodes
+
+=== PAGE 15/40 ===
+Policy Gradient (PG)
+• Goal:
+𝐦𝐚𝐱
+𝜽
+𝑬𝝅𝜽 𝑹
+• Method:
+• Play 𝜋𝜃 𝑎 𝑠
+• Good/bad outcome
+• Increase/decrease 𝜋𝜃 𝑎 𝑠
+Play 𝜋𝜃 for 𝑁
+episodes Update 𝜋𝜃
+
+=== PAGE 16/40 ===
+Policy Gradient (PG)
+• Goal:
+𝐦𝐚𝐱
+𝜽
+𝑬𝝅𝜽 𝑹
+• Method: move 𝜃 with 𝛁𝜽𝑬 𝑹
+• Like Gradient Descent
+∇𝜃𝐸 𝑅 𝜃 ∈ ℝ𝑑
+𝐸 𝑅 ∈ ℝ
+𝜃0
+
+=== PAGE 17/40 ===
+Policy Gradient (PG)
+• 𝛁𝜽𝑬 𝑹 from data:
+
+=== PAGE 18/40 ===
+Policy Gradient (PG)
+• 𝛁𝜽𝑬 𝑹 from data:
+• Write as 𝑬 𝒀 = ∫ 𝑷𝒀 𝒚 ⋅ 𝒚
+• Law of large numbers: 𝐸 𝑌 ≈
+1
+𝑁 σ𝑖=1 𝑁 𝑌𝑖
+
+=== PAGE 19/40 ===
+Policy Gradient (PG)
+• 𝛁𝜽𝑬 𝑹 from data:
+• Write as 𝑬 𝒀 = ∫ 𝑷𝒀 𝒚 ⋅ 𝒚
+𝛁𝜽𝑬𝝉~𝝅𝜽 𝑹 = ∇𝜃 ∫𝜏 𝑃 𝜏|𝜃 𝑅 𝜏 expectation def.
+= ∫𝜏 ∇𝜃𝑃 𝜏|𝜃 𝑅 𝜏 switch ∇/∫ order
+
+=== PAGE 20/40 ===
+Policy Gradient (PG)
+• 𝛁𝜽𝑬 𝑹 from data:
+• Write as 𝑬 𝒀 = ∫ 𝑷𝒀 𝒚 ⋅ 𝒚
+𝛁𝜽𝑬𝝉~𝝅𝜽 𝑹 = ∇𝜃 ∫𝜏 𝑃 𝜏|𝜃 𝑅 𝜏 expectation def.
+= ∫𝜏 ∇𝜃𝑃 𝜏|𝜃 𝑅 𝜏 switch ∇/∫ order
+= ∫𝜏 𝑃 𝜏|𝜃 ∇𝜃 log 𝑃 𝜏|𝜃 𝑅 𝜏 ∇ log 𝑃 =
+∇𝑃
+𝑃
+= 𝐸𝜏~𝜋𝜃 ∇𝜃 log 𝑃 𝜏|𝜃 𝑅 𝜏 expectation def.
+
+=== PAGE 21/40 ===
+Policy Gradient (PG)
+• 𝛁𝜽𝑬 𝑹 from data:
+𝛁𝜽𝑬𝝉~𝝅𝜽 𝑹 = 𝐸𝜏~𝜋𝜃 ∇𝜃 log 𝑃 𝜏|𝜃 𝑅 𝜏
+≈
+1
+𝑁 σ𝑖=1 𝑁 ∇𝜃 log 𝑃 𝜏𝑖|𝜃 𝑅 𝜏𝑖 law of large numbers
+Known from environment
+
+=== PAGE 22/40 ===
+Policy Gradient (PG)
+• 𝛁𝜽𝑬 𝑹 from data:
+𝛁𝜽𝑬𝝉~𝝅𝜽 𝑹 = 𝐸𝜏~𝜋𝜃 ∇𝜃 log 𝑃 𝜏|𝜃 𝑅 𝜏
+≈
+1
+𝑁 σ𝑖=1 𝑁 ∇𝜃 log 𝑃 𝜏𝑖|𝜃 𝑅 𝜏𝑖 law of large numbers
+=
+1
+𝑁 σ𝑖=1 𝑁 σ𝑡=0 𝑇 ∇𝜃 log 𝜋𝜃 𝑎𝑖,𝑡|𝑠𝑖,𝑡 𝑅 𝜏𝑖 𝑃 𝜏𝑖 ∝ Πt𝜋𝜃 𝑎𝑖,𝑡
+
+=== PAGE 23/40 ===
+Policy Gradient (PG)
+• 𝛁𝜽𝑬 𝑹 from data:
+𝛁𝜽𝑬𝝉~𝝅𝜽 𝑹 = 𝐸𝜏~𝜋𝜃 ∇𝜃 log 𝑃 𝜏|𝜃 𝑅 𝜏
+≈
+1
+𝑁 σ𝑖=1 𝑁 ∇𝜃 log 𝑃 𝜏𝑖|𝜃 𝑅 𝜏𝑖 law of large numbers
+=
+1
+𝑁 σ𝑖=1 𝑁 σ𝑡=0 𝑇 ∇𝜃 log 𝜋𝜃 𝑎𝑖,𝑡|𝑠𝑖,𝑡 𝑅 𝜏𝑖 𝑃 𝜏𝑖 ∝ Πt𝜋𝜃 𝑎𝑖,𝑡
+Known: model output gradient
+
+=== PAGE 24/40 ===
+Policy Gradient (PG)
+∇𝜃𝐸𝜏~𝜋𝜃 𝑅 ≈ 1 𝑁 ෍
+𝑖=1
+𝑁
+෍
+𝑡=0
+𝑇
+∇𝜃 log 𝜋𝜃 𝑎𝑖,𝑡|𝑠𝑖,𝑡 𝑅 𝜏𝑖
+High 𝑹 ⇒ change 𝜃 toward gradient  ⇒ increase 𝜋𝜃 𝑎 ⇒ encourage behavior
+• And vice versa
+
+=== PAGE 25/40 ===
+Challenge of Variance:     Credit Assignment
+• ∇𝜃 log 𝜋𝜃 𝑎𝑡|𝑠𝑡 σ𝑘=0 𝑇 𝛾𝑘𝑟𝑘
+𝑎𝑡
+𝑅
+𝑅 𝜏
+
+=== PAGE 26/40 ===
+Challenge of Variance:     Credit Assignment
+• ∇𝜃 log 𝜋𝜃 𝑎𝑡|𝑠𝑡 σ𝑘=0 𝑇 𝛾𝑘𝑟𝑘
+• Problem: 𝑟0, … , 𝑟𝑡−1 don’t depend on 𝑎𝑡 ⇒ noise w/o information
+• Mathematically:   𝐸 ∇𝜃 log 𝜋𝜃 𝑎𝑡|𝑠𝑡 σ𝑘=0 𝒕−𝟏 𝛾𝑘𝑟𝑘 = 0
+• Solution: replace 𝑅 with 𝐺𝑡 ≔ σ𝑘=𝑡 𝑇 𝛾𝑘−𝑡𝑟𝑘
+• Same expectation, lower variance
+𝑎𝑡
+𝑟𝑡, … , 𝑟𝑇𝑟0, … , 𝑟𝑡−1
+𝑮𝒕
+𝑅 𝜏
+
+=== PAGE 27/40 ===
+PG algorithm:     REINFORCE
+initialize 𝜃
+for epoch:
+𝜏𝑖 𝑖=1 𝑁 ← run 𝑁 episodes with 𝜋𝜃
+𝐺𝑖,𝑡 ← σ𝑘=𝑡 𝑇 𝛾𝑘−𝑡𝑟𝑖,𝑘 ∀𝑖, 𝑡
+𝐺 ←
+1
+𝑁 σ𝑖=1 𝑁 σ𝑡=0 𝑇 ∇𝜃 log 𝜋𝜃 𝑎𝑖,𝑡|𝑠𝑖,𝑡 ⋅ 𝐺𝑖,𝑡
+𝜃 ← 𝜃 + 𝛼𝐺 (or another update rule like Adam)
+
+=== PAGE 28/40 ===
+Challenge of Variance II
+• Toy problem – 1 step, 2 actions:
+• 𝑟 𝑎1 = 4
+• 𝑟 𝑎2 = 8
+𝑆0
+𝑆1
+𝑎1 𝑎2
+
+=== PAGE 29/40 ===
+Challenge of Variance II
+• Toy problem – 1 step, 2 actions:
+• 𝑟 𝑎1 = 4
+• 𝑟 𝑎2 = 8
+• 𝐺 ∝ 𝑟 𝑎 > 0
+• Both 𝑎1, 𝑎2 are encouraged
+𝑆0
+𝑆1
+𝑎1 𝑎2
+
+=== PAGE 30/40 ===
+Challenge of Variance II
+• Toy problem – 1 step, 2 actions:
+• 𝑟 𝑎1 = 4
+• 𝑟 𝑎2 = 8
+• 𝐺 ∝ 𝑟 𝑎 > 0
+• Both 𝑎1, 𝑎2 are encouraged
+• 𝑎2 grows faster – good asymptotically
+𝑅
+𝑃𝜋𝜃 𝑅
+0 84
+Unbiased: 𝐸 𝐺 = ∇𝜃𝐸 𝑅
+
+=== PAGE 31/40 ===
+Challenge of Variance II
+• Toy problem – 1 step, 2 actions:
+• 𝑟 𝑎1 = 4
+• 𝑟 𝑎2 = 8
+• 𝐺 ∝ 𝑟 𝑎 > 0
+• Both 𝑎1, 𝑎2 are encouraged
+• 𝑎2 grows faster – good asymptotically
+• What if batch is 𝒂𝟏, 𝒂𝟏, 𝒂𝟏, 𝒂𝟏 ?
+𝑅
+𝑃𝜋𝜃 𝑅
+0 84
+Unbiased: 𝐸 𝐺 = ∇𝜃𝐸 𝑅
+High 𝑽𝒂𝒓 𝑮 over data
+
+=== PAGE 32/40 ===
+Actor Critic (AC): PG + baseline
+• Observation: mean 𝑅 ≈ 6
+• 𝐺 ←
+1
+𝑁 σ𝑖=1 𝑁 ∇𝜃 log 𝑃 𝜏𝑖|𝜃 𝑅 𝜏𝑖 − 𝒃 𝒃 = 𝑉 𝑆0 = 6
+𝑅
+𝑃𝜋𝜃 𝑅
+0 84 6
+with baseline
+𝑅
+𝑃𝜋𝜃 𝑅
+0 84
+REINFORCE
+
+=== PAGE 33/40 ===
+Actor Critic (AC): PG + baseline
+• Observation: mean 𝑅 ≈ 6
+• 𝐺 ←
+1
+𝑁 σ𝑖=1 𝑁 ∇𝜃 log 𝑃 𝜏𝑖|𝜃 𝑅 𝜏𝑖 − 𝒃 𝒃 = 𝑉 𝑆0 = 6
+• Theorem:     𝑬 𝑮 = 𝜵𝜽𝑬 𝑹
+• If 𝑏 is independent of the action
+• Proof: repeat calculation
+Same expectation – less variance
+
+=== PAGE 34/40 ===
+Challenge of Variance III
+• Good pass!
+• But striker missed ⇒ 𝑅 = 0
+
+=== PAGE 35/40 ===
+Challenge of Variance III
+• Problem: Return of 𝑎𝑡 depends on future…
+• actions 𝑎𝑡+1, 𝑎𝑡+2, … (striker)
+• transitions (wind, goalkeeper)
+
+=== PAGE 36/40 ===
+Challenge of Variance III
+• Problem: Return of 𝑎𝑡 depends on future…
+• actions 𝑎𝑡+1, 𝑎𝑡+2, … (striker)
+• transitions (wind, goalkeeper)
+• Solution:
+• Instead of: 𝑅 𝜏 − 𝑉 𝑠
+• Use advantage: 𝐴 ≔ 𝑟 + 𝑉 𝑠′ − 𝑉 𝑠
+Goal / no goal?
+Increased potential for goal
+
+=== PAGE 37/40 ===
+Challenge of Variance III
+• Problem: Return of 𝑎𝑡 depends on future…
+• actions 𝑎𝑡+1, 𝑎𝑡+2, … (striker)
+• transitions (wind, goalkeeper)
+• Solution: Tradeoff
+• Instead of: 𝑅 𝜏 − 𝑉 𝑠 aleatoric noise (in 𝑟)
+• Use advantage: 𝐴 ≔ 𝑟 + 𝑉 𝑠′ − 𝑉 𝑠 epistemic noise (in 𝑉)
+Goal / no goal?
+Increased potential for goal
+
+=== PAGE 38/40 ===
+Challenge of Variance III
+• Problem: Return of 𝑎𝑡 depends on future…
+• actions 𝑎𝑡+1, 𝑎𝑡+2, … (striker)
+• transitions (wind, goalkeeper)
+• Solution: Tradeoff
+• Instead of: 𝑅 𝜏 − 𝑉 𝑠 aleatoric noise (in 𝑟)
+• Use advantage: 𝐴 ≔ 𝑟 + 𝑉 𝑠′ − 𝑉 𝑠 epistemic noise (in 𝑉)
+Goal / no goal?
+Increased potential for goal
+~𝑇𝐷 1
+~𝑇𝐷 0
+
+=== PAGE 39/40 ===
+Challenge of Variance III
+• Problem: Return of 𝑎𝑡 depends on future…
+• actions 𝑎𝑡+1, 𝑎𝑡+2, … (striker)
+• transitions (wind, goalkeeper)
+• Solution: Tradeoff
+• Instead of: 𝑅 𝜏 − 𝑉 𝑠 aleatoric noise (in 𝑟)
+• Use advantage: 𝐴 ≔ 𝑟 + 𝑉 𝑠′ − 𝑉 𝑠 epistemic noise (in 𝑉)
+• Control the tradeoff: Generalized Advantage Estimation (GAE)
+Goal / no goal?
+Increased potential for goal
+~𝑇𝐷 1
+~𝑇𝐷 0
+~𝑇𝐷 𝜆
+
+=== PAGE 40/40 ===
+Summary
+• Deep RL:   learn across states
+• Approx. planning
+• DQN
+• Policy-Gradient
+∇𝜃𝐸𝜏~𝜋𝜃 𝑅 ≈ 1 𝑁 ෍
+𝑖=1
+𝑁
+෍
+𝑡=0
+𝑇
+∇𝜃 log 𝜋𝜃 𝑎𝑖,𝑡|𝑠𝑖,𝑡 𝑅 𝜏𝑖
+• REINFORCE: 𝐺𝑡
+• Actor-Critic: 𝐺𝑡 − 𝑉 𝑠
+• Advantage: 𝑟 + 𝑉 𝑠′ − 𝑉 𝑠

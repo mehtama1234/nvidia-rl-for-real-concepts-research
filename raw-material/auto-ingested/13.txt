@@ -1,0 +1,632 @@
+SOURCE_URL: https://nvlabs.github.io/rl-for-real/slides/13.pdf
+
+=== PAGE 1/42 ===
+Reinforcement Learning for Diffusion 
+Models 
+RL for Real 
+Aviv Rosenberg
+Google Research
+October 14, 2026
+NVIDIA Oﬃces, Tel Aviv
+
+=== PAGE 2/42 ===
+Lecture Outline 
+01 Motivation & Applications 
+02 Foundations of Diffusion 
+03 The RL/MDP Formulation 
+04 RL Algorithms (RWR, DDPO, Flow-GRPO, Diffusion-DPO) 
+05 Discrete Diffusion Models & RL-D² 
+06 Outlook & Conclusion
+
+=== PAGE 3/42 ===
+Section 01 
+Motivation & Applications
+
+=== PAGE 4/42 ===
+The Generative AI Boom 
+The Era of High-Fidelity Generation
+We are witnessing an unprecedented boom in 
+generative models, producing high-ﬁdelity, 
+photorealistic images, videos, and audio.
+The Status Quo of Training
+The standard training paradigm is 
+straightforward: models are trained to mimic the 
+underlying data distribution of massive datasets.
+The Mechanism
+Diffusion models learn a denoising process, 
+starting from pure noise and iteratively reﬁning it 
+into a high-quality sample.
+Denoising Process (Iterative Refinement) 
+NANO BANANA | STABLE DIFFUSION | VEO 3
+
+=== PAGE 5/42 ===
+Key Applications in Vision 
+Standard (P-data) RL-Aligned
+Unsafe
+Sample
+ ✕ Penalized by a Safety Reward in Training
+Visual Alignment
+Maximize aesthetic quality, lighting, and composition 
+beyond average training data distribution.
+Safety & Constraints
+Penalize NSFW or biased outputs with a safety reward, so 
+the model itself avoids them instead of relying only on 
+prompt ﬁlters.
+
+=== PAGE 6/42 ===
+Key Applications in Robotics 
+Robotics & Trajectory Planning
+Diffusion policies generate robot action trajectories; 
+RL ﬁne-tuning (e.g., DPPO) then maximizes task 
+reward.
++ Reward: Collision Avoided 
++ Reward: Energy Minimized 
+Optimized Trajectory
+
+=== PAGE 7/42 ===
+The Generative Alignment Problem (Part 
+1)
+The Limitation of Mimicry
+What happens when mimicking the data is not 
+enough?
+Objectives Beyond Likelihood
+Human preference, prompt ﬁdelity, safety, or black-box scores 
+(OCR, detectors, VLM judges, ﬁle size). Many are 
+non-differentiable; RL only needs reward values.
+Alignment Gap
+The divergence between maximizing data likelihood and 
+optimizing for utility or safety.
+Base Pre-trained Model 
+Standard Training 
+(P-data distribution) 
+High Human Preference & 
+Speciﬁc Goals
+
+=== PAGE 8/42 ===
+The Generative Alignment Problem (Part 
+2)
+The Shift in Objective
+Pre-training learns P(data); we want 
+P(data | high reward) .
+The Bridge
+RL tilts the pretrained model toward high 
+reward while staying close to it (right). The 
+temperature β sets the trade-off; β → 0 
+collapses onto argmax r, the root of reward 
+hacking.
+
+=== PAGE 9/42 ===
+Section 02 
+Foundations of Diffusion
+
+=== PAGE 10/42 ===
+The Forward Process (Concept) 
+A ﬁxed Markov chain that gradually adds 
+Gaussian noise to data.
+Over T steps, data becomes pure white noise.
+Forward 
+(Diffusion)
+Reverse 
+(Denoising)
+Structured Data Pure Noise
+
+=== PAGE 11/42 ===
+The Forward Process (Math) 
+Single-step transition with a small variance schedule βt:
+x0
+ x1
+ ...
+ xt
+ xT
+
+=== PAGE 12/42 ===
+The Reparameterization Trick 
+Jumping directly to timestep t
+Gaussian steps compose, so q(xt | x0) has a closed 
+form:
+● Deﬁnition: ᾱt = ∏s≤t (1 − βs), the fraction of signal 
+variance kept up to step t.
+● Meaning: √ᾱt scales the clean image x0; √(1 − ᾱt) 
+scales the noise ε.
+● Signal decay: ᾱt → 0 as t → T, so xT ≈ N(0, I).
+● Why it matters: training can sample any xt in one 
+shot, without simulating the chain.
+x0 xt
+ᾱt
+Direct Sampling with the 
+Reparameterization Trick
+
+=== PAGE 13/42 ===
+The Reverse Process 
+U-Net 
+xt
+xt−1
+Reverse Process
+The true reverse step is intractable. 
+q(xt−1 | xt) depends on the unknown data 
+distribution, so it has no closed form.
+So the model learns it. A network (U-Net or 
+Transformer) predicts each reverse step as 
+a Gaussian:
+
+=== PAGE 14/42 ===
+Training Objective: ELBO → MSE
+ε
+Ground Truth
+xt
+U-Net
+εθ
+Predicted
+MSE LOSS
+ELBO: maximizing this lower bound on log pθ(x0) means 
+minimizing per-step KLs between q(xt−1 | xt, x0), 
+closed-form given x0, and pθ(xt−1 | xt).
+Match the means: both are Gaussians with ﬁxed 
+variance, so each KL only compares their means:
+Predict the noise: with x0 = (xt − √(1−ᾱt) ε)/√ᾱt, the target 
+mean's only unknown is the noise ε. So a network εθ 
+predicts it, and μθ copies the form:
+Result: each KL becomes wt ǁε − εθ(xt, t)ǁ² + C.
+
+=== PAGE 15/42 ===
+Inference (Sampling) 
+xt
+U-Net
+xt−1
+"A Golden Retriever"
+Start from pure noise: xT ~ N(0, I).
+Denoise step by step, for t = T, …, 1: the 
+network, given xt, t and the prompt c, 
+predicts the noise. That gives the mean μθ, 
+and we add fresh noise σtz.
+Each step is a Gaussian draw: a stochastic 
+policy. One image costs T network calls.
+  repeat for t = T, …, 1
+
+=== PAGE 16/42 ===
+The Limitation of Standard Paradigms 
+The Core Issue
+Despite the power of prompting, the foundation of this 
+process is maximum-likelihood (supervised) training.
+The Ceiling of Quality
+Because the objective simply mimics data, conditioning 
+mainly selects a subset of the training distribution. Going 
+beyond the data (e.g., curated ﬁne-tuning) stays heuristic until 
+we optimize an explicit objective.
+The Missing Link
+The standard paradigm fundamentally does not optimize 
+external rewards. Mimicking average past behavior is 
+insuﬃcient for safety constraints or complex preferences. RL 
+optimizes the reward directly, actively seeking high-reward 
+samples.
+Standard Diffusion
+Mimics average distribution
+The Goal (Reward)
+Maximize "Green" (High Reward)
+
+=== PAGE 17/42 ===
+Section 03 
+The RL/MDP Formulation
+
+=== PAGE 18/42 ===
+The Paradigm Shift 
+The agentic view: treat sampling as sequential 
+decision-making, not only as density estimation.
+Sequential actions: at each step the denoiser picks 
+the next, less noisy sample xt−1. The choice is 
+stochastic (the σtz term).
+Terminal evaluation: only the ﬁnal x0 is scored, e.g. 
+by an aesthetic model, a safety classiﬁer, or a VLM 
+judge.
+Bandit vs. MDP: the task is a contextual bandit 
+(prompt → image → reward). The MDP is a device 
+that gives tractable per-step likelihoods for policy 
+gradients.
+
+=== PAGE 19/42 ===
+Mapping Diffusion to an MDP 
+State st = (c, t, xt): prompt, 
+timestep, noisy sample.
+Action at = xt−1: the next, less 
+noisy sample.
+Policy πθ(at | st) = N(μθ(xt, t, c), 
+σt 2I): one denoising step. εθ only 
+sets the mean.
+Transition: deterministic, st−1 = 
+(c, t−1, at). All randomness is in 
+ρ0 and πθ.
+Initial state ρ0: c ~ p(c), xT ~ N(0, 
+I).
+Reward: r(x0, c) after the last 
+step, 0 before.
+Agent / Policy πθ
+
+Denoising Network 
+Environment
+Deterministic transition: st−1 = (c, t−1, at)
+Action a t = x t−1
+State s t
+"A Golden Retriever"
+ Reward Model
+R = 9.2 
+After the last step: R = r(x 0, c)
+
+=== PAGE 20/42 ===
+One Objective Behind Every Method
+Family Methods (this lecture) How it moves pθ toward p*
+Weighted likelihood RWR, ﬁltered ﬁne-tuning; RL-D² FKL Fit pθ to samples reweighted by er/β (or softmax(A/λ)) via the ELBO. Off-policy, stable.
+Policy gradient DDPO (β = 0), Flow-GRPO (β > 0); RL-D² RKL Score-function gradients with per-step likelihood ratios on the denoising MDP. On-policy.
+Closed-form 
+reparameterization Diffusion-DPO Plug r = β log(p*/pref) + const into Bradley–Terry; ﬁt oﬄine on preference pairs.
+Pathwise gradient DRaFT, AlignProp, ReFL Backpropagate a differentiable reward through (part of) the sampling chain.
+
+=== PAGE 21/42 ===
+The Two Massive RL Challenges 
+01. Extreme Sparsity
+Reward arrives only after the last of ~50 steps (DDPO; 
+Flow-GRPO trains with 10). Every step gets the same 
+advantage, so per-step credit assignment is weak.
+R
+50-Step Denoising Trajectory (R=0) 
+02. Massive Action Space
+Each action is a whole latent xt−1 (SD 1.4: 4×64×64 = 
+16,384 dims). log π is analytic, but gradients are 
+high-variance and per-step ratios are fragile.
+dim(A) = 4 × 64 × 64 (latent)
+
+=== PAGE 22/42 ===
+Section 04 
+RL Training Algorithms
+
+=== PAGE 23/42 ===
+Algorithmic Landscape Overview 
+Goal: move pθ toward p* ∝ pref · er/β
+Weighted Likelihood Policy Gradient Preference Optimization Pathwise Gradient
+RWR / filtered FT DDPO Diffusion-DPO DRaFT / AlignProp 
+Flow-GRPO
+Fit pθ to its own samples, 
+weighted by er/β. Simple 
+and off-policy.
+Score-function gradients 
+through per-step Gaussian 
+likelihoods. On-policy.
+Oﬄine: implicit reward from 
+human preference pairs. No 
+rollouts.
+Backprop a differentiable 
+reward through the 
+sampler. Not covered today.
+Section 5 revisits the ﬁrst two families for discrete diffusion policies: RL-D² FKL (weighted likelihood) vs. RKL (policy gradient).
+
+=== PAGE 24/42 ===
+Baseline: Reward-Weighted Regression 
+(RWR) 
+Weighted maximum likelihood on the model's own 
+samples
+Each round: sample x0 ~ pold(·|c), score r(x0, c), then ﬁt the reward-weighted diffusion loss:
+TOP-10% VARIANT: KEEP THE BEST 
+
+
+Fine-Tuning Dataset 
+ 
+Link to p*: with soft weights the best ﬁt is ∝ pold · er/β: one 
+KL-regularized improvement step.
+Top-10% variant = repeated ﬁltered ﬁne-tuning: simple, but it 
+discards 90% of the samples.
+Weakness: the ELBO stands in for log pθ, so RWR optimizes 
+the objective only approximately.
+Peters & Schaal, ICML 2007; diffusion version and baselines: Black et al., ICLR 2024
+
+=== PAGE 25/42 ===
+DDPO (Denoising Diffusion Policy Optimization) 
+Objective: maximize the expected reward J(θ) = 
+E[r(x0, c)], with x0 generated by the model. No KL 
+term (β = 0).
+Policy gradient on the denoising MDP: each 
+denoising step is an action with an exact Gaussian 
+log-likelihood. The reward arrives only after the 
+last step.
+No critic: the advantage is the reward 
+standardized per prompt, A = (r − μc)/σc, where μc 
+and σc are the mean and std of recent rewards for 
+prompt c.
+ONE DDPO ITERATION (REPEAT) 
+1. Sample 256 trajectories with πθ (T = 50 steps); store 
+every xt and log πθ.
+2. Score each ﬁnal image with r(x0, c). Nothing before 
+the end.
+3. Normalize per prompt: A = (r − μc) / σc.
+4. Update θ with a policy gradient summed over all T 
+steps (two variants on the next slides).
+Black, Janner, Du, Kostrikov & Levine, ICLR 2024 · arXiv:2305.13301
+
+=== PAGE 26/42 ===
+DDPO-SF: REINFORCE on Trajectories
+sT
+aT
+sT−1
+aT−1
+s0
+ R
+ONE EPISODE = ONE DENOISING CHAIN 
+Roll out with the current policy
+Store every (st, at, log πθ(at|st)). The reward r(x0, c) is 
+observed only at s0. One gradient step per 256 samples.
+One advantage for the whole chain
+No critic and no discounting: all T steps get the same A, 
+so there is no per-step credit assignment (the sparsity 
+challenge).
+Black et al., ICLR 2024 (DDPO-SF = REINFORCE, Williams 1992)
+
+=== PAGE 27/42 ===
+DDPO-IS: PPO-Style Sample Reuse
+SAMPLE ONCE, UPDATE 4× 
+Slow loop
+256 × 50 
+denoising steps
+
+Fast loop
+4 minibatch 
+updates
+
+clip(ρt, 1−ε, 1+ε) 
+The bottleneck: one batch costs 256 × 50 denoising 
+steps, yet DDPO-SF uses it for one gradient step.
+The ﬁx: reuse each batch for 4 minibatch updates, 
+with per-step importance ratios ρt clipped as in PPO:
+Why such a tiny clip range (ε = 10−4)? The noise σt is 
+small, so even a tiny change in the predicted mean 
+moves ρt far from 1 (log ρt has std ǁΔμǁ/σt).
+Black et al., ICLR 2024 (App. D); PPO: Schulman et al., 2017 · arXiv:1707.06347
+
+=== PAGE 28/42 ===
+Reward Hacking (Over-optimization)
+DDPO (Black et al., 2024), Fig. 7. Left: optimizing incompressibility ends in noise. Right: the LLaVA counting reward is fooled by text ("sixx 
+ttutttas" above eight turtles).
+DDPO's remedy: early stopping (keep the last checkpoint before quality degrades). No KL term.
+KL to the reference (β > 0): Flow-GRPO (Liu et al., 2025), GRPO-style RL for ﬂow-matching models.
+Why: the target p* ∝ pref er/β collapses onto argmax r as β → 0, exactly where the proxy reward is wrong.
+
+=== PAGE 29/42 ===
+Diffusion-DPO (Wallace et al., 2023)
+Oﬄine, from preferences: pairs where xw is 
+preferred over xl for the same prompt. No reward 
+model, no rollouts.
+DPO in one line: the KL-regularized optimum gives 
+r = β log(p*/pref) + β log Z(c). Plug it into 
+Bradley–Terry, P(xw beats xl) = σ(r(xw) − r(xl)): Z 
+cancels, leaving a logistic loss on θ (right).
+Diffusion twist: log pθ(x0 | c) is intractable, so it is 
+replaced by the ELBO, as in RWR. The loss then 
+pushes εθ to denoise the winner better, and the 
+loser worse, than the frozen reference.
+Image A (Preferred)
+
+Image B (Rejected)
+
+Implicit reward: no reward model, no rollouts
+Wallace et al., 2023 · arXiv:2311.12908; DPO: Rafailov et al., 2023 · arXiv:2305.18290
+
+=== PAGE 30/42 ===
+Online RL vs. Diffusion-DPO
+FEATURE ONLINE RL (DDPO, FLOW-GRPO) DIFFUSION-DPO (OFFLINE) 
+Data & reward
+Fresh samples from the current model, 
+scored by any reward, even black-box 
+(JPEG size, OCR, VLM judge).
+A ﬁxed dataset of human preference 
+pairs; the reward stays implicit.
+Compute Rollouts of T denoising steps per sample, plus reward calls. No rollouts: one random timestep per pair, like ordinary ﬁne-tuning.
+Exploration & risk Can ﬁnd samples beyond the data, and can hack the reward. Cannot explore beyond the preference data, but stays close to it.
+
+=== PAGE 31/42 ===
+Section 05 
+Discrete Diffusion Models
+
+=== PAGE 32/42 ===
+What if the Data is Discrete? 
+CONTINUOUS PIXELS 
+ DISCRETE TOKENS 
+"cat"
+ "dog"
+ "run"
+
+Text
+Generation
+ 
+Planning /
+Graphs
+ 
+Code
+Generation
+The Data
+Text tokens, graph edges, DNA 
+bases, and combinatorial actions in 
+RL.
+The Problem
+Gaussian noise needs a continuous 
+space: "cat" + 0.1·ε means nothing. 
+One can diffuse embeddings 
+(Diffusion-LM), but corrupting tokens 
+directly is more natural.
+Key Applications
+Text and code generation, planning 
+over discrete states, molecule and 
+DNA design.
+
+=== PAGE 33/42 ===
+Discrete Denoising Diffusion (D3PMs) 
+D3PM: replace Gaussian noise with a Markov 
+transition matrix Qt over the vocabulary.
+Tokens are one-hot row vectors. Each forward step 
+multiplies by Qt, so the t-step marginal is 
+closed-form too:
+MARKOV TRANSITION MATRIX Q t
+Vocabulary Tokens 
+pt = p t−1 Q t
+Austin et al., NeurIPS 2021 (D3PM) · arXiv:2107.03006
+
+=== PAGE 34/42 ===
+Types of Discrete Corruption 
+UNIFORM
+"cat"
+apple
+carsky
+With probability βt, a token is resampled 
+uniformly from the vocabulary. The 
+chain converges to the uniform 
+distribution.
+ABSORBING STATE 
+The
+ [MASK]
+ brown
+[MASK]
+ fox
+With probability βt, a token becomes 
+[MASK] and stays masked; unmasked 
+tokens are copied through. Close to 
+BERT's masked LM. Used by MDLM, 
+LLaDA and RL-D².
+EMBEDDING DISTANCE 
+cat
+kitten
+feline
+dog
+Tokens mostly ﬂip to their nearest 
+neighbors in an embedding space, so 
+the corruption stays semantically local.
+Austin et al., 2021 (D3PM); masked diffusion: Sahoo et al., 2024 (MDLM) · arXiv:2406.07524
+
+=== PAGE 35/42 ===
+The Discrete Reverse Process & 
+Objective 
+[MASK]
+ "cat"
+ TRANSFORMER
+(Reverse Model)
+"the"
+ "cat"
+Cross-Entropy Loss 
+Predicted
+ Ground Truth
+The Process
+A Transformer predicts the clean tokens x0 from the corrupted 
+xt. The reverse step plugs this prediction into the closed-form 
+posterior q(xt−1 | xt, x0).
+The Objective
+For masked diffusion the ELBO becomes a weighted 
+cross-entropy on the masked positions (BERT-like, with a noise 
+schedule). It replaces the MSE of continuous diffusion.
+Austin et al., 2021; Sahoo et al., 2024 (MDLM); Shi et al., 2024
+
+=== PAGE 36/42 ===
+RL for Diffusion vs. Diffusion for RL
+ RL FOR DIFFUSION DIFFUSION FOR RL
+Real problem Contextual bandit: prompt c → sample x0 → reward r(x0, c) Environment MDP: state s → action a → reward, next state
+Diffusion model The generator we ﬁne-tune The policy πθ(a | s): denoising produces the action
+Denoising chain An MDP we build to get per-step likelihoods; its horizon is a design choice Nested inside every environment step (augmented MDP with states (s, an))
+Examples DDPO, Flow-GRPO, Diffusion-DPO DPPO (continuous; ﬁne-tunes a BC-trained Diffusion Policy); RL-D² (discrete)
+Why diffusion policies for combinatorial actions? An action a = (a1, …, aK) has |A|K values: too many for a softmax head. 
+Autoregressive heads impose an arbitrary order and need K decoding steps; diffusion denoises all components in 
+parallel and can use fewer than K steps.
+Diffusion Policy: Chi et al., 2023 · arXiv:2303.04137; DPPO: Ren et al., 2024 · arXiv:2409.00588
+
+=== PAGE 37/42 ===
+RL-D²: RL with Discrete Diffusion Policies 
+COMBINATORIAL DISCRETE ACTION SPACE 
+Policy Mirror Descent 
+(PMD)
+TARGET DISTRIBUTION 
+The Challenge
+Actions a = (a1, …, aK) ∈ AK: 
+macro-actions, joint multi-agent actions, 
+slates. |A|K is far too many for a softmax 
+policy head.
+The Policy
+A masked discrete diffusion model πθ(a | 
+s) generates all K components in parallel. 
+Training alternates policy evaluation 
+(advantages under πk) and improvement.
+The Improvement Step
+PMD target πk MD ∝ πk eA/λ: the KL tilt 
+behind p*, per state and per iteration. 
+Then ﬁt πθ to it with FKL or RKL (next 
+slides).
+Ma, Nabati, Rosenberg, et al., 2025 · arXiv:2509.22963; PMD: Shani et al., 2020 · arXiv:1909.02769; Tomar et al., 2020; Lan, 2023
+
+=== PAGE 38/42 ===
+RL-D² Option 1: Forward KL (FKL)
+BIMODAL TARGET VS. FKL POLICY 
+Mass-covering ("mean-seeking") 
+Tractable FKL loss (weighted ELBO) 
+The Role of FKL
+KL(πk MD ǁ πθ) is mass-covering: πθ keeps 
+mass on every high-value mode. It is 
+weighted maximum likelihood: RWR with 
+advantages.
+Two Intractable Pieces
+(1) The normalizer of πk eA/λ over |A|K 
+actions. (2) log πθ(a | s) of a diffusion 
+policy.
+The Fix
+(1) Softmax over candidates Âs sampled 
+from πk. (2) Replace log πθ by its ELBO. 
+Off-policy data can be reused.
+Ma, Nabati, Rosenberg, et al., 2025 (Sec. 4) · arXiv:2509.22963
+
+=== PAGE 39/42 ===
+RL-D² Option 2: Reverse KL (RKL)
+BIMODAL TARGET VS. RKL POLICY 
+Mode-seeking
+Single-step ratio (augmented MDP) 
+The Role of RKL
+KL(πθ ǁ πk MD) is mode-seeking. 
+Minimizing it is exactly the PMD step: 
+maximize the expected advantage minus 
+λ·KL(πθ ǁ πk).
+Likelihood via Denoising
+πθ(a | s) is intractable, so treat each 
+denoising step as an action, as in DDPO 
+and DPPO; every step gets the ﬁnal 
+action's advantage.
+Stabilization
+PPO-style clipping of η. The augmented 
+MDP adds variance (RKL prefers large 
+batches), but no ELBO bound is needed.
+Ma, Nabati, Rosenberg, et al., 2025 (Sec. 4) · arXiv:2509.22963; augmented MDP: Ren et al., 2024 (DPPO)
+
+=== PAGE 40/42 ===
+The Future: Diffusion LLMs 
+The Premise
+Parallel decoding: many tokens per forward pass. Reported 
+speeds: Gemini Diffusion 1,479 tok/s (excl. 0.84 s 
+overhead); Mercury Coder Mini 1,109 tok/s on an H100.
+The Reality
+Every pass attends over the whole sequence (no standard 
+KV cache), and quality drops with too few steps. RL for 
+dLLMs meets the same intractable likelihood as RL-D².
+AUTOREGRESSIVE (SEQUENTIAL) DIFFUSION (PARALLEL) 
+Gemini Diffusion: Google DeepMind, 2025; Mercury: Inception Labs, 2025 · arXiv:2506.17298; LLaDA 8B: Nie et al., 2025 · arXiv:2502.09992
+
+=== PAGE 41/42 ===
+Summary of the Lecture 
+1. Diffusion basics 
+ 2. Denoising MDP + KL 
+ 3. Algorithms 
+ 4. Diffusion policies 
+One objective, one trick (exact per-step likelihoods), several algorithms.
+Diffusion basics: generation is a chain of small Gaussian denoising steps; training regresses the added noise (a 
+simpliﬁed ELBO).
+Denoising MDP + KL: each step is an action with an exact log-likelihood, so RL applies. We maximize reward with 
+a KL anchor; the optimum is p* ∝ pref er/β.
+Algorithms: different routes to p*: reward-weighted likelihood (RWR), policy gradients (DDPO), preferences 
+(Diffusion-DPO). Reward hacking is the main failure mode; the KL anchor or early stopping limits it.
+Diffusion policies: with combinatorial actions, a discrete diffusion model can be the policy itself; RL-D² trains it 
+with policy mirror descent, using a forward-KL (weighted likelihood) or reverse-KL (policy gradient) step.
+
+=== PAGE 42/42 ===
+Thank You 
+Questions?
+Come work with us at Google Research on 
+Reinforcement Learning for LLMs and Diffusion Models.
+GOOGLE RESEARCH | RL-LLM TEAM

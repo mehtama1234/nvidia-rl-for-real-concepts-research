@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-12-07T08:45:01+00:00",
+  "lab_count": 8,
+  "labs": [
+    {
+      "lab_id": "lab01_when_real_world_rl_and_problem_formulation",
+      "topic": "Interactive Recovery vs. Imitation Collapse & Proxy Reward Hacking",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "imitation_only_survival_rate": 0.2425,
+        "interactive_rl_survival_rate": 0.975,
+        "proxy_agent_proxy_score": 10.0,
+        "proxy_agent_true_return": -2.0,
+        "proxy_agent_goal_reached": false,
+        "aligned_agent_true_return": 4.6,
+        "aligned_agent_goal_reached": true
+      },
+      "takeaway": "Interactive RL raises slip-recovery survival from 24.2% to 97.5%, but optimizing a loose proxy yields proxy score 10.0 while failing the true goal (true return -2.0 vs. 4.6)."
+    },
+    {
+      "lab_id": "lab02_foundations_bellman_and_value_approximation",
+      "topic": "Bellman Contraction & Delayed-Feedback Policy Gradient Variance",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "bellman_l_inf_error_after_30_iters": 3.1e-09,
+        "max_observed_contraction_ratio": 0.5,
+        "q_s0_plus1_exact_7_over_6": 1.166667,
+        "q_s0_minus1_exact_13_over_6": 2.166667,
+        "pg_variance_full_return": 73.3506,
+        "pg_variance_reward_to_go": 33.9753,
+        "pg_variance_baseline_ac": 1.5384,
+        "pg_variance_gae_lam05": 0.311,
+        "variance_reduction_ratio_full_to_gae": 235.89
+      },
+      "takeaway": "Bellman backups contract at <= 0.50 (gamma=0.5) to exact V* within 3.10e-09; stripping past rewards, subtracting a baseline, and applying GAE(0.5) cuts gradient variance by 235.9x on delayed noisy rewards."
+    },
+    {
+      "lab_id": "lab03_trust_regions_ppo_and_policy_stability",
+      "topic": "Trust Regions, PPO Clipped Surrogate Drift, and KL Early Stopping",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "unconstrained_final_return": 0.9983,
+        "unconstrained_max_kl": 0.6911,
+        "ppo_clip_only_final_return": 0.9831,
+        "ppo_clip_only_max_kl": 0.0317,
+        "ppo_kl_stop_final_return": 0.9799,
+        "ppo_kl_stop_max_kl": 0.0266,
+        "ppo_kl_stop_triggers": 5
+      },
+      "takeaway": "Unconstrained multi-epoch PG spikes to KL=0.6911 and collapses to return 0.9983; PPO clip-only recovers to 0.9831 but still drifts to KL=0.0317, while KL early stopping holds max KL=0.0266 at return 0.9799."
+    },
+    {
+      "lab_id": "lab04_model_based_rl_and_deep_exploration",
+      "topic": "UCB1 Regret, Deep Exploration on Combination Lock, Noisy TV Trap, & Model Bias",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "bandit_ucb1_regret": 45.13,
+        "bandit_eps_greedy_regret": 157.92,
+        "bandit_random_regret": 976.47,
+        "combolock_h8_eps_greedy_solves": 0,
+        "combolock_h8_optimistic_q_solves": 315,
+        "combolock_h8_noisy_tv_solves": 23,
+        "combolock_h8_noisy_tv_stare_steps": 2648,
+        "mbrl_accurate_model_return": 1.0,
+        "mbrl_biased_model_return": 0.4
+      },
+      "takeaway": "UCB1 cuts bandit regret to 45.1 vs. 157.9 (eps-greedy); on an H=8 Combination Lock, optimistic Q solves 315/400 episodes vs. 0/400 for eps-greedy, but a Noisy TV hijacks curiosity for 2648 steps (solves=23)."
+    },
+    {
+      "lab_id": "lab05_rl_for_combinatorial_optimization_and_vrp",
+      "topic": "RL for Combinatorial Optimization and VRP (EARLI + Capacity Shaping)",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "standalone_rl_unshaped_cost": 421.69,
+        "standalone_rl_shaped_cost": 419.76,
+        "random_ga_final_cost": 415.05,
+        "earli_ga_final_cost": 390.8,
+        "random_ga_gens_to_target": 174.5,
+        "earli_ga_gens_to_target": 11.2,
+        "earli_convergence_speedup_x": 15.51
+      },
+      "takeaway": "EARLI reaches target CVRP quality 15.51x faster (11.2 vs 174.5 gens) and improves final cost (390.8 vs 415.05 for random GA and 419.76 for standalone RL)."
+    },
+    {
+      "lab_id": "lab06_rl_beyond_the_lab_datacenter_networking",
+      "topic": "Real-Time Datacenter Networking RL (Sub-RTT Trees & LinkRL Symmetry)",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "tree_cc_packet_drops": 0.0,
+        "slow_mlp_cc_packet_drops": 108.63,
+        "tree_cc_jain_fairness": 0.9998,
+        "tree_cc_utilization": 0.9532,
+        "linkrl_symmetric_agreement": 1.0,
+        "linkrl_asymmetric_agreement": 0.685,
+        "linkrl_symmetric_net_gpu_gain_pct": 16.24,
+        "linkrl_asymmetric_net_gpu_gain_pct": 6.76
+      },
+      "takeaway": "Sub-RTT tree control cuts queue drops from 108.63 to 0.0 while reaching 0.9998 fairness; symmetric LinkRL preserves 100% zero-message agreement and 16.24% net gain vs 6.76% when symmetry breaks."
+    },
+    {
+      "lab_id": "lab07_rl_for_llms_rlhf_rlvr_and_agentic_credit",
+      "topic": "RL for LLMs: Reward Hacking vs KL, Cyclic Nash-MD, and Multi-Turn Credit",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "unreg_gibberish_prob": 0.9522,
+        "unreg_true_quality": 0.0916,
+        "kl_reg_gibberish_prob": 0.0753,
+        "kl_reg_true_quality": 0.7285,
+        "rlhf_cyclic_min_win_rate": 0.3633,
+        "nash_md_cyclic_min_win_rate": 0.4885,
+        "nash_md_entropy": 1.0769,
+        "buggy_turn1_adv_episode_grpo": 1.0,
+        "buggy_turn1_adv_reset_grpo": -0.5774
+      },
+      "takeaway": "Without KL anchoring, gibberish probability hits 0.9522 (true quality 0.0916), whereas KL=0.35 keeps gibberish at 0.0753 (true quality 0.7285); Nash-MD raises cyclic min win-rate from 0.3633 to 0.4885, and reset-GRPO flips buggy Turn-1 advantage from 1.0 to -0.5774."
+    },
+    {
+      "lab_id": "lab08_rl_for_diffusion_and_sim2real_robotics",
+      "topic": "RL for Diffusion (KL Anchoring) and Sim-to-Real Robotics (500 Hz PD & DR)",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "diffusion_unreg_in_boundary": 0.0,
+        "diffusion_unreg_true_utility": -3.0,
+        "diffusion_kl_in_boundary": 0.805,
+        "diffusion_kl_true_utility": 0.235,
+        "raw_torque_nominal_rmse": 0.2475,
+        "raw_torque_shifted_rmse": 0.4557,
+        "pd_500hz_nominal_rmse": 0.1432,
+        "pd_500hz_shifted_rmse": 0.1969,
+        "dr_pd_500hz_shifted_rmse": 0.1559
+      },
+      "takeaway": "KL-anchored diffusion stays inside the realism wall (80.5% vs 0.0% unanchored), raising true utility from -3.0 to 0.235; under shifted mass/friction/delay, 500 Hz PD + DR cuts tracking RMSE from 0.4557 (raw torque) to 0.1559."
+    }
+  ]
+}

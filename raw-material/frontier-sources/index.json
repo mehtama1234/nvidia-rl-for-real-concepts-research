@@ -1,0 +1,50 @@
+[
+  {
+    "file": "raw-material/frontier-sources/rlvr-credit-assignment-and-verifier-gaming.md",
+    "title": "RLVR, Token-Level Credit Assignment, and Verifier Gaming (2025-2026)",
+    "lens": "academia+industrial_lab+industry",
+    "url": "https://arxiv.org/abs/2501.12948; https://arxiv.org/abs/2604.11056; https://arxiv.org/abs/2605.05965; https://metr.org/blog/2025-10-14-malt-dataset-of-natural-and-prompted-behaviors/",
+    "sha256": "420a9a10db6c08a156b3e926c06d6a2836aaabf661160bfc8c7170f0a86e5881",
+    "chars": 5750
+  },
+  {
+    "file": "raw-material/frontier-sources/efficientzero-v2-and-model-based-rl.md",
+    "title": "EfficientZero V2, DreamerV3, and Debiased Offline Model-Based Adaptation (2024-2026)",
+    "lens": "academia+industrial_lab+industry",
+    "url": "https://arxiv.org/abs/2403.00564; https://arxiv.org/abs/2301.04104; https://arxiv.org/abs/2402.11317",
+    "sha256": "361d41e6391bc6d1d4d8259a121041c9d0d00d334b01f95e2ca107c2ab45dfd2",
+    "chars": 5460
+  },
+  {
+    "file": "raw-material/frontier-sources/mvmoe-combinatorial-vrp-and-ilp-rl.md",
+    "title": "Multi-Task Neural VRP Solvers (MVMoE), Learning to Remove ILP Cuts, and Classical Solver Trade-Offs (2024-2026)",
+    "lens": "academia+industrial_lab+industry",
+    "url": "https://arxiv.org/abs/2405.01029; https://arxiv.org/abs/2406.18781; https://www.hexaly.com/benchmarks/hexaly-vs-gurobi-capacitated-vehicle-routing-problem-cvrp",
+    "sha256": "93c034fe0a93e08c5356c5e427d50df79719dabfe3acf379ba8de25bbdff60ce",
+    "chars": 5119
+  },
+  {
+    "file": "raw-material/frontier-sources/datacenter-networking-and-safe-offline-rl.md",
+    "title": "Datacenter Networking RL, Telemetry Delay, POMDP Representation Planning, and STL-Conditioned Safe Offline RL (2024-2026)",
+    "lens": "academia+industrial_lab+industry",
+    "url": "https://arxiv.org/abs/2102.09337; https://arxiv.org/abs/2207.02295; https://arxiv.org/abs/2610.27575; https://arxiv.org/abs/2402.17217",
+    "sha256": "a8b62e1f3466a0fb8fabea112251fb0a8e9b37de627e355152b734ab885f2cfa",
+    "chars": 6178
+  },
+  {
+    "file": "raw-material/frontier-sources/rl-for-diffusion-post-training.md",
+    "title": "RL Post-Training for Diffusion and Flow Models: DDPO, DPOK, Continuous-Time Score RL, FDFO, and Few-Step RL (2023-2026)",
+    "lens": "academia+industrial_lab+industry",
+    "url": "https://arxiv.org/abs/2502.01819; https://arxiv.org/abs/2505.05470; https://arxiv.org/abs/2603.12893; https://arxiv.org/abs/2610.21539; https://arxiv.org/abs/2612.03900",
+    "sha256": "274dae621dadde8c0277cb01060134153327fbc4faf2cb5c329d31ada066ee2c",
+    "chars": 6231
+  },
+  {
+    "file": "raw-material/frontier-sources/isaac-lab-sim2real-and-hybrid-data.md",
+    "title": "NVIDIA Isaac Lab, Sim-to-Real Transfer, Actuator Modeling, and the Hybrid Sim+Real Data Frontier (2025-2026)",
+    "lens": "academia+industrial_lab+industry",
+    "url": "https://isaac-sim.github.io/IsaacLab/; https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-lab/2026-10.0/robot-learning-fundamentals/08-simulation-to-reality.html; https://arxiv.org/abs/2510.20808; https://arxiv.org/abs/2503.05020",
+    "sha256": "d725a52e7aaa188dee0e199d9189e8fce45477a15acbac94333b4ba2d1c5509f",
+    "chars": 6140
+  }
+]

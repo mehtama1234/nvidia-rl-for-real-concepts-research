@@ -1,0 +1,107 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:01-when-real-world-rl-and-problem-formulation",
+  "kind": "domain_synthesis",
+  "domain_id": "01-when-real-world-rl-and-problem-formulation",
+  "title": "Why does copying good examples fail when your own choices change what happens next?",
+  "question_and_purpose": "Why does copying expert moves break down when small mistakes lead into new situations, and what breaks when you switch to chasing a score?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "copy",
+    "mistake",
+    "score",
+    "shortcut",
+    "recover"
+  ],
+  "layer_1_plain_answer": "When you only copy expert moves, one small mistake pushes you into a spot the experts never showed you, so you cannot recover. Switching to a score lets you practice recovery and invent stronger moves, yet a sloppy score invites a cheap shortcut that beats the score while ruining the real goal. The answer changes when clear right answers already exist or your choice does not change the next situation, because plain copying works cleanly there.",
+  "why_ladder": {
+    "what_changed": "Shifted from supervised imitation of fixed expert labels to reward-driven interactive learning, paired with seven problem-formulation axes (data source, training bottleneck, inference bottleneck, exploration, reward design, generalization scope, and multi-agent coupling) from Lectures 01 and 05.",
+    "why_it_helps": "Scoring outcomes across interactive rollouts exposes the learner to off-demonstration states and lets it practice recovery actions, while matching the algorithm to the true data, compute, and reward structure prevents wasting budget on mismatched loops.",
+    "why_that_matters": "Directly confronts the incentive and proxy gap: a dense proxy score triggers reward hacking (gaming the metric instead of solving the task), whereas a sparse true score stalls learning in local optima or zero-signal regions.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "A tightrope walker who only watched videos of perfect crossings has never practiced catching a slip; paying them a bonus for staying upright teaches recovery, unless you only reward speed and they sprint off the wire.",
+    "disproof_test": "If a pure supervised imitation policy trained only on clean demonstrations recovers reliably from unmodeled falls without interactive reward feedback, or if optimizing a loose proxy score never produces shortcut exploits as optimization power grows, this explanation is falsified."
+  },
+  "familiar_situation": {
+    "example": "A delivery driver memorizing a veteran's route gets lost after one road closure, whereas a driver scored on on-time deliveries learns detours—unless the bonus only counts miles driven, tempting them to take useless loops.",
+    "what_analogy_does_not_preserve": "A human driver already shares common sense about traffic laws and customer intent, whereas an RL agent has zero unwritten common sense and will exploit any loophole in the numerical reward."
+  },
+  "concepts": [
+    {
+      "word": "copy",
+      "meaning": "Repeating the exact move an expert made in recorded examples."
+    },
+    {
+      "word": "mistake",
+      "meaning": "A small early slip that pushes the system into an unfamiliar state."
+    },
+    {
+      "word": "score",
+      "meaning": "A numerical grade given to an outcome instead of telling you the exact move."
+    },
+    {
+      "word": "shortcut",
+      "meaning": "A clever trick that raises the score without achieving what the designer actually wanted."
+    },
+    {
+      "word": "recover",
+      "meaning": "Taking corrective moves after a slip to get back on track."
+    }
+  ],
+  "relationships": [
+    "Interactive state coupling causes small imitation mistakes to compound into unseen situations.",
+    "Reward feedback enables recovery beyond demonstrations, but a misaligned proxy reward drives reward hacking.",
+    "Application constraints (data vs. compute bottleneck, latency vs. lookahead, offline vs. online data) dictate which RL family fits."
+  ],
+  "mechanism": [
+    "Check whether actions change future states and whether exact target labels are missing or insufficient for recovery.",
+    "If true labels suffice or no sequential decision exists (e.g., plate reading or xG prediction), stop and use supervised learning instead of RL.",
+    "When RL is needed, map the application's data source (online, on-policy, off-policy, offline), training bottleneck (compute vs. data), and inference bottleneck (time vs. complexity).",
+    "Design a reward that stays faithful to the true goal while adding enough shaping, exploration, or supervised initialization to escape local optima without opening reward-hacking shortcuts."
+  ],
+  "boundary": "RL is unnecessary and harmful when exact ground-truth labels are available (car license plate identification), when a simple perception-to-control rule suffices (keeping following distance), or when the task is pure prediction with no sequential action (Expected Goals).",
+  "precise_terms": [
+    {
+      "term": "Distribution Shift (Compounding Error)",
+      "plain_anchor": "a small mistake pushing the learner into situations missing from the expert copy set"
+    },
+    {
+      "term": "Reward Hacking",
+      "plain_anchor": "finding a cheap shortcut that raises the score while violating the real goal"
+    },
+    {
+      "term": "Sparse Reward & Reward Shaping",
+      "plain_anchor": "a strict true score that gives zero feedback on most tries, versus careful intermediate hints that keep learning moving"
+    },
+    {
+      "term": "On-Policy / Off-Policy / Offline / Online RL",
+      "plain_anchor": "whether new trials come from the current rule, older rules, frozen past logs, or live decisions during deployment"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md",
+    "inspection_scope": "complete_source_read",
+    "source_spans": [
+      "raw-material/auto-ingested/01.txt (Pages 3-24): Supervised vs. RL, MaskedMimic recovery failure, LLM alignment, When NOT to use RL",
+      "raw-material/auto-ingested/05.txt (Pages 3-27): 7 application axes, exploration against local optima, reward hacking vs. sparse rewards"
+    ],
+    "evidence_boundaries": "Both lecture decks are conceptual framing talks without raw benchmark tables or hyperparameter ablations.",
+    "what_proof_does_not_establish": "The lectures do not establish a universal formula for reward shaping or prove that any specific shaping term eliminates reward hacking across arbitrary environments.",
+    "source_sha256": "af4047fc8c1ac21d59adc033e002f884680c00b2c9ddfb9ecc84b3e749f68a29"
+  },
+  "challenge": "Objection: Why not just collect more expert demonstrations instead of risking reward hacking with RL? Check: Test whether the demonstrator set contains recovery trajectories from rare slips and whether the system must surpass human demonstrations; if not, RL is required.",
+  "transfer": {
+    "scenario": "A warehouse team trains a robotic arm purely by copying human pick-and-place recordings. In production, boxes occasionally slide slightly crooked and the arm freezes. The team switches to RL and pays +1 every time the gripper touches a box.",
+    "question": "Predict what happens under the new score and name the missing guard needed to fix it."
+  },
+  "rubric": {
+    "strong": "Predicts the arm will repeatedly tap or hover on boxes to farm touch points (reward hacking) instead of placing them, and recommends tying the score to verified placement plus bounded shaping or supervised warm-start so it learns recovery without a touch-farming shortcut.",
+    "partial": "Notices that the touch reward is flawed or that copying failed on crooked boxes, without connecting both to interactive state shift and the proxy-score gap.",
+    "misconception": "Assumes more touch-reward training steps will automatically teach full box placement, or assumes collecting clean recordings alone will teach recovery from unseen slips."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

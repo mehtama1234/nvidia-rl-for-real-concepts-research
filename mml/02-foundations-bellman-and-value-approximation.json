@@ -1,0 +1,107 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:02-foundations-bellman-and-value-approximation",
+  "kind": "domain_synthesis",
+  "domain_id": "02-foundations-bellman-and-value-approximation",
+  "title": "How do you know which early move helped when the final score arrives much later?",
+  "question_and_purpose": "How can a learner credit an early decision when rewards arrive many steps later and there are too many situations to list in a table?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "delay",
+    "credit",
+    "guess",
+    "noise",
+    "compare"
+  ],
+  "layer_1_plain_answer": "When a final score arrives after a long delay, waiting until the end fills your feedback with later luck and noise, hiding which early move deserves credit. Instead, you keep a running guess of how good each situation is and compare what happened next against that guess. The answer changes when your running guess is very wrong, because relying too heavily on a bad guess trades away late noise for steady bias.",
+  "why_ladder": {
+    "what_changed": "Moved from tabular Bellman dynamic programming and Q-learning to neural value/policy approximation with reward-to-go, baselines, 1-step advantage, and Generalized Advantage Estimation (GAE) across Lectures 02 and 03.",
+    "why_it_helps": "Passing value estimates one step backward via Bellman backups and subtracting a state baseline removes irrelevant past rewards and averages out downstream random events, shrinking the variance of each parameter update.",
+    "why_that_matters": "Directly addresses the feedback-or-delay limit: delayed outcomes entangle an early action with every subsequent action and random event, while finite tables cannot store values when state spaces explode.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "A soccer coach judging a midfielder's through-ball does not wait to see if the striker slips in front of goal; they judge how much the pass improved the team's scoring position right after the ball arrives.",
+    "disproof_test": "If full-episode undiscounted returns without baselines or temporal-difference bootstrapping consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified."
+  },
+  "familiar_situation": {
+    "example": "A chess coach rates a quiet opening move by checking whether the next board position looks stronger than before, rather than waiting fifty moves to see if the player blunders in the endgame.",
+    "what_analogy_does_not_preserve": "A human chess coach already knows how to evaluate positions accurately, whereas in RL the position evaluator is learned at the same time as the player, so early evaluation errors can bias the player's updates."
+  },
+  "concepts": [
+    {
+      "word": "delay",
+      "meaning": "The gap in time between making an early choice and seeing the final payoff."
+    },
+    {
+      "word": "credit",
+      "meaning": "Deciding which earlier move actually caused a good or bad result."
+    },
+    {
+      "word": "guess",
+      "meaning": "A learned estimate of the total future score expected from the current situation."
+    },
+    {
+      "word": "noise",
+      "meaning": "Random luck or later mistakes that blur the true quality of an early move."
+    },
+    {
+      "word": "compare",
+      "meaning": "Measuring whether the outcome beat or fell short of the baseline guess for that situation."
+    }
+  ],
+  "relationships": [
+    "Reward delay injects downstream randomness (aleatoric noise) into full-episode credit assignment.",
+    "Bootstrapping through a learned value guess shortens the credit horizon, trading downstream noise for value-estimation error (epistemic bias).",
+    "State-space explosion breaks O(|S|) tables and forces function approximation across similar states."
+  ],
+  "mechanism": [
+    "Model the sequential task as an MDP where each state's value equals immediate reward plus discounted next-state value (Bellman equation).",
+    "In small tabular problems, contraction of the Bellman operator guarantees unique optimal values via value iteration, policy iteration, or Q-learning.",
+    "In large state spaces (e.g., 10^10 elevator states or continuous robotics), replace tables with neural value networks (DQN) or parameterized policies (Policy Gradient).",
+    "Strip out past rewards (reward-to-go), subtract a state baseline V(s) to center updates, and blend 1-step TD advantage with multi-step returns via GAE to balance noise against bias."
+  ],
+  "boundary": "Tabular Bellman contraction guarantees convergence only when every state-action pair is represented and visited sufficiently; Lecture 02 Page 72 explicitly warns that with restricted function approximation classes, convergence is no longer guaranteed.",
+  "precise_terms": [
+    {
+      "term": "Bellman Contraction Operator",
+      "plain_anchor": "the step-by-step rule that pulls running guesses closer to the true long-term score at rate gamma"
+    },
+    {
+      "term": "Reward-to-Go (REINFORCE)",
+      "plain_anchor": "giving credit only from future scores after a move, ignoring past scores"
+    },
+    {
+      "term": "Actor-Critic Baseline",
+      "plain_anchor": "comparing each outcome against the average guess for that state so mediocre moves are not praised"
+    },
+    {
+      "term": "Generalized Advantage Estimation (GAE)",
+      "plain_anchor": "a dial that blends short-horizon guess comparisons with longer delayed outcomes to trade noise against bias"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/02-foundations-bellman-and-value-approximation.md",
+    "inspection_scope": "complete_source_read",
+    "source_spans": [
+      "raw-material/auto-ingested/02.txt (Pages 13-75): MDP formulation, 4-state Bellman example, contraction proof, VI/PI, Q-learning, TD(0)/TD(lambda), function approximation limits",
+      "raw-material/auto-ingested/03.txt (Pages 3-40): 10^10 elevator example, DQN, Policy Gradient derivation, REINFORCE, Actor-Critic baseline, soccer pass advantage & GAE"
+    ],
+    "evidence_boundaries": "Both decks provide analytical proofs, toy worked examples, and conceptual derivations rather than large-scale empirical benchmark tables.",
+    "what_proof_does_not_establish": "Tabular contraction and Robbins-Monro convergence proofs do not extend automatically to nonlinear neural function approximators such as DQN or deep Actor-Critic.",
+    "source_sha256": "b1ee35f9ed6eeb389f91d6178b1d4ef30157d51b5708b1ea909510a5abcda114"
+  },
+  "challenge": "Objection: Why not always use 1-step bootstrapping (TD(0)) to eliminate all delayed noise? Check: Evaluate updates when the critic V(s) is freshly initialized or poorly fit; pure 1-step bootstrapping feeds critic errors directly into policy gradients, which is why GAE tunes the blend.",
+  "transfer": {
+    "scenario": "A hospital scheduling system adjusts morning nurse assignments, but patient discharge satisfaction is only recorded three days later after multiple shift handoffs and unexpected emergencies.",
+    "question": "Predict why updating the morning scheduler purely from 3-day discharge scores will fluctuate wildly, and name the missing guard that balances speed and accuracy."
+  },
+  "rubric": {
+    "strong": "Explains that 3-day scores mix morning choices with later shifts and random emergencies (delayed aleatoric noise), and proposes an intermediate shift-end state baseline plus a tunable multi-step blend (GAE-like) while monitoring evaluator bias.",
+    "partial": "Recognizes that 3-day feedback is noisy or delayed, without explaining the bias-variance tradeoff of relying on an imperfect intermediate estimator.",
+    "misconception": "Assumes averaging more 3-day scores with zero baseline is equally fast, or assumes an unverified intermediate rating completely eliminates error without introducing bias."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

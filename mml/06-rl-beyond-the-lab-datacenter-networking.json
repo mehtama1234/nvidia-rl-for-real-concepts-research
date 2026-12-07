@@ -1,0 +1,110 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:06-rl-beyond-the-lab-datacenter-networking",
+  "kind": "domain_synthesis",
+  "domain_id": "nvidia-rl-for-real",
+  "title": "How can network cards avoid traffic jams and save power without talking to each other?",
+  "question_and_purpose": "How can thousands of fast senders share one cable and nap during quiet gaps without sending extra coordination messages?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "delay",
+    "lane",
+    "rule",
+    "nap",
+    "mirror"
+  ],
+  "layer_1_plain_answer": "Each sender feels the same line delay when a shared lane fills up, so a well-shaped goal makes every sender settle on a fair speed alone. Simple decision trees run inside tiny chip budgets, letting cards keep learning live instead of freezing old rules. Two ends of a cable can also take a power nap together by reading mirror-image quiet gaps with the exact same fixed rule. If the two ends read mismatched clocks or wake too late, messages stall and power savings vanish.",
+  "answer_changing_condition": "If the two ends of a cable observe asymmetric signals instead of mirror-image idle gaps, or if a sender's decision rule runs slower than the round-trip delay, senders miss congestion spikes and links wake out of sync.",
+  "why_ladder": {
+    "what_changed": "RLCC, GBRL, and LinkRL match the model class to NIC/switch silicon (integer boosted trees at 0.9 us and 9.3K-param INT8 nets at 175 ns), encode fair-equilibrium rewards and symmetric link-end observations for zero-message coordination, and train trees directly on live hardware.",
+    "why_it_helps": "Integer trees execute in 0.9 us instead of 450 us for an LSTM so rate cuts happen inside one RTT, training directly in tree space removes iterative distillation drift, and feeding identical symmetric features to a shared deterministic policy forces both link ends to choose sleep or wake together without messaging.",
+    "why_that_matters": "It directly mitigates the feedback_or_delay limit: delayed RTT congestion signals and >100 us link wake-up penalties no longer cause incast packet drops, slow-inference oscillations, or desynchronized sleep stalls.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "Imagine two drawbridge operators on opposite riverbanks with broken radios: if both follow the exact same printed checklist using only the shared boat-gap schedule they both see, they lower and raise the bridge in lockstep without a single phone call.",
+    "disproof_test": "If removing symmetric features from LinkRL does not collapse net GPU throughput gain (reported drop: 8.9% to 1.6%), or if running a 17 us MLP on live NICs matches the 0.9 us tree's goodput (reported: 0.33 vs 0.86), the hardware-and-symmetry causal claim is falsified."
+  },
+  "familiar_situation": {
+    "example": "Drivers merging onto a single highway ramp cannot phone each other, yet everyone reacts to the same brake-light delay ahead and settles into a steady pace when they share the same courteous rule.",
+    "what_analogy_does_not_preserve": "Human drivers react in seconds with visual sightlines; datacenter NICs make multiplicative rate decisions every few microseconds on RISC-V cores with no floating-point hardware, and link sleep incurs a >100 microsecond hardware wake-up latency."
+  },
+  "concepts": [
+    {
+      "word": "delay",
+      "meaning": "The waiting time before a sender feels the effect of its own speed change in a shared queue."
+    },
+    {
+      "word": "lane",
+      "meaning": "A shared network cable whose capacity must be split fairly across competing flows."
+    },
+    {
+      "word": "rule",
+      "meaning": "A tiny if-else decision tree or compact network that picks speed or sleep state in under a microsecond."
+    },
+    {
+      "word": "nap",
+      "meaning": "Putting an idle network link into low-power sleep during GPU compute gaps and waking before the next burst."
+    },
+    {
+      "word": "mirror",
+      "meaning": "Restricting both ends of a cable to read only the exact same shared history so they always choose the same action."
+    }
+  ],
+  "relationships": [
+    "Shared bottleneck RTT inflation couples all competing flows, allowing a fair-fixed-point reward to coordinate them from local observations alone.",
+    "Learning directly in boosted-tree space (GBRL) eliminates the slow neural-net-to-tree distillation loop and prevents behavioral-cloning distribution shift.",
+    "Deterministic policies over strictly symmetric link-end features guarantee zero-message agreement on sleep and wake timing."
+  ],
+  "mechanism": [
+    "Step 1: Choose a hardware-feasible policy class (<=10 integer trees at 0.9 us for NIC congestion control, or a 9.3K-parameter INT8 net at 175 ns for switch link power).",
+    "Step 2: Encode coordination in the problem structure—either a per-flow reward with a unique fair fixed point (RLCC/ADPG) or identical symmetric inputs on both link ends (LinkRL).",
+    "Step 3: Train online directly in tree space via distributed all-reduce on live hosts (GBRL, ~2-3 s update loops) or in a hardware-validated packet simulator."
+  ],
+  "boundary": "Live online RL still faces open risks around safe exploration on production traffic, continual learning without forgetting, and bounding tree ensemble size as updates accumulate.",
+  "precise_terms": [
+    {
+      "term": "RLCC & ADPG (Analytic Deterministic Policy Gradient)",
+      "plain_anchor": "critic-free congestion control that uses a fair-equilibrium reward so flows balance a shared lane from local delay alone"
+    },
+    {
+      "term": "GBRL (Gradient Boosting Reinforcement Learning)",
+      "plain_anchor": "updating tiny if-else decision trees directly via functional policy gradients so the network card runs the exact rule being trained"
+    },
+    {
+      "term": "Split-RL",
+      "plain_anchor": "using training-only guidance labels to separate conflicting tree updates into different leaves"
+    },
+    {
+      "term": "LinkRL (Agreement by Construction)",
+      "plain_anchor": "feeding mirror-image idle-gap history into one shared fixed rule so both cable ends nap and wake together without messages"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md",
+    "inspection_scope": "complete_source_read",
+    "source_spans": [
+      "raw-material/auto-ingested/10.txt (Pages 1-32/32)",
+      "research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md (Sections 1-6)"
+    ],
+    "what_proof_does_not_establish": "Lecture 10 reports live ConnectX-6Dx/ConnectX-8 and validated-simulator LinkRL gains, but notes that safe production exploration, continual learning without forgetting, and bounded tree compression remain open research problems.",
+    "evidence_boundaries": [
+      "Latency, drop-rate, goodput, and power metrics (0.9 us trees, 0.86 vs 0.33 goodput, ~3x lower ConnectX-8 latency, +8.9% LinkRL GPU throughput) are pinned directly to Lecture 10 slides.",
+      "No live NIC hardware or RoCE switch fabric is attached to this VM."
+    ],
+    "source_sha256": "8dc95728535f2fd1ed09c6773e1cb03905e80d98d4146922a58ea823960b485f"
+  },
+  "challenge": "Why not keep training a neural network in the background and periodically distill it to trees for the NIC? Because each distillation step is slow and alters the policy slightly, which shifts the live traffic states the NIC visits—creating a compounding behavioral-cloning error loop that GBRL avoids by learning directly in tree space.",
+  "transfer": {
+    "scenario": "Two battery-powered weather buoys connected by a slow radio link want to turn off their radios between storm bursts to save power, but turning a radio on takes 10 seconds and they cannot send wake-up handshakes while asleep.",
+    "question": "How should the buoys decide when to sleep and wake without handshakes, and what happens if one buoy uses its own local wave sensor that the other buoy cannot see?"
+  },
+  "rubric": {
+    "strong": "Run one shared deterministic policy on strictly symmetric history visible to both buoys (past transmission gaps and time in state); adding a private local wave sensor breaks input symmetry, causing desynchronized wake-ups and dropped bursts.",
+    "partial": "Recommends a shared timer or policy between buoys, but does not identify why private asymmetric observations break lockstep agreement.",
+    "misconception": "Assumes giving each buoy more local sensor features will always make its sleep decisions better, ignoring that asymmetric inputs destroy zero-message coordination."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

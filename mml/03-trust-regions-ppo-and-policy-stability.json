@@ -1,0 +1,107 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:03-trust-regions-ppo-and-policy-stability",
+  "kind": "domain_synthesis",
+  "domain_id": "03-trust-regions-ppo-and-policy-stability",
+  "title": "Why can one oversized habit change ruin every lesson you learn afterward?",
+  "question_and_purpose": "Why does one oversized update collapse a learning agent's future data, and how do step limits keep training stable without expensive math?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "step",
+    "habit",
+    "fence",
+    "drift",
+    "poison"
+  ],
+  "layer_1_plain_answer": "In active learning, your current habit decides which practice situations you see next, so one huge step can wreck your habit and poison every batch of practice data after it. Putting a fence on how far behavior can shift in one round stops that collapse while letting you reuse each batch safely. The answer changes when your fence only stops pushing instead of pulling you back, because repeated small nudges can still drift past the fence.",
+  "why_ladder": {
+    "what_changed": "Replaced unconstrained policy gradient updates with behavior-space step constraints: KL-bounded Trust Region Policy Optimization (TRPO), first-order Proximal Policy Optimization (PPO) ratio clipping, and modern variants (SAC, GRPO, DPO) from Lecture 04 and Exercise 1.",
+    "why_it_helps": "Bounding the probability shift between old and new policies keeps visited states close to the rollout distribution where the local advantage surrogate stays accurate, preventing catastrophic policy collapse across multi-epoch minibatch reuse.",
+    "why_that_matters": "Enforces a strict boundary constraint in policy space rather than raw parameter space, because a tiny weight change in a steep region can cause an extreme behavior jump that corrupts future rollouts.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "A hiker descending a foggy ridge ties a short leash to their last safe foothold: a fixed shoe-size step is safe on flat ground but deadly on a cliff edge, so they limit how much their footing changes at once.",
+    "disproof_test": "If unconstrained multi-epoch policy gradient updates without KL bounds, ratio clipping, or tiny learning rates maintain monotonic return growth on CartPole and LunarLander without policy collapse, this explanation is falsified."
+  },
+  "familiar_situation": {
+    "example": "A chef tweaking a restaurant menu changes only one spice ratio per week so returning diners give honest feedback, instead of replacing the entire menu overnight and driving away the customers who would tell them what worked.",
+    "what_analogy_does_not_preserve": "A chef can inspect customer reactions and reverse a bad menu immediately, whereas PPO's clip only zeroes the gradient outside the band and applies zero restoring force if optimizer momentum carries weights further away."
+  },
+  "concepts": [
+    {
+      "word": "step",
+      "meaning": "How much the agent's action probabilities change during one training update."
+    },
+    {
+      "word": "habit",
+      "meaning": "The agent's current rule for picking actions in each situation."
+    },
+    {
+      "word": "fence",
+      "meaning": "A hard limit on how far the new rule may move from the old rule on reused data."
+    },
+    {
+      "word": "drift",
+      "meaning": "Gradual creeping past the safe zone across repeated passes over the same batch."
+    },
+    {
+      "word": "poison",
+      "meaning": "Corrupting future practice data because a broken habit only visits bad situations."
+    }
+  ],
+  "relationships": [
+    "Policy-data coupling means one bad update poisons the next rollout batch.",
+    "Steep parameter sensitivity makes Euclidean weight distance an unreliable proxy for behavioral change, motivating KL divergence.",
+    "PPO's clipped surrogate removes second-order TRPO overhead, but zeroing gradients outside the clip allows drift unless KL is monitored."
+  ],
+  "mechanism": [
+    "Collect a rollout batch under the old policy and compute normalized advantages (e.g., via GAE, or group mean in GRPO).",
+    "Score candidate policies on the reused batch using the probability ratio r_theta = pi_new / pi_old multiplied by advantage.",
+    "TRPO enforces a quadratic KL trust region via conjugate gradient and backtracking line search; PPO approximates this with first-order ratio clipping in [1-eps, 1+eps] over K minibatch epochs.",
+    "Monitor diagnostics (approx KL ~ 0.01-0.02, clip fraction ~ 0.1-0.3, explained variance, entropy) and stop early if KL drifts, combining with code-level guards like advantage normalization and gradient-norm clipping."
+  ],
+  "boundary": "PPO clipping is not a true trust region: outside the clip band the gradient is zero, so nothing pulls ratios back if momentum or multiple epochs cause drift. Practical TRPO also loses its exact monotonic guarantee once estimated advantages and mean KL replace exact advantages and max-state KL.",
+  "precise_terms": [
+    {
+      "term": "KL Divergence Trust Region (TRPO)",
+      "plain_anchor": "a formal fence measured in action-probability shift rather than raw weight distance"
+    },
+    {
+      "term": "Clipped Surrogate Objective (PPO)",
+      "plain_anchor": "a cheap first-order fence that stops rewarding ratio changes once they cross the safe band"
+    },
+    {
+      "term": "Group Relative Policy Optimization (GRPO)",
+      "plain_anchor": "replacing a learned score-guesser with the average score of a group of tries on the same prompt"
+    },
+    {
+      "term": "Reference KL Regularization (RLHF / DPO)",
+      "plain_anchor": "a tether back to a frozen starting habit to stay sane, distinct from the step-to-step update fence"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md",
+    "inspection_scope": "complete_source_read",
+    "source_spans": [
+      "raw-material/auto-ingested/04.txt (Pages 3-28): data-policy coupling, KL vs weight norm, TRPO CG+line search, PPO clip drift caveat, 37 implementation details, diagnostics, Isaac Gym, SAC, RLHF, GRPO, DPO",
+      "raw-material/exercises/ex1-ppo-README.md (Lines 1-129): 5 TODOs from REINFORCE to PPO on CartPole-v1, LunarLander-v3, and MountainCar-v0 extension"
+    ],
+    "evidence_boundaries": "Lecture 04 synthesizes published papers and diagnostic rules of thumb without raw run logs; ex1-ppo-README.md specifies the coding exercise and CPU runtime range without final benchmark scores.",
+    "what_proof_does_not_establish": "Does not prove that PPO clipping alone outperforms TRPO without code-level engineering choices (Engstrom et al., 2020; Huang et al., 2022) or that PPO solves sparse-reward exploration tasks like MountainCar-v0 out of the box.",
+    "source_sha256": "298228ad533904ca25de4ef6d73cbaa98972ab4ee296e86ad046a36ee9f2c39d"
+  },
+  "challenge": "Objection: Why not just lower the learning rate instead of using KL constraints or PPO clipping? Check: Compare flat vs. steep policy regions; a single small learning rate crawls where the policy is flat yet still overshoots where action probabilities change steeply.",
+  "transfer": {
+    "scenario": "An automated ad-bidding agent collects one hour of live auction logs and runs 20 aggressive gradient passes on that same hour to maximize estimated profit, using only a flat cap on how much each bid's reward weight can grow.",
+    "question": "Predict how the bidding rule can still blow up across the 20 passes and name the missing diagnostic guard."
+  },
+  "rubric": {
+    "strong": "Predicts that zeroing the gradient outside a cap does not pull drifting bids back, so 20 passes can push the bidding distribution far from the logged hour and poison the next hour's auctions; recommends monitoring actual KL divergence and stopping epochs early.",
+    "partial": "Suggests running fewer passes or lowering the learning rate without explaining why clipping lacks a restoring pull or how policy-space KL drift poisons future data.",
+    "misconception": "Believes that a ratio clip mathematically guarantees the bidding distribution can never leave the safe region regardless of epoch count."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

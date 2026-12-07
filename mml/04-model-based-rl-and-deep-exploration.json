@@ -1,0 +1,107 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:04-model-based-rl-and-deep-exploration",
+  "kind": "domain_synthesis",
+  "domain_id": "04-model-based-rl-and-deep-exploration",
+  "title": "How do you discover a rare winning path when real trials are too costly to guess blindly?",
+  "question_and_purpose": "How can an agent reuse scarce real experience to plan ahead and aim its trials toward genuinely unknown paths instead of guessing blindly?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "map",
+    "practice",
+    "unknown",
+    "bonus",
+    "static"
+  ],
+  "layer_1_plain_answer": "When real trials are scarce, guessing at random wastes almost every attempt before ever hitting a rare winning chain. Instead, you build a mental map to practice moves cheaply in imagination, and you add an optimism bonus that pulls you toward unknown places you have barely tested. The answer changes when your map has systematic errors or when endless random static tricks the bonus into staring at noise instead of real structure.",
+  "why_ladder": {
+    "what_changed": "Combined learned world models and lookahead planning (MPC, MCTS, AlphaZero, MuZero, Dreamer) with uncertainty-directed exploration (UCB, Optimistic Q-Learning, and Random Network Distillation) across Lectures 06 and 07-08.",
+    "why_it_helps": "Imagining trajectories inside a world model multiplies policy updates per real environment step, while propagating count-based or prediction-error optimism bonuses backward through Bellman updates guides the agent straight to under-sampled states instead of suffering exponential random-walk odds.",
+    "why_that_matters": "Directly attacks the sample-support limit: in physical robotics or long-horizon sparse tasks, real-world interaction samples are too scarce to cover every state-action sequence by undirected trial and error.",
+    "fundamental_limit": "sample_support",
+    "simple_picture": "An explorer in an unmapped canyon sketches a map from each hike, rehearses routes on paper before climbing, and prioritizes forks marked blank on the map—unless a waterfall of meaningless white noise keeps drawing their eyes.",
+    "disproof_test": "If undirected epsilon-greedy exploration solves deep combination locks (horizon H >= 10) in polynomial episodes, or if a model-based planner outperforms real-world rollouts even when its learned dynamics model systematically predicts the wrong sign of rewards, this explanation is falsified."
+  },
+  "familiar_situation": {
+    "example": "A new restaurant critic trying ten diners with a fixed lunch budget gives extra benefit of the doubt to places tried only once, while mentally rehearsing travel routes between neighborhoods before leaving.",
+    "what_analogy_does_not_preserve": "A human critic easily ignores a flickering neon sign as meaningless clutter, whereas a prediction-error curiosity bonus treats unpredictable random static as permanent novelty and gets stuck watching it."
+  },
+  "concepts": [
+    {
+      "word": "map",
+      "meaning": "A learned picture of what happens next after you take an action in a situation."
+    },
+    {
+      "word": "practice",
+      "meaning": "Testing candidate move sequences inside the mental map before acting in the real world."
+    },
+    {
+      "word": "unknown",
+      "meaning": "A situation or path with very few past trials, leaving high uncertainty about its true payoff."
+    },
+    {
+      "word": "bonus",
+      "meaning": "Extra credit given to rarely tested options so the agent checks them instead of quitting early."
+    },
+    {
+      "word": "static",
+      "meaning": "Unpredictable random clutter that stays surprising forever without teaching anything useful."
+    }
+  ],
+  "relationships": [
+    "Stronger structural assumptions (world models) multiply data reuse via imagination, but introduce systematic model bias when the map is wrong.",
+    "Optimism bonuses shrink with visit count or predictor error, converting exponential random-search odds into polynomial directed exploration.",
+    "Exogenous unpredictable noise (the Noisy TV) keeps prediction error permanently high, hijacking curiosity-driven exploration."
+  ],
+  "mechanism": [
+    "Fit a world model predicting next state (or planning-relevant latent state as in MuZero/Dreamer) and reward from real transitions.",
+    "Use the model for lookahead search (MCTS / MPC—plan, act once, re-plan) or to generate imagined rollouts for actor-critic updates.",
+    "To acquire informative real samples, add an uncertainty bonus: 1/sqrt(n) in tabular UCB and Optimistic Q-Learning, or predictor-vs-fixed-random-target error in RND for high-dimensional spaces.",
+    "Propagate exploration bonuses through Bellman backups to achieve deep multi-step exploration while guarding against model bias and noisy-TV distractors."
+  ],
+  "boundary": "Model-based RL pays in model bias and planning compute when assumptions mismatch reality, and RND-style prediction-error bonuses break completely in the presence of unpredictable exogenous distractors (the Noisy TV problem). Published MBRL evidence also ranges from physical robots (DayDreamer) down to theoretical and simulated case studies.",
+  "precise_terms": [
+    {
+      "term": "Model Predictive Control (MPC)",
+      "plain_anchor": "practicing a sequence of moves on your map, executing only the first step, and replanning from the new reality"
+    },
+    {
+      "term": "Latent World Model (MuZero / Dreamer)",
+      "plain_anchor": "a compressed mental map that predicts only what matters for scores and decisions instead of raw pixels"
+    },
+    {
+      "term": "Upper Confidence Bound (UCB)",
+      "plain_anchor": "choosing the option with the highest score plus an unknown-path bonus that shrinks as you test it"
+    },
+    {
+      "term": "Random Network Distillation (RND)",
+      "plain_anchor": "measuring how unknown a state is by how poorly a trained network mimics a fixed random target there"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/04-model-based-rl-and-deep-exploration.md",
+    "inspection_scope": "complete_source_read",
+    "source_spans": [
+      "raw-material/auto-ingested/06.txt (Pages 2-15): inductive bias spectrum, MPC, MCTS, AlphaZero, MuZero, Dreamer/DayDreamer hardware vs. simulation evidence",
+      "raw-material/auto-ingested/07-08.txt (Pages 4-48): MAB & UCB1 regret proofs, combination lock exponential failure, Optimistic Q-Learning, RND linear count equivalence, Noisy TV limitation"
+    ],
+    "evidence_boundaries": "Lecture 06 explicitly notes that only DayDreamer is real-robot evidence while driving, dosing, and HVAC citations are simulation or theoretical studies; Lecture 07-08 notes that RND's squared norm and noiseless targets depart slightly from the linear UCB proof.",
+    "what_proof_does_not_establish": "Neither deck provides a general solved algorithm for filtering exogenous Noisy-TV distractors in real-world high-dimensional tasks or open-ended LLM exploration.",
+    "source_sha256": "29ca92db2e72b1276b162596387862fc7b274a0b67b29979d2d888d"
+  },
+  "challenge": "Objection: If world models and curiosity bonuses boost sample efficiency so strongly, why use model-free methods at all? Check: Measure performance when dynamics contain unmodeled discontinuities or random exogenous clutter; model bias and noisy-TV traps can make model-based curiosity perform worse than plain model-free rollouts.",
+  "transfer": {
+    "scenario": "An autonomous indoor rover uses a prediction-error curiosity bonus to map an office building with a 10-step locked corridor leading to its charging dock. Halfway down the hall, a glass window overlooks a busy street with constantly changing traffic.",
+    "question": "Predict where the rover will get stuck and explain why standard prediction-error curiosity fails there."
+  },
+  "rubric": {
+    "strong": "Predicts the rover will park in front of the window staring at street traffic (the Noisy TV trap) because exogenous traffic stays unpredictable, keeping its prediction-error bonus permanently high instead of decaying with visits.",
+    "partial": "Notices the rover gets distracted by the window or fails to reach the dock, without linking it to non-decaying prediction error from uncontrollable exogenous noise.",
+    "misconception": "Assumes the rover will quickly learn to predict street traffic and move on, or assumes random epsilon-greedy wandering would reliably solve the 10-step locked corridor instead."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

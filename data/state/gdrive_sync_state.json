@@ -1,0 +1,128 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1uvCCQCL2ibm3getlljEKVzmK2q93fxYA",
+  "files": {
+    "01-when-real-world-rl-and-problem-formulation-clean-writeup.md": {
+      "id": "1x32eUqvQKTivsI7uhprmiArS5d3OtMVrtWOrcqh0UFo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:28+00:00"
+    },
+    "01-when-real-world-rl-and-problem-formulation-notebooklm-source.md": {
+      "id": "1ggf3LEDZ2AICwWFPOkmwi3Yp612Xpw8zmKbDj8bCBhs",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:31+00:00"
+    },
+    "02-foundations-bellman-and-value-approximation-clean-writeup.md": {
+      "id": "1FN-9PoZvtoqR_6sP2oCZiRpiZqjyHj3EByRAqJjPVpI",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:34+00:00"
+    },
+    "02-foundations-bellman-and-value-approximation-notebooklm-source.md": {
+      "id": "1qazFzgT17W9zTmmC7N8MVn5hqfN1CSoaIixTXb-eUM4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:38+00:00"
+    },
+    "03-trust-regions-ppo-and-policy-stability-clean-writeup.md": {
+      "id": "1Cmn07UNEX5FYLXEHpGaRRdx1zBDdt2m3uwG8sQ2TfY8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:41+00:00"
+    },
+    "03-trust-regions-ppo-and-policy-stability-notebooklm-source.md": {
+      "id": "1ycGNsvdU5m4lxG2lFTJGiqcje4y_T8jwFhI706YtxBc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:44+00:00"
+    },
+    "04-model-based-rl-and-deep-exploration-clean-writeup.md": {
+      "id": "1ZDFoDRM4HpbmhQN1Y_kFhssxR8_R0x5mu8BNoPQHvOA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:47+00:00"
+    },
+    "04-model-based-rl-and-deep-exploration-notebooklm-source.md": {
+      "id": "1HYKoJZZyR02KA1FXrhu1tFgri-pvBeOc0l-iw3nGuL4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:49+00:00"
+    },
+    "05-rl-for-combinatorial-optimization-and-vrp-clean-writeup.md": {
+      "id": "1n0iV6nAG8liD_YQRuXGv2sHw29o4VZKdjFX_c5b0wkw",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:52+00:00"
+    },
+    "05-rl-for-combinatorial-optimization-and-vrp-notebooklm-source.md": {
+      "id": "1oWpqfjGC26ju1ItxH3SdRij1cqMNRXVovE3HioX5Bt8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:55+00:00"
+    },
+    "06-rl-beyond-the-lab-datacenter-networking-clean-writeup.md": {
+      "id": "1JIhofsClfJ4TLOhtwi1mmgGBdjVpeLxZqsDoAYyt4g4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:12:59+00:00"
+    },
+    "06-rl-beyond-the-lab-datacenter-networking-notebooklm-source.md": {
+      "id": "1paAQjj2-xhS57tTgjTAkRIRnOKY2mAc9zpsJTnBmwLg",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:13:02+00:00"
+    },
+    "07-rl-for-llms-rlhf-rlvr-and-agentic-credit-clean-writeup.md": {
+      "id": "1o5sTQm5kkOpXjfxohyUbgvMIrmTNyFnVCjDGDbg9Fe8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:13:04+00:00"
+    },
+    "07-rl-for-llms-rlhf-rlvr-and-agentic-credit-notebooklm-source.md": {
+      "id": "1_0fxmxoLGPfQKuwiX5zA2A1_yTSdOyNa_zFHQy6opBM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:13:07+00:00"
+    },
+    "08-rl-for-diffusion-and-sim2real-robotics-clean-writeup.md": {
+      "id": "1bv8fKX8R9396bmBPvRK7zeMoJ9TiYVWZaGMM87yDYWE",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:13:10+00:00"
+    },
+    "08-rl-for-diffusion-and-sim2real-robotics-notebooklm-source.md": {
+      "id": "1KyC-YjFUlq3jHULhgq-vQF1tSaXmodqRN3mL5AS-IWE",
+      "as_gdoc": true,
+      "updated_at": "2026-12-07T09:13:13+00:00"
+    },
+    "01-when-real-world-rl-and-problem-formulation-podcast-prompt.txt": {
+      "id": "1rPSovrKWkIiKVoP-mtUdDWzj4xshlSuv",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:14+00:00"
+    },
+    "02-foundations-bellman-and-value-approximation-podcast-prompt.txt": {
+      "id": "1YhuDYgo7NHnnmUh-5Sch4Ta8DC-jLNBs",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:15+00:00"
+    },
+    "03-trust-regions-ppo-and-policy-stability-podcast-prompt.txt": {
+      "id": "127KxrtCYX8z_ZECDACw5-emQ1aFW9ED6",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:16+00:00"
+    },
+    "04-model-based-rl-and-deep-exploration-podcast-prompt.txt": {
+      "id": "1MBKJ3Auit_veRzDgFGOEvEw-dC_-hegH",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:16+00:00"
+    },
+    "05-rl-for-combinatorial-optimization-and-vrp-podcast-prompt.txt": {
+      "id": "1rkafmpksd516izrFrq8zgvHDKk54LOJq",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:17+00:00"
+    },
+    "06-rl-beyond-the-lab-datacenter-networking-podcast-prompt.txt": {
+      "id": "1gwKh-BGaoLX69LtAvrNb32dJym7VzvNm",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:18+00:00"
+    },
+    "07-rl-for-llms-rlhf-rlvr-and-agentic-credit-podcast-prompt.txt": {
+      "id": "1Kc_kyJny5azP5PC63bw8YCz8VdQISo5l",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:19+00:00"
+    },
+    "08-rl-for-diffusion-and-sim2real-robotics-podcast-prompt.txt": {
+      "id": "1whjGWFF7CMFrNFfvNT2F7wLZmcldyxuS",
+      "as_gdoc": false,
+      "updated_at": "2026-12-07T09:13:20+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1uvCCQCL2ibm3getlljEKVzmK2q93fxYA",
+  "updated_at": "2026-12-07T09:13:20+00:00"
+}

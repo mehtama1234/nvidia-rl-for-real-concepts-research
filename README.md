@@ -13,7 +13,7 @@
 - **8 Deep Surveys (`research/deep-surveys/`):** Evidence-pinned technical deep dives citing only verified local files.
 - **8 Validated 5-Rung Why-Ladder + 3-Layer MML Briefs (`mml/`):** All 8 pass `why_ladder.py validate` with exit `0`.
 - **8 Deterministic Zero-GPU Python Labs (`labs/lab01`–`lab08`):** All 8 pass `python3 labs/run_all_labs.py` (`data/exports/lab-verification-results.json`).
-- **24 NotebookLM Podcast Kit Files + Active Learning Workbench:** `data/exports/notebooklm/` (`INDEX.md` + 8× source / clean write-up / podcast prompt) and `site/learn.html`.
+- **24 NotebookLM Podcast Kit Files + Active Learning Workbench:** `data/exports/notebooklm/` (`INDEX.md` + 8× source / clean write-up / podcast prompt), `site/learn.html`, and synced native Google Docs in [Signal-Desk-NotebookLM/nvidia-rl-for-real-concepts-research](https://drive.google.com/drive/folders/1uvCCQCL2ibm3getlljEKVzmK2q93fxYA).
 - **Automated Weekly Ingestion:** Wired to the canonical Signal-Desk Engine via `signal-desk.json` and `.github/workflows/signal-desk.yml`.
 
 ---

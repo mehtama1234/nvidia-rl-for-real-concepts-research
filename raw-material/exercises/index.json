@@ -1,0 +1,147 @@
+[
+  {
+    "file": "raw-material/exercises/08-exploration-notebook.md",
+    "sha256": "24dcc9e9deb038d5c8dfe37ee89006a5c726e63b87ae77e1c848e434765a0a34",
+    "bytes": 23896
+  },
+  {
+    "file": "raw-material/exercises/code-audit.md",
+    "sha256": "4512c1663479bb25a5d4e02f002e3f5a2b67e44111a0d673ebf9ee84fbf1e7bd",
+    "bytes": 17927
+  },
+  {
+    "file": "raw-material/exercises/ex1-ppo-README.md",
+    "sha256": "9b87be06abf728bdb6f25b8b1baf4de76815634fc981ff38208ec4b346e6b753",
+    "bytes": 4726
+  },
+  {
+    "file": "raw-material/exercises/ex2-llm-sentiment-README.md",
+    "sha256": "053b30fb11cf92d95a53fde125edd4dac9d78df09a05ea694b35ad9fc2a8cf42",
+    "bytes": 10491
+  },
+  {
+    "file": "raw-material/exercises/ex3-llm-reasoning-README.md",
+    "sha256": "1f28d4610a711a49d78184f4e595a4a910dfe0d094853310f4c9070287e1ef82",
+    "bytes": 6066
+  },
+  {
+    "file": "raw-material/exercises/code/ex1-ppo/main.py",
+    "sha256": "7e6ee802deca781e00310b99aa73109d79efcbd32ac075d6f8d901e80d4717c1",
+    "bytes": 19532
+  },
+  {
+    "file": "raw-material/exercises/code/ex1-ppo/rl_utils.py",
+    "sha256": "bf94d2411f42f99da58b603a74299e7233ee18e50de48285f0e998be6a7dcee0",
+    "bytes": 3595
+  },
+  {
+    "file": "raw-material/exercises/code/ex1-ppo/solutions.py",
+    "sha256": "13274660c26d4364cef424e53a803a5abc6be834821ba2d5ec69eb880d98bdf2",
+    "bytes": 1853
+  },
+  {
+    "file": "raw-material/exercises/code/ex1-ppo/tester.py",
+    "sha256": "c5cc3edbf21cee2e2829a9c526709f0558fa534a5a451346fc2fa7af10339103",
+    "bytes": 13246
+  },
+  {
+    "file": "raw-material/exercises/code/ex1-ppo/visualize.py",
+    "sha256": "ad215e3b8e20b97feac1d26587f8b7a4691b40aefec99215b645db49e42b523c",
+    "bytes": 3433
+  },
+  {
+    "file": "raw-material/exercises/code/ex1-ppo/extensions/__init__.py",
+    "sha256": "39b67a3543de12fbe919327958818a53222b223688ef8ece33a12bc1e46d1f14",
+    "bytes": 137
+  },
+  {
+    "file": "raw-material/exercises/code/ex1-ppo/extensions/actor_critic.py",
+    "sha256": "d27f08045565b27189c643c9e0ab916afd37d58c9109ef08f577da6ef4b39290",
+    "bytes": 4403
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/data.py",
+    "sha256": "c50c74f73d1fa10bd8d84f752f0b23e6ee6242fa3d8637aa63a39fa29da910a6",
+    "bytes": 5651
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/evaluate.py",
+    "sha256": "ad1e227283bee2b9f8ee10ac5043abbf88be29c5bd74a33524391498d205bfa8",
+    "bytes": 16234
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/prompt_engineering.py",
+    "sha256": "1a4149c3d2ea857a90b081f5632b4f8a7ae88dfa948d8f1270682a56a093df8c",
+    "bytes": 6305
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/reward_utils.py",
+    "sha256": "5f876479b160a091edd96065008b908711434c1757768b0853ef505e3d4428af",
+    "bytes": 6641
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/rewards.py",
+    "sha256": "8ff69c61917fb5f1e2ad2465fe25e959cb43268ff31c32e9b0231c5dd21154b6",
+    "bytes": 10513
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/rewards_solution.py",
+    "sha256": "fd40002d239e4602e0f154b5dd93f885dcbf70b92afdb7144b0d83a2b2d86af1",
+    "bytes": 8018
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/sentiment.py",
+    "sha256": "6604007b84919b90c6c332c15c33da51cdd660a0c1e1f71707eebc5b2717b238",
+    "bytes": 8213
+  },
+  {
+    "file": "raw-material/exercises/code/ex2-llm-sentiment/train.py",
+    "sha256": "80278f23e78710dad77d9f76984b4f9d81e4005e3cd8a54a527a2e9a01f6dfa3",
+    "bytes": 29921
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/train_grpo.py",
+    "sha256": "83546cae1ef650c4e0f5533aa84bec361e35c6c309b80e4afc772e7e19dbfe73",
+    "bytes": 14159
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/config/multi_tasks.yaml",
+    "sha256": "9e39a68fbd0906c235fae9ad1a2e6dc4b1cdf061d03c6074e148c024d2010e76",
+    "bytes": 4022
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/config/syllogism_toy.yaml",
+    "sha256": "a64b399daa45c027cc9039eaeaa8c3d42e50e13cdc8a5843669f5bfb53589ce2",
+    "bytes": 3882
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/grpo/__init__.py",
+    "sha256": "47a9f448e23e6aa24b32b4850edd7085b232a07e19dd58a5ca55117995d505e1",
+    "bytes": 795
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/grpo/config.py",
+    "sha256": "d23a864638ce0d959038309e350694e98792b688bf3c0326ced859f483ad9012",
+    "bytes": 3671
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/grpo/dataset.py",
+    "sha256": "ed1a3cde106c5d25071e774f085bd58ddc6b3a393cb66d28b9e4fa3a582da06c",
+    "bytes": 3220
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/grpo/eval_callback.py",
+    "sha256": "85a155f9963a54e821b35c88df61088fc8a10987b6f93a0fe7bd3e8b95b6f299",
+    "bytes": 12877
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/grpo/trainer.py",
+    "sha256": "b657ce615416a091ed8c4e7f44ee2cf9f0f712706e8f4dd7dca5ac81767ed447",
+    "bytes": 8318
+  },
+  {
+    "file": "raw-material/exercises/code/ex3-llm-reasoning/grpo/utils.py",
+    "sha256": "03bb091142edb53a03077b3ebea800e43f7bec732771d62844f5e198508c1e63",
+    "bytes": 3369
+  }
+]

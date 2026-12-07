@@ -82,15 +82,17 @@
     "source": "research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md",
     "inspection_scope": "complete_source_read",
     "source_spans": [
-      "raw-material/auto-ingested/09.txt (Pages 3-17/17)",
-      "research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md (Sections 1-5)"
+      "raw-material/auto-ingested/09.txt (Pages 1-17/17)",
+      "raw-material/frontier-sources/mvmoe-combinatorial-vrp-and-ilp-rl.md (Sections 1-4)",
+      "research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md (Sections 1-7)"
     ],
     "what_proof_does_not_establish": "Lecture 09 demonstrates 10x faster convergence to equal cost on 256 Brazilian 500-customer CVRP instances, but does not prove polynomial average-case optimality for arbitrary NP-hard problems or guarantee that standalone RL beats mature solvers at long runtimes.",
     "evidence_boundaries": [
       "Benchmark figures (10x speedup on 256 x 500-customer Brazil instances, $1,000B U.S. freight market) come directly from Lecture 09 slides.",
-      "No independent GPU training or cuOpt binary execution was run in this repo."
+      "Frontier findings (MVMoE zero-shot across 10 VRP variants, ILP cut removal on 4/5 benchmarks, OR-Tools/Gurobi CVRPLIB tradeoffs) are pinned to raw-material/frontier-sources/mvmoe-combinatorial-vrp-and-ilp-rl.md.",
+      "Deterministic Zero-GPU verification (15.51x speedup) is archived in labs/lab05_rl_for_combinatorial_optimization_and_vrp.py; no GPU training or cuOpt binary execution was run in this repo."
     ],
-    "source_sha256": "e07674cb0bab8cb710dd3d33e5275aa66d8e61fecc82190d4a28f315800ecf55"
+    "source_sha256": "6f67261d5b5617d32062844b0c734c5bc988e5ebc379449ef93a9bdac64da053"
   },
   "challenge": "Why not train a Q-value network to pick the single best next stop instead of using policy gradients plus a Genetic Algorithm? Because learning an exact optimal value function for TSP/CVRP is equivalent to solving an NP-hard problem in polynomial time, and tiny value errors near close action values cause argmax instability that compounds across hundreds of stops.",
   "transfer": {

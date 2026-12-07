@@ -84,14 +84,17 @@
     "source_spans": [
       "raw-material/auto-ingested/13.txt (Pages 1-42/42)",
       "raw-material/auto-ingested/14.txt (Pages 1-49/49)",
-      "research/deep-surveys/08-rl-for-diffusion-and-sim2real-robotics.md (Sections 1-2)"
+      "raw-material/frontier-sources/rl-for-diffusion-post-training.md (Sections 1-4)",
+      "raw-material/frontier-sources/isaac-lab-sim2real-and-hybrid-data.md (Sections 1-4)",
+      "research/deep-surveys/08-rl-for-diffusion-and-sim2real-robotics.md (Parts I-III)"
     ],
     "what_proof_does_not_establish": "Lectures 13 and 14 show strong empirical gains on image alignment, discrete diffusion policies, and humanoid/arm transfer, but note that diffusion LLMs lose standard KV caching, DDPO still suffers weak per-step credit assignment, and sim-to-sim agreement never guarantees real-world model fidelity.",
     "evidence_boundaries": [
       "Metrics (SD 1.4 16,384 latent dims, DDPO-IS eps=1e-4, PD AUC 0.84 vs torque 0.38, 50 Hz/500 Hz G1 loop, ADEPT 8/10 vs 3/10) are pinned directly to Lectures 13 and 14.",
-      "No GPU diffusion sampler or MuJoCo/IsaacLab physics engine was run in this Zero-GPU repo."
+      "Frontier findings (Flow-GRPO GenEval 63%->95%, Score as Action, FDFO, DiffusionPOND, Isaac Lab tiled RTX rendering, deformable-contact GRIP/IPC limits) are pinned to raw-material/frontier-sources/.",
+      "Deterministic Zero-GPU verification is archived in labs/lab08_rl_for_diffusion_and_sim2real_robotics.py; no GPU diffusion sampler or MuJoCo/IsaacLab physics engine was run in this repo."
     ],
-    "source_sha256": "b11387428bcedaea0d40ef2a1744d4bb8def1a1d7092ab12b9dd2c4ab68f4f5d"
+    "source_sha256": "30cb28bf0ff1961ff17d2ac130d4dd2e55710e6fd21dda215f77a2157def03c6"
   },
   "challenge": "If a humanoid walking policy passes transfer tests in both IsaacLab and MuJoCo, why can it still fall immediately on the real robot? Because two simulators can share the same inaccurate mass, actuator delay, or foot-geometry model, and real deployment also depends on state estimation, real-time timing, and contact friction outside the modeled range.",
   "transfer": {

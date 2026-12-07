@@ -24,5 +24,5 @@ A classic planner starts from random routes and spends most of its time fixing o
 
 ## Layer 3 — Technical Names & Provenance
 - **Technical names:** **Capacitated Vehicle Routing Problem (CVRP)** (planning delivery stops for trucks with fixed load limits to minimize vehicles first and distance second), **EARLI (Evolutionary Algorithm with RL Initialization)** (using a learned first draft to seed a classic route-swapping search), **Policy Gradient (REINFORCE / PPO / GRPO)** (adjusting the next-stop choice probabilities directly from route outcomes instead of estimating exact values for every possible tour), **Unused-Capacity Reward Shaping** (charging a small immediate fee for empty truck space so the planner does not trigger an extra truck hundreds of steps later)
-- **Source:** `research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md` (SHA-256: `e07674cb0bab8cb7…`)
+- **Source:** `research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md` (SHA-256: `6f67261d5b5617d3…`)
 - **What proof does not establish:** Lecture 09 demonstrates 10x faster convergence to equal cost on 256 Brazilian 500-customer CVRP instances, but does not prove polynomial average-case optimality for arbitrary NP-hard problems or guarantee that standalone RL beats mature solvers at long runtimes.

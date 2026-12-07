@@ -1,7 +1,7 @@
 # Signal-Desk Backfill & New-Content Queue — `nvidia-rl-for-real-concepts-research`
 
 Generated: `2026-12-07` | Source type: `course` | Drive subfolder: `Signal-Desk-NotebookLM/nvidia-rl-for-real-concepts-research/`
-Files scanned: **32** (`2` new, `2` changed, `28` unchanged) | Existing MML packets: **8** | Clusters: **3**
+Files scanned: **32** (`0` new, `0` changed, `32` unchanged) | Existing MML packets: **8** | Clusters: **3**
 
 ## Bounded Promotion Waves (4 Topics per Wave)
 
@@ -11,6 +11,6 @@ Files scanned: **32** (`2` new, `2` changed, `28` unchanged) | Existing MML pack
 
 | Cluster | Files | New/Changed | Size (KB) | MML Packet? | Sample Files |
 | --- | ---: | ---: | ---: | :---: | --- |
-| `raw-material` | 23 | 2 | 264.7 | pending | `raw-material/auto-ingested/01.txt`, `raw-material/auto-ingested/02.txt` |
-| `research-deep-surveys` | 8 | 2 | 94.4 | pending | `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md`, `research/deep-surveys/02-foundations-bellman-and-value-approximation.md` |
+| `raw-material` | 23 | 0 | 264.7 | pending | `raw-material/auto-ingested/01.txt`, `raw-material/auto-ingested/02.txt` |
+| `research-deep-surveys` | 8 | 0 | 94.4 | pending | `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md`, `research/deep-surveys/02-foundations-bellman-and-value-approximation.md` |
 | `analysis` | 1 | 0 | 23.4 | pending | `analysis/survey/themes-and-3-lens-survey.md` |

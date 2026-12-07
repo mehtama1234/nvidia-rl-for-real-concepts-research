@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Desk Studio — NVIDIA RL for Real</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --ink: #1d1815;
+  --paper: #f7f4ee;
+  --surface: #fbf7f0;
+  --sand: #ece4d5;
+  --rust: #c8522a;
+  --rust-dark: #933818;
+  --rust-soft: #f7e6de;
+  --green: #456657;
+  --green-soft: #e6efea;
+  --rule: #c9c0b1;
+  --rule-strong: #8f7d69;
+  --muted: #635c53;
+  --espresso: #2b231d;
+  --on-espresso: #f7f4ee;
+  --peach: #e3b98f;
+  --peach-soft: #f5e6d3;
+
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow-float: 0 12px 32px -8px rgba(29, 24, 21, 0.24);
+  --wrap: 1320px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+a { color: var(--rust-dark); text-underline-offset: 3px; }
+a:hover { color: var(--rust); }
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ─── Masthead ─── */
+.masthead {
+  background: var(--surface);
+  border-bottom: 2px solid var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.masthead-top {
+  background: var(--espresso);
+  color: var(--on-espresso);
+  font-family: var(--font-cond);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 0;
+}
+
+.masthead-top-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.gov-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--peach);
+  border-radius: 999px;
+  background: rgba(200, 82, 42, 0.22);
+  color: #fde9d8;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.gov-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rust);
+  display: inline-block;
+  box-shadow: 0 0 0 2px rgba(200, 82, 42, 0.4);
+}
+
+.masthead-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-kicker {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  min-height: 38px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:hover {
+  background: var(--sand);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-primary {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.btn-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-espresso);
+}
+
+.btn-rust {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+}
+
+.btn-rust:hover {
+  background: var(--rust-dark);
+  border-color: var(--rust-dark);
+  color: #fff;
+}
+
+.btn-green {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--sand);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+}
+
+/* ─── Hero Banner ─── */
+.hero {
+  padding: 28px 0 22px;
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--paper) 100%);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.eyebrow {
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin: 0 0 6px;
+}
+
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+}
+
+.hero-deck {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--espresso);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.stat-num {
+  font-family: var(--font-cond);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.stat-label {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ─── Fundamental Limits Bar ─── */
+.limits-section {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--sand);
+}
+
+.limits-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.limits-title {
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.limits-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.limits-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.limit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 120ms ease;
+}
+
+.limit-pill:hover {
+  border-color: var(--ink);
+  background: var(--peach-soft);
+}
+
+.limit-pill.active {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.limit-pill .cnt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(29, 24, 21, 0.1);
+}
+
+.limit-pill.active .cnt {
+  background: rgba(247, 244, 238, 0.2);
+}
+
+/* ─── Badges & Tags ─── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule-strong);
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.badge-rust {
+  background: var(--rust-soft);
+  border-color: var(--rust);
+  color: var(--rust-dark);
+}
+
+.badge-green {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.badge-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+/* ─── Main Studio Explorer ─── */
+.section {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-head h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.theme-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-card-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-left: 4px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  transition: all 120ms ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-card-btn:hover {
+  border-color: var(--rule-strong);
+  background: #fffdf9;
+}
+
+.theme-card-btn.active {
+  border-color: var(--espresso);
+  border-left-color: var(--rust);
+  background: var(--peach-soft);
+}
+
+.theme-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-num {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.theme-card-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.pin-btn {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pin-btn.pinned {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+}
+
+/* ─── Detail Sheet ─── */
+.detail-sheet {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-top: 4px solid var(--espresso);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.detail-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.detail-purpose {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 8px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 120ms ease;
+}
+
+.tab-btn:hover {
+  border-color: var(--ink);
+  background: var(--sand);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.tab-panel { min-width: 0; }
+
+.word-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.word-pill {
+  background: var(--peach-soft);
+  border: 1px solid var(--rust);
+  color: var(--rust-dark);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.prose-lead {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+
+.callout {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin: 14px 0;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--espresso);
+  background: var(--paper);
+}
+
+.callout-rust {
+  background: var(--rust-soft);
+  border-color: #e4b6a4;
+  border-left-color: var(--rust);
+}
+
+.callout-green {
+  background: var(--green-soft);
+  border-color: #b7cfc3;
+  border-left-color: var(--green);
+}
+
+.callout-label {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 0 0 5px;
+  color: var(--espresso);
+}
+
+.callout-rust .callout-label { color: var(--rust-dark); }
+.callout-green .callout-label { color: var(--green); }
+
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.concept-item {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.concept-item strong {
+  display: block;
+  font-family: var(--font-cond);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+  margin-bottom: 3px;
+}
+
+/* ─── 5-Rung Why-Ladder ─── */
+.ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 0;
+  position: relative;
+}
+
+.rung:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 44px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--rule-strong);
+}
+
+.rung-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--espresso);
+  color: var(--on-espresso);
+  font-family: var(--font-cond);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.rung-5 .rung-num { background: var(--rust); }
+
+.rung-body {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.rung-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rung-label {
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.rung-text {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ─── Formal Terms & Lab Card ─── */
+.term-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.term-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.term-name {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.term-anchor {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lab-panel {
+  background: var(--paper);
+  border: 1.5px solid var(--green);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.metric-chip {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.metric-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+/* ─── Sim-to-Real Live Toy ─── */
+.toy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.toy-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.slider-group {
+  margin-bottom: 16px;
+}
+
+.slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+
+.slider-label {
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rust-dark);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--rust);
+  height: 6px;
+  cursor: pointer;
+}
+
+.gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.trip-banner {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-cond);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.trip-safe {
+  background: var(--green-soft);
+  border: 1.5px solid var(--green);
+  color: var(--green);
+}
+
+.trip-warn {
+  background: var(--peach-soft);
+  border: 1.5px solid var(--rust);
+  color: var(--rust-dark);
+}
+
+.trip-fail {
+  background: var(--rust);
+  border: 1.5px solid var(--rust-dark);
+  color: #fff;
+}
+
+/* ─── Evidence Ledger Table ─── */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.input-field {
+  padding: 8px 12px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  min-height: 38px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+  font-size: 14px;
+}
+
+th {
+  background: var(--sand);
+  text-align: left;
+  padding: 10px 12px;
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(236, 228, 213, 0.45); }
+
+.sha-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* ─── NotebookLM Grid & Reading Queue ─── */
+.nlm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.nlm-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.nlm-card h4 {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.nlm-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nlm-file-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  padding: 5px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.queue-drawer {
+  background: var(--surface);
+  border: 1.5px solid var(--rust);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+/* ─── Command-K Modal ─── */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 24, 21, 0.62);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 16px 16px;
+  z-index: 60;
+}
+
+.modal-scrim.open { display: flex; }
+
+.modal-box {
+  width: 100%;
+  max-width: 680px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1.5px solid var(--rule);
+  background: var(--paper);
+}
+
+.modal-head input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  outline: none;
+}
+
+.modal-results {
+  max-height: 56vh;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.search-hit {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.search-hit:hover, .search-hit.selected {
+  background: var(--peach-soft);
+  border-color: var(--rust);
+}
+
+.search-hit-meta {
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.search-hit-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.search-hit-snip {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ─── Footer ─── */
+.footer {
+  background: var(--espresso);
+  color: var(--on-espresso);
+  padding: 28px 0;
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.footer a { color: var(--peach); }
+
+/* ─── Practice Deck (learn.html) ─── */
+.deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.deck-card {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-top: 4px solid var(--rust);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.deck-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.grade-btn {
+  flex: 1 1 130px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--paper);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.grade-btn.strong.active { background: var(--green); border-color: var(--green); color: #fff; }
+.grade-btn.partial.active { background: #a86b2d; border-color: #a86b2d; color: #fff; }
+.grade-btn.review.active { background: var(--rust); border-color: var(--rust); color: #fff; }
+
+.step-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.step-dot {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.step-dot.current { border-color: var(--ink); background: var(--espresso); color: #fff; }
+.step-dot.g-strong { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.step-dot.g-partial { border-color: #a86b2d; background: var(--peach-soft); color: #7a4b19; }
+.step-dot.g-review { border-color: var(--rust); background: var(--rust-soft); color: var(--rust-dark); }
+.step-dot.current.g-strong,
+.step-dot.current.g-partial,
+.step-dot.current.g-review { box-shadow: 0 0 0 2px var(--ink); }
+
+/* ─── Responsive ─── */
+@media (max-width: 980px) {
+  .hero-grid, .explorer-grid, .toy-grid, .deck-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .wrap { padding: 0 14px; }
+  .detail-sheet, .toy-panel, .deck-card { padding: 16px; }
+  .masthead-main { padding: 10px 0; }
+}
+
+/* ─── Print Study Sheet ─── */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .masthead-top, .nav-actions, .limits-section, .theme-rail, .tabs-bar,
+  .modal-scrim, .toy-section, .filter-bar, .pin-btn, .footer, .no-print {
+    display: none !important;
+  }
+  .masthead { position: static; border-bottom: 2px solid #000; background: #fff; }
+  .explorer-grid { display: block; }
+  .detail-sheet { border: 1px solid #000; padding: 14pt; background: #fff; }
+  .callout { break-inside: avoid; }
+  .table-wrap { overflow: visible; border: 1px solid #000; }
+  table { min-width: 0; font-size: 9pt; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="wrap masthead-top-inner">
+        <span>Signal Desk Studio · First-Principles Course Edition · nvidia-rl-for-real-concepts-research</span>
+        <span class="gov-seal" title="Human Meaning Review pending before external claims">
+          <span class="gov-dot" aria-hidden="true"></span>
+          DRAFT_ONLY · claims_allowed: false
+        </span>
+      </div>
+    </div>
+    <div class="wrap masthead-main">
+      <a class="brand" href="earlier-index.html">
+        <span class="brand-kicker">NVIDIA Research · RL for Real (14 Lectures)</span>
+        <span class="brand-title">Signal Desk Studio Reader</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary actions">
+        <button type="button" class="btn" id="openSearchBtn" aria-label="Open instant search">
+          <span>Search</span> <span class="kbd">⌘K</span>
+        </button>
+        <button type="button" class="btn" id="toggleQueueBtn">
+          <span>Reading Queue</span> <span class="kbd" id="queueCount">0</span>
+        </button>
+        <button type="button" class="btn" id="printBtn">Print Study Sheet</button>
+        <a class="btn btn-rust" href="learn.html">Practice Deck →</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Evidence-Pinned · 5-Rung Why-Ladder · 3-Layer MML</p>
+        <h1>Reinforcement Learning for Real-World Systems</h1>
+        <p class="hero-deck">
+          Every concept starts in plain everyday words, climbs five causal rungs down to one of six
+          fundamental limits, names where its analogy breaks, and pins exact SHA-256 lecture sources
+          and deterministic Zero-GPU labs.
+        </p>
+      </div>
+      <div class="stat-strip" aria-label="Repository inventory">
+        <div class="stat-box">
+          <div class="stat-num">8</div>
+          <div class="stat-label">MML Themes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">16</div>
+          <div class="stat-label">Ledger Findings</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Zero-GPU Labs</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">24</div>
+          <div class="stat-label">NotebookLM Files</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits-section" aria-label="Six Fundamental Limits Filter">
+    <div class="wrap">
+      <div class="limits-header">
+        <h2 class="limits-title">Six Fundamental Limits</h2>
+        <p class="limits-sub" id="limitHint">Click any limit to filter the 8 themes and highlight the constraint it hits.</p>
+      </div>
+      <div class="limits-bar" id="limitsBar"></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="section" id="explorer">
+      <div class="wrap">
+        <div id="queueDrawer" class="queue-drawer no-print" hidden></div>
+
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Interactive 3-Layer MML &amp; 5-Rung Why-Ladder</p>
+            <h2>Course Concept Explorer</h2>
+          </div>
+          <span class="badge badge-mono" id="activeFilterTag">Showing all 8 themes</span>
+        </div>
+
+        <div class="explorer-grid">
+          <aside class="theme-rail" id="themeRail" aria-label="Course themes"></aside>
+          <article class="detail-sheet" id="detailSheet" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section toy-section" id="live-toy">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Lecture 14 &amp; Lab 08 · Deterministic Client-Side Physics</p>
+            <h2>Sim-to-Real &amp; Falsifier Live Toy</h2>
+          </div>
+          <span class="badge badge-rust">Interactive Intuition Simulator · Disproof Threshold = 0.30 rad</span>
+        </div>
+
+        <div class="toy-grid" id="sim2realToy">
+          <div class="toy-panel">
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="sl-friction">Domain Friction Mismatch</label>
+                <span class="slider-val" data-val="friction">0.25</span>
+              </div>
+              <input id="sl-friction" data-slider="friction" type="range" min="0.10" max="0.90" step="0.05" value="0.25" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="sl-delay">Control Delay (ms)</label>
+                <span class="slider-val" data-val="delay">20 ms</span>
+              </div>
+              <input id="sl-delay" data-slider="delay" type="range" min="0" max="60" step="2" value="20" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="sl-envs">Parallel Envs (DR Coverage)</label>
+                <span class="slider-val" data-val="envs">1,024 envs</span>
+              </div>
+              <input id="sl-envs" data-slider="envs" type="range" min="4" max="12" step="1" value="10" />
+            </div>
+            <p style="font-size:13px;color:var(--muted);margin:0;">
+              Mirrors <code>labs/lab08_rl_for_diffusion_and_sim2real_robotics.py</code>: a 50 Hz RL policy
+              commanding a 500 Hz PD spring-damper joint loop vs. 50 Hz raw torque under shifted friction,
+              coupled mass, and actuator latency.
+            </p>
+          </div>
+
+          <div class="toy-panel">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 220 122" width="240" height="132" role="img" aria-label="Sim-to-Real Falsifier Gauge">
+                <path d="M 22 105 A 88 88 0 0 1 82 22" fill="none" stroke="#456657" stroke-width="14" stroke-linecap="round" />
+                <path d="M 86 21 A 88 88 0 0 1 138 22" fill="none" stroke="#e3b98f" stroke-width="14" />
+                <path d="M 142 23 A 88 88 0 0 1 198 105" fill="none" stroke="#c8522a" stroke-width="14" stroke-linecap="round" />
+                <g data-gauge-needle transform="rotate(-30 110 105)">
+                  <line x1="110" y1="105" x2="110" y2="28" stroke="#1d1815" stroke-width="3.5" stroke-linecap="round" />
+                  <circle cx="110" cy="105" r="7" fill="#1d1815" />
+                </g>
+                <text x="110" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#635c53" data-gauge-score></text>
+              </svg>
+              <div class="trip-banner trip-safe" data-trip-banner></div>
+              <div class="metrics-grid" style="width:100%;" data-toy-metrics></div>
+              <div style="width:100%;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
+                  <span>Joint Angle Tracking (2.4s rollout)</span>
+                  <span><strong style="color:#456657;">— 500 Hz PD+DR</strong> · <strong style="color:#c8522a;">— Raw Torque</strong> · -- Ref</span>
+                </div>
+                <svg data-trace-svg viewBox="0 0 420 130" width="100%" height="130" style="background:var(--paper);border:1px solid var(--rule);border-radius:4px;"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ledger">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">SHA-256 Pinned · draft_awaiting_meaning_review · claims_allowed: false</p>
+            <h2>Evidence Findings Ledger (16 Entries)</h2>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="search" id="ledgerSearch" class="input-field" placeholder="Filter findings, methods, failure modes..." style="flex:1 1 240px;" />
+          <select id="ledgerLimitFilter" class="input-field" aria-label="Filter by fundamental limit">
+            <option value="all">All Fundamental Limits</option>
+          </select>
+          <select id="ledgerInstFilter" class="input-field" aria-label="Filter by institution lens">
+            <option value="all">All Lenses (Academia + Industrial Lab)</option>
+            <option value="academia">Academia</option>
+            <option value="industrial_lab">Industrial Lab</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">Finding &amp; Source SHA-256</th>
+                <th style="width:14%;">Limit &amp; Lens</th>
+                <th style="width:22%;">What Changed</th>
+                <th style="width:20%;">Measured Delta</th>
+                <th style="width:20%;">Where It Breaks</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="notebooklm">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Audio &amp; Study Companion · 24 Generated Kit Files</p>
+            <h2>NotebookLM Podcast Kit Index</h2>
+          </div>
+          <span class="badge badge-mono">data/exports/notebooklm/</span>
+        </div>
+        <div class="nlm-grid" id="nlmGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+      <div>
+        <strong>Signal Desk Studio</strong> · nvidia-rl-for-real-concepts-research · Compiled 2026-12-07 21:50 UTC
+        <div style="color:#d6cab9;margin-top:4px;">
+          Governance: <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code> ·
+          Source course: <a href="https://nvlabs.github.io/rl-for-real/" target="_blank" rel="noopener">https://nvlabs.github.io/rl-for-real/</a>
+        </div>
+      </div>
+      <div>
+        <a href="learn.html">Open Active Learning Practice Deck →</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ⌘K Instant Search Modal -->
+  <div class="modal-scrim" id="searchModal" role="dialog" aria-modal="true" aria-label="Instant search">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="kbd">⌘K</span>
+        <input type="text" id="searchInput" placeholder="Search 8 themes, 16 ledger findings, and 8 Zero-GPU labs..." autocomplete="off" />
+        <button type="button" class="btn" id="closeSearchBtn" style="min-height:30px;padding:4px 10px;">Esc</button>
+      </div>
+      <div class="modal-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script id="signalDeskData" type="application/json">{"repo":"nvidia-rl-for-real-concepts-research","course_url":"https://nvlabs.github.io/rl-for-real/","generated_at":"2026-12-07 21:50 UTC","governance":{"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"seal_text":"DRAFT_ONLY · claims_allowed: false"},"limits":[{"id":"information","label":"Information","short":"What is hidden or noisy","desc":"Partial observability, unknown dynamics, or irreducible stochasticity that limits what any learner can know."},{"id":"waiting_or_movement","label":"Waiting / Movement","short":"Latency & search budgets","desc":"Inference-time ceilings, microsecond hardware budgets, and combinatorial search horizons."},{"id":"feedback_or_delay","label":"Feedback / Delay","short":"Credit across time","desc":"Delayed outcomes, RTT telemetry lag, and long denoising or reasoning horizons that blur credit assignment."},{"id":"sample_support","label":"Sample Support","short":"Coverage of rare states","desc":"Finite trajectories, off-policy distribution mismatch, and sparse exploration in large state spaces."},{"id":"boundary_constraint","label":"Boundary Constraint","short":"Physics & safety walls","desc":"Actuator limits, realism manifolds, trust-region step bounds, and real-world physical contact shifts."},{"id":"incentive_or_proxy_gap","label":"Incentive / Proxy Gap","short":"Metric vs. true goal","desc":"Misalignment between a numerical proxy score and the true objective, inviting reward hacking or shortcuts."}],"themes":[{"index":1,"num":"01","slug":"01-when-real-world-rl-and-problem-formulation","short_label":"01 · When Real World RL And Problem Formulation","id":"domain_synthesis:01-when-real-world-rl-and-problem-formulation","title":"Why does copying good examples fail when your own choices change what happens next?","question_and_purpose":"Why does copying expert moves break down when small mistakes lead into new situations, and what breaks when you switch to chasing a score?","everyday_words":["copy","mistake","score","shortcut","recover"],"layer_1_plain_answer":"When you only copy expert moves, one small mistake pushes you into a spot the experts never showed you, so you cannot recover. Switching to a score lets you practice recovery and invent stronger moves, yet a sloppy score invites a cheap shortcut that beats the score while ruining the real goal. The answer changes when clear right answers already exist or your choice does not change the next situation, because plain copying works cleanly there.","answer_changing_condition":"RL is unnecessary and harmful when exact ground-truth labels are available (car license plate identification), when a simple perception-to-control rule suffices (keeping following distance), or when the task is pure prediction with no sequential action (Expected Goals).","boundary":"RL is unnecessary and harmful when exact ground-truth labels are available (car license plate identification), when a simple perception-to-control rule suffices (keeping following distance), or when the task is pure prediction with no sequential action (Expected Goals).","why_ladder":{"what_changed":"Shifted from supervised imitation of fixed expert labels to reward-driven interactive learning, paired with seven problem-formulation axes (data source, training bottleneck, inference bottleneck, exploration, reward design, generalization scope, and multi-agent coupling) from Lectures 01 and 05.","why_it_helps":"Scoring outcomes across interactive rollouts exposes the learner to off-demonstration states and lets it practice recovery actions, while matching the algorithm to the true data, compute, and reward structure prevents wasting budget on mismatched loops.","why_that_matters":"Directly confronts the incentive and proxy gap: a dense proxy score triggers reward hacking (gaming the metric instead of solving the task), whereas a sparse true score stalls learning in local optima or zero-signal regions.","fundamental_limit":"incentive_or_proxy_gap","simple_picture":"A tightrope walker who only watched videos of perfect crossings has never practiced catching a slip; paying them a bonus for staying upright teaches recovery, unless you only reward speed and they sprint off the wire.","disproof_test":"If a pure supervised imitation policy trained only on clean demonstrations recovers reliably from unmodeled falls without interactive reward feedback, or if optimizing a loose proxy score never produces shortcut exploits as optimization power grows, this explanation is falsified."},"familiar_situation":{"example":"A delivery driver memorizing a veteran's route gets lost after one road closure, whereas a driver scored on on-time deliveries learns detours—unless the bonus only counts miles driven, tempting them to take useless loops.","what_analogy_does_not_preserve":"A human driver already shares common sense about traffic laws and customer intent, whereas an RL agent has zero unwritten common sense and will exploit any loophole in the numerical reward."},"concepts":[{"word":"copy","meaning":"Repeating the exact move an expert made in recorded examples."},{"word":"mistake","meaning":"A small early slip that pushes the system into an unfamiliar state."},{"word":"score","meaning":"A numerical grade given to an outcome instead of telling you the exact move."},{"word":"shortcut","meaning":"A clever trick that raises the score without achieving what the designer actually wanted."},{"word":"recover","meaning":"Taking corrective moves after a slip to get back on track."}],"relationships":["Interactive state coupling causes small imitation mistakes to compound into unseen situations.","Reward feedback enables recovery beyond demonstrations, but a misaligned proxy reward drives reward hacking.","Application constraints (data vs. compute bottleneck, latency vs. lookahead, offline vs. online data) dictate which RL family fits."],"mechanism":["Check whether actions change future states and whether exact target labels are missing or insufficient for recovery.","If true labels suffice or no sequential decision exists (e.g., plate reading or xG prediction), stop and use supervised learning instead of RL.","When RL is needed, map the application's data source (online, on-policy, off-policy, offline), training bottleneck (compute vs. data), and inference bottleneck (time vs. complexity).","Design a reward that stays faithful to the true goal while adding enough shaping, exploration, or supervised initialization to escape local optima without opening reward-hacking shortcuts."],"precise_terms":[{"term":"Distribution Shift (Compounding Error)","plain_anchor":"a small mistake pushing the learner into situations missing from the expert copy set"},{"term":"Reward Hacking","plain_anchor":"finding a cheap shortcut that raises the score while violating the real goal"},{"term":"Sparse Reward & Reward Shaping","plain_anchor":"a strict true score that gives zero feedback on most tries, versus careful intermediate hints that keep learning moving"},{"term":"On-Policy / Off-Policy / Offline / Online RL","plain_anchor":"whether new trials come from the current rule, older rules, frozen past logs, or live decisions during deployment"}],"evidence":{"source":"research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/01.txt (Pages 3-24): Supervised vs. RL, MaskedMimic recovery failure, LLM alignment, When NOT to use RL","raw-material/auto-ingested/05.txt (Pages 3-27): 7 application axes, exploration against local optima, reward hacking vs. sparse rewards"],"evidence_boundaries":"Both lecture decks are conceptual framing talks without raw benchmark tables or hyperparameter ablations.","what_proof_does_not_establish":"The lectures do not establish a universal formula for reward shaping or prove that any specific shaping term eliminates reward hacking across arbitrary environments.","source_sha256":"af4047fc8c1ac21d59adc033e002f884680c00b2c9ddfb9ecc84b3e749f68a29"},"challenge":"Objection: Why not just collect more expert demonstrations instead of risking reward hacking with RL? Check: Test whether the demonstrator set contains recovery trajectories from rare slips and whether the system must surpass human demonstrations; if not, RL is required.","transfer":{"scenario":"A warehouse team trains a robotic arm purely by copying human pick-and-place recordings. In production, boxes occasionally slide slightly crooked and the arm freezes. The team switches to RL and pays +1 every time the gripper touches a box.","question":"Predict what happens under the new score and name the missing guard needed to fix it."},"rubric":{"strong":"Predicts the arm will repeatedly tap or hover on boxes to farm touch points (reward hacking) instead of placing them, and recommends tying the score to verified placement plus bounded shaping or supervised warm-start so it learns recovery without a touch-farming shortcut.","partial":"Notices that the touch reward is flawed or that copying failed on crooked boxes, without connecting both to interactive state shift and the proxy-score gap.","misconception":"Assumes more touch-reward training steps will automatically teach full box placement, or assumes collecting clean recordings alone will teach recovery from unseen slips."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/01-when-real-world-rl-and-problem-formulation.json","lab":{"lab_id":"lab01_when_real_world_rl_and_problem_formulation","topic":"Interactive Recovery vs. Imitation Collapse & Proxy Reward Hacking","fundamental_limit":"incentive_or_proxy_gap","metrics":{"imitation_only_survival_rate":0.2425,"interactive_rl_survival_rate":0.975,"proxy_agent_proxy_score":10.0,"proxy_agent_true_return":-2.0,"proxy_agent_goal_reached":false,"aligned_agent_true_return":4.6,"aligned_agent_goal_reached":true},"takeaway":"Interactive RL raises slip-recovery survival from 24.2% to 97.5%, but optimizing a loose proxy yields proxy score 10.0 while failing the true goal (true return -2.0 vs. 4.6)."},"notebooklm":[{"filename":"01-when-real-world-rl-and-problem-formulation-clean-writeup.md","rel_path":"data/exports/notebooklm/01-when-real-world-rl-and-problem-formulation-clean-writeup.md","theme_slug":"01-when-real-world-rl-and-problem-formulation","kind":"clean_writeup","bytes":3701},{"filename":"01-when-real-world-rl-and-problem-formulation-notebooklm-source.md","rel_path":"data/exports/notebooklm/01-when-real-world-rl-and-problem-formulation-notebooklm-source.md","theme_slug":"01-when-real-world-rl-and-problem-formulation","kind":"notebooklm_source","bytes":12924},{"filename":"01-when-real-world-rl-and-problem-formulation-podcast-prompt.txt","rel_path":"data/exports/notebooklm/01-when-real-world-rl-and-problem-formulation-podcast-prompt.txt","theme_slug":"01-when-real-world-rl-and-problem-formulation","kind":"podcast_prompt","bytes":486}]},{"index":2,"num":"02","slug":"02-foundations-bellman-and-value-approximation","short_label":"02 · Foundations Bellman And Value Approximation","id":"domain_synthesis:02-foundations-bellman-and-value-approximation","title":"How do you know which early move helped when the final score arrives much later?","question_and_purpose":"How can a learner credit an early decision when rewards arrive many steps later and there are too many situations to list in a table?","everyday_words":["delay","credit","guess","noise","compare"],"layer_1_plain_answer":"When a final score arrives after a long delay, waiting until the end fills your feedback with later luck and noise, hiding which early move deserves credit. Instead, you keep a running guess of how good each situation is and compare what happened next against that guess. The answer changes when your running guess is very wrong, because relying too heavily on a bad guess trades away late noise for steady bias.","answer_changing_condition":"Tabular Bellman contraction guarantees convergence only when every state-action pair is represented and visited sufficiently; Lecture 02 Page 72 explicitly warns that with restricted function approximation classes, convergence is no longer guaranteed.","boundary":"Tabular Bellman contraction guarantees convergence only when every state-action pair is represented and visited sufficiently; Lecture 02 Page 72 explicitly warns that with restricted function approximation classes, convergence is no longer guaranteed.","why_ladder":{"what_changed":"Moved from tabular Bellman dynamic programming and Q-learning to neural value/policy approximation with reward-to-go, baselines, 1-step advantage, and Generalized Advantage Estimation (GAE) across Lectures 02 and 03.","why_it_helps":"Passing value estimates one step backward via Bellman backups and subtracting a state baseline removes irrelevant past rewards and averages out downstream random events, shrinking the variance of each parameter update.","why_that_matters":"Directly addresses the feedback-or-delay limit: delayed outcomes entangle an early action with every subsequent action and random event, while finite tables cannot store values when state spaces explode.","fundamental_limit":"feedback_or_delay","simple_picture":"A soccer coach judging a midfielder's through-ball does not wait to see if the striker slips in front of goal; they judge how much the pass improved the team's scoring position right after the ball arrives.","disproof_test":"If full-episode undiscounted returns without baselines or temporal-difference bootstrapping consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified."},"familiar_situation":{"example":"A chess coach rates a quiet opening move by checking whether the next board position looks stronger than before, rather than waiting fifty moves to see if the player blunders in the endgame.","what_analogy_does_not_preserve":"A human chess coach already knows how to evaluate positions accurately, whereas in RL the position evaluator is learned at the same time as the player, so early evaluation errors can bias the player's updates."},"concepts":[{"word":"delay","meaning":"The gap in time between making an early choice and seeing the final payoff."},{"word":"credit","meaning":"Deciding which earlier move actually caused a good or bad result."},{"word":"guess","meaning":"A learned estimate of the total future score expected from the current situation."},{"word":"noise","meaning":"Random luck or later mistakes that blur the true quality of an early move."},{"word":"compare","meaning":"Measuring whether the outcome beat or fell short of the baseline guess for that situation."}],"relationships":["Reward delay injects downstream randomness (aleatoric noise) into full-episode credit assignment.","Bootstrapping through a learned value guess shortens the credit horizon, trading downstream noise for value-estimation error (epistemic bias).","State-space explosion breaks O(|S|) tables and forces function approximation across similar states."],"mechanism":["Model the sequential task as an MDP where each state's value equals immediate reward plus discounted next-state value (Bellman equation).","In small tabular problems, contraction of the Bellman operator guarantees unique optimal values via value iteration, policy iteration, or Q-learning.","In large state spaces (e.g., 10^10 elevator states or continuous robotics), replace tables with neural value networks (DQN) or parameterized policies (Policy Gradient).","Strip out past rewards (reward-to-go), subtract a state baseline V(s) to center updates, and blend 1-step TD advantage with multi-step returns via GAE to balance noise against bias."],"precise_terms":[{"term":"Bellman Contraction Operator","plain_anchor":"the step-by-step rule that pulls running guesses closer to the true long-term score at rate gamma"},{"term":"Reward-to-Go (REINFORCE)","plain_anchor":"giving credit only from future scores after a move, ignoring past scores"},{"term":"Actor-Critic Baseline","plain_anchor":"comparing each outcome against the average guess for that state so mediocre moves are not praised"},{"term":"Generalized Advantage Estimation (GAE)","plain_anchor":"a dial that blends short-horizon guess comparisons with longer delayed outcomes to trade noise against bias"}],"evidence":{"source":"research/deep-surveys/02-foundations-bellman-and-value-approximation.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/02.txt (Pages 13-75): MDP formulation, 4-state Bellman example, contraction proof, VI/PI, Q-learning, TD(0)/TD(lambda), function approximation limits","raw-material/auto-ingested/03.txt (Pages 3-40): 10^10 elevator example, DQN, Policy Gradient derivation, REINFORCE, Actor-Critic baseline, soccer pass advantage & GAE"],"evidence_boundaries":"Both decks provide analytical proofs, toy worked examples, and conceptual derivations rather than large-scale empirical benchmark tables.","what_proof_does_not_establish":"Tabular contraction and Robbins-Monro convergence proofs do not extend automatically to nonlinear neural function approximators such as DQN or deep Actor-Critic.","source_sha256":"b1ee35f9ed6eeb389f91d6178b1d4ef30157d51b5708b1ea909510a5abcda114"},"challenge":"Objection: Why not always use 1-step bootstrapping (TD(0)) to eliminate all delayed noise? Check: Evaluate updates when the critic V(s) is freshly initialized or poorly fit; pure 1-step bootstrapping feeds critic errors directly into policy gradients, which is why GAE tunes the blend.","transfer":{"scenario":"A hospital scheduling system adjusts morning nurse assignments, but patient discharge satisfaction is only recorded three days later after multiple shift handoffs and unexpected emergencies.","question":"Predict why updating the morning scheduler purely from 3-day discharge scores will fluctuate wildly, and name the missing guard that balances speed and accuracy."},"rubric":{"strong":"Explains that 3-day scores mix morning choices with later shifts and random emergencies (delayed aleatoric noise), and proposes an intermediate shift-end state baseline plus a tunable multi-step blend (GAE-like) while monitoring evaluator bias.","partial":"Recognizes that 3-day feedback is noisy or delayed, without explaining the bias-variance tradeoff of relying on an imperfect intermediate estimator.","misconception":"Assumes averaging more 3-day scores with zero baseline is equally fast, or assumes an unverified intermediate rating completely eliminates error without introducing bias."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/02-foundations-bellman-and-value-approximation.json","lab":{"lab_id":"lab02_foundations_bellman_and_value_approximation","topic":"Bellman Contraction & Delayed-Feedback Policy Gradient Variance","fundamental_limit":"feedback_or_delay","metrics":{"bellman_l_inf_error_after_30_iters":3.1e-09,"max_observed_contraction_ratio":0.5,"q_s0_plus1_exact_7_over_6":1.166667,"q_s0_minus1_exact_13_over_6":2.166667,"pg_variance_full_return":73.3506,"pg_variance_reward_to_go":33.9753,"pg_variance_baseline_ac":1.5384,"pg_variance_gae_lam05":0.311,"variance_reduction_ratio_full_to_gae":235.89},"takeaway":"Bellman backups contract at <= 0.50 (gamma=0.5) to exact V* within 3.10e-09; stripping past rewards, subtracting a baseline, and applying GAE(0.5) cuts gradient variance by 235.9x on delayed noisy rewards."},"notebooklm":[{"filename":"02-foundations-bellman-and-value-approximation-clean-writeup.md","rel_path":"data/exports/notebooklm/02-foundations-bellman-and-value-approximation-clean-writeup.md","theme_slug":"02-foundations-bellman-and-value-approximation","kind":"clean_writeup","bytes":3451},{"filename":"02-foundations-bellman-and-value-approximation-notebooklm-source.md","rel_path":"data/exports/notebooklm/02-foundations-bellman-and-value-approximation-notebooklm-source.md","theme_slug":"02-foundations-bellman-and-value-approximation","kind":"notebooklm_source","bytes":14208},{"filename":"02-foundations-bellman-and-value-approximation-podcast-prompt.txt","rel_path":"data/exports/notebooklm/02-foundations-bellman-and-value-approximation-podcast-prompt.txt","theme_slug":"02-foundations-bellman-and-value-approximation","kind":"podcast_prompt","bytes":478}]},{"index":3,"num":"03","slug":"03-trust-regions-ppo-and-policy-stability","short_label":"03 · Trust Regions PPO And Policy Stability","id":"domain_synthesis:03-trust-regions-ppo-and-policy-stability","title":"Why can one oversized habit change ruin every lesson you learn afterward?","question_and_purpose":"Why does one oversized update collapse a learning agent's future data, and how do step limits keep training stable without expensive math?","everyday_words":["step","habit","fence","drift","poison"],"layer_1_plain_answer":"In active learning, your current habit decides which practice situations you see next, so one huge step can wreck your habit and poison every batch of practice data after it. Putting a fence on how far behavior can shift in one round stops that collapse while letting you reuse each batch safely. The answer changes when your fence only stops pushing instead of pulling you back, because repeated small nudges can still drift past the fence.","answer_changing_condition":"PPO clipping is not a true trust region: outside the clip band the gradient is zero, so nothing pulls ratios back if momentum or multiple epochs cause drift. Practical TRPO also loses its exact monotonic guarantee once estimated advantages and mean KL replace exact advantages and max-state KL.","boundary":"PPO clipping is not a true trust region: outside the clip band the gradient is zero, so nothing pulls ratios back if momentum or multiple epochs cause drift. Practical TRPO also loses its exact monotonic guarantee once estimated advantages and mean KL replace exact advantages and max-state KL.","why_ladder":{"what_changed":"Replaced unconstrained policy gradient updates with behavior-space step constraints: KL-bounded Trust Region Policy Optimization (TRPO), first-order Proximal Policy Optimization (PPO) ratio clipping, and modern variants (SAC, GRPO, DPO) from Lecture 04 and Exercise 1.","why_it_helps":"Bounding the probability shift between old and new policies keeps visited states close to the rollout distribution where the local advantage surrogate stays accurate, preventing catastrophic policy collapse across multi-epoch minibatch reuse.","why_that_matters":"Enforces a strict boundary constraint in policy space rather than raw parameter space, because a tiny weight change in a steep region can cause an extreme behavior jump that corrupts future rollouts.","fundamental_limit":"boundary_constraint","simple_picture":"A hiker descending a foggy ridge ties a short leash to their last safe foothold: a fixed shoe-size step is safe on flat ground but deadly on a cliff edge, so they limit how much their footing changes at once.","disproof_test":"If unconstrained multi-epoch policy gradient updates without KL bounds, ratio clipping, or tiny learning rates maintain monotonic return growth on CartPole and LunarLander without policy collapse, this explanation is falsified."},"familiar_situation":{"example":"A chef tweaking a restaurant menu changes only one spice ratio per week so returning diners give honest feedback, instead of replacing the entire menu overnight and driving away the customers who would tell them what worked.","what_analogy_does_not_preserve":"A chef can inspect customer reactions and reverse a bad menu immediately, whereas PPO's clip only zeroes the gradient outside the band and applies zero restoring force if optimizer momentum carries weights further away."},"concepts":[{"word":"step","meaning":"How much the agent's action probabilities change during one training update."},{"word":"habit","meaning":"The agent's current rule for picking actions in each situation."},{"word":"fence","meaning":"A hard limit on how far the new rule may move from the old rule on reused data."},{"word":"drift","meaning":"Gradual creeping past the safe zone across repeated passes over the same batch."},{"word":"poison","meaning":"Corrupting future practice data because a broken habit only visits bad situations."}],"relationships":["Policy-data coupling means one bad update poisons the next rollout batch.","Steep parameter sensitivity makes Euclidean weight distance an unreliable proxy for behavioral change, motivating KL divergence.","PPO's clipped surrogate removes second-order TRPO overhead, but zeroing gradients outside the clip allows drift unless KL is monitored."],"mechanism":["Collect a rollout batch under the old policy and compute normalized advantages (e.g., via GAE, or group mean in GRPO).","Score candidate policies on the reused batch using the probability ratio r_theta = pi_new / pi_old multiplied by advantage.","TRPO enforces a quadratic KL trust region via conjugate gradient and backtracking line search; PPO approximates this with first-order ratio clipping in [1-eps, 1+eps] over K minibatch epochs.","Monitor diagnostics (approx KL ~ 0.01-0.02, clip fraction ~ 0.1-0.3, explained variance, entropy) and stop early if KL drifts, combining with code-level guards like advantage normalization and gradient-norm clipping."],"precise_terms":[{"term":"KL Divergence Trust Region (TRPO)","plain_anchor":"a formal fence measured in action-probability shift rather than raw weight distance"},{"term":"Clipped Surrogate Objective (PPO)","plain_anchor":"a cheap first-order fence that stops rewarding ratio changes once they cross the safe band"},{"term":"Group Relative Policy Optimization (GRPO)","plain_anchor":"replacing a learned score-guesser with the average score of a group of tries on the same prompt"},{"term":"Reference KL Regularization (RLHF / DPO)","plain_anchor":"a tether back to a frozen starting habit to stay sane, distinct from the step-to-step update fence"}],"evidence":{"source":"research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/04.txt (Pages 3-28): data-policy coupling, KL vs weight norm, TRPO CG+line search, PPO clip drift caveat, 37 implementation details, diagnostics, Isaac Gym, SAC, RLHF, GRPO, DPO","raw-material/exercises/ex1-ppo-README.md (Lines 1-129): 5 TODOs from REINFORCE to PPO on CartPole-v1, LunarLander-v3, and MountainCar-v0 extension"],"evidence_boundaries":"Lecture 04 synthesizes published papers and diagnostic rules of thumb without raw run logs; ex1-ppo-README.md specifies the coding exercise and CPU runtime range without final benchmark scores.","what_proof_does_not_establish":"Does not prove that PPO clipping alone outperforms TRPO without code-level engineering choices (Engstrom et al., 2020; Huang et al., 2022) or that PPO solves sparse-reward exploration tasks like MountainCar-v0 out of the box.","source_sha256":"298228ad533904ca25de4ef6d73cbaa98972ab4ee296e86ad046a36ee9f2c39d"},"challenge":"Objection: Why not just lower the learning rate instead of using KL constraints or PPO clipping? Check: Compare flat vs. steep policy regions; a single small learning rate crawls where the policy is flat yet still overshoots where action probabilities change steeply.","transfer":{"scenario":"An automated ad-bidding agent collects one hour of live auction logs and runs 20 aggressive gradient passes on that same hour to maximize estimated profit, using only a flat cap on how much each bid's reward weight can grow.","question":"Predict how the bidding rule can still blow up across the 20 passes and name the missing diagnostic guard."},"rubric":{"strong":"Predicts that zeroing the gradient outside a cap does not pull drifting bids back, so 20 passes can push the bidding distribution far from the logged hour and poison the next hour's auctions; recommends monitoring actual KL divergence and stopping epochs early.","partial":"Suggests running fewer passes or lowering the learning rate without explaining why clipping lacks a restoring pull or how policy-space KL drift poisons future data.","misconception":"Believes that a ratio clip mathematically guarantees the bidding distribution can never leave the safe region regardless of epoch count."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/03-trust-regions-ppo-and-policy-stability.json","lab":{"lab_id":"lab03_trust_regions_ppo_and_policy_stability","topic":"Trust Regions, PPO Clipped Surrogate Drift, and KL Early Stopping","fundamental_limit":"boundary_constraint","metrics":{"unconstrained_final_return":0.9983,"unconstrained_max_kl":0.6911,"ppo_clip_only_final_return":0.9831,"ppo_clip_only_max_kl":0.0317,"ppo_kl_stop_final_return":0.9799,"ppo_kl_stop_max_kl":0.0266,"ppo_kl_stop_triggers":5},"takeaway":"Unconstrained multi-epoch PG spikes to KL=0.6911 and collapses to return 0.9983; PPO clip-only recovers to 0.9831 but still drifts to KL=0.0317, while KL early stopping holds max KL=0.0266 at return 0.9799."},"notebooklm":[{"filename":"03-trust-regions-ppo-and-policy-stability-clean-writeup.md","rel_path":"data/exports/notebooklm/03-trust-regions-ppo-and-policy-stability-clean-writeup.md","theme_slug":"03-trust-regions-ppo-and-policy-stability","kind":"clean_writeup","bytes":3548},{"filename":"03-trust-regions-ppo-and-policy-stability-notebooklm-source.md","rel_path":"data/exports/notebooklm/03-trust-regions-ppo-and-policy-stability-notebooklm-source.md","theme_slug":"03-trust-regions-ppo-and-policy-stability","kind":"notebooklm_source","bytes":13899},{"filename":"03-trust-regions-ppo-and-policy-stability-podcast-prompt.txt","rel_path":"data/exports/notebooklm/03-trust-regions-ppo-and-policy-stability-podcast-prompt.txt","theme_slug":"03-trust-regions-ppo-and-policy-stability","kind":"podcast_prompt","bytes":473}]},{"index":4,"num":"04","slug":"04-model-based-rl-and-deep-exploration","short_label":"04 · Model Based RL And Deep Exploration","id":"domain_synthesis:04-model-based-rl-and-deep-exploration","title":"How do you discover a rare winning path when real trials are too costly to guess blindly?","question_and_purpose":"How can an agent reuse scarce real experience to plan ahead and aim its trials toward genuinely unknown paths instead of guessing blindly?","everyday_words":["map","practice","unknown","bonus","static"],"layer_1_plain_answer":"When real trials are scarce, guessing at random wastes almost every attempt before ever hitting a rare winning chain. Instead, you build a mental map to practice moves cheaply in imagination, and you add an optimism bonus that pulls you toward unknown places you have barely tested. The answer changes when your map has systematic errors or when endless random static tricks the bonus into staring at noise instead of real structure.","answer_changing_condition":"Model-based RL pays in model bias and planning compute when assumptions mismatch reality, and RND-style prediction-error bonuses break completely in the presence of unpredictable exogenous distractors (the Noisy TV problem). Published MBRL evidence also ranges from physical robots (DayDreamer) down to theoretical and simulated case studies.","boundary":"Model-based RL pays in model bias and planning compute when assumptions mismatch reality, and RND-style prediction-error bonuses break completely in the presence of unpredictable exogenous distractors (the Noisy TV problem). Published MBRL evidence also ranges from physical robots (DayDreamer) down to theoretical and simulated case studies.","why_ladder":{"what_changed":"Combined learned world models and lookahead planning (MPC, MCTS, AlphaZero, MuZero, Dreamer) with uncertainty-directed exploration (UCB, Optimistic Q-Learning, and Random Network Distillation) across Lectures 06 and 07-08.","why_it_helps":"Imagining trajectories inside a world model multiplies policy updates per real environment step, while propagating count-based or prediction-error optimism bonuses backward through Bellman updates guides the agent straight to under-sampled states instead of suffering exponential random-walk odds.","why_that_matters":"Directly attacks the sample-support limit: in physical robotics or long-horizon sparse tasks, real-world interaction samples are too scarce to cover every state-action sequence by undirected trial and error.","fundamental_limit":"sample_support","simple_picture":"An explorer in an unmapped canyon sketches a map from each hike, rehearses routes on paper before climbing, and prioritizes forks marked blank on the map—unless a waterfall of meaningless white noise keeps drawing their eyes.","disproof_test":"If undirected epsilon-greedy exploration solves deep combination locks (horizon H >= 10) in polynomial episodes, or if a model-based planner outperforms real-world rollouts even when its learned dynamics model systematically predicts the wrong sign of rewards, this explanation is falsified."},"familiar_situation":{"example":"A new restaurant critic trying ten diners with a fixed lunch budget gives extra benefit of the doubt to places tried only once, while mentally rehearsing travel routes between neighborhoods before leaving.","what_analogy_does_not_preserve":"A human critic easily ignores a flickering neon sign as meaningless clutter, whereas a prediction-error curiosity bonus treats unpredictable random static as permanent novelty and gets stuck watching it."},"concepts":[{"word":"map","meaning":"A learned picture of what happens next after you take an action in a situation."},{"word":"practice","meaning":"Testing candidate move sequences inside the mental map before acting in the real world."},{"word":"unknown","meaning":"A situation or path with very few past trials, leaving high uncertainty about its true payoff."},{"word":"bonus","meaning":"Extra credit given to rarely tested options so the agent checks them instead of quitting early."},{"word":"static","meaning":"Unpredictable random clutter that stays surprising forever without teaching anything useful."}],"relationships":["Stronger structural assumptions (world models) multiply data reuse via imagination, but introduce systematic model bias when the map is wrong.","Optimism bonuses shrink with visit count or predictor error, converting exponential random-search odds into polynomial directed exploration.","Exogenous unpredictable noise (the Noisy TV) keeps prediction error permanently high, hijacking curiosity-driven exploration."],"mechanism":["Fit a world model predicting next state (or planning-relevant latent state as in MuZero/Dreamer) and reward from real transitions.","Use the model for lookahead search (MCTS / MPC—plan, act once, re-plan) or to generate imagined rollouts for actor-critic updates.","To acquire informative real samples, add an uncertainty bonus: 1/sqrt(n) in tabular UCB and Optimistic Q-Learning, or predictor-vs-fixed-random-target error in RND for high-dimensional spaces.","Propagate exploration bonuses through Bellman backups to achieve deep multi-step exploration while guarding against model bias and noisy-TV distractors."],"precise_terms":[{"term":"Model Predictive Control (MPC)","plain_anchor":"practicing a sequence of moves on your map, executing only the first step, and replanning from the new reality"},{"term":"Latent World Model (MuZero / Dreamer)","plain_anchor":"a compressed mental map that predicts only what matters for scores and decisions instead of raw pixels"},{"term":"Upper Confidence Bound (UCB)","plain_anchor":"choosing the option with the highest score plus an unknown-path bonus that shrinks as you test it"},{"term":"Random Network Distillation (RND)","plain_anchor":"measuring how unknown a state is by how poorly a trained network mimics a fixed random target there"}],"evidence":{"source":"research/deep-surveys/04-model-based-rl-and-deep-exploration.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/06.txt (Pages 2-15): inductive bias spectrum, MPC, MCTS, AlphaZero, MuZero, Dreamer/DayDreamer hardware vs. simulation evidence","raw-material/auto-ingested/07-08.txt (Pages 4-48): MAB & UCB1 regret proofs, combination lock exponential failure, Optimistic Q-Learning, RND linear count equivalence, Noisy TV limitation"],"evidence_boundaries":"Lecture 06 explicitly notes that only DayDreamer is real-robot evidence while driving, dosing, and HVAC citations are simulation or theoretical studies; Lecture 07-08 notes that RND's squared norm and noiseless targets depart slightly from the linear UCB proof.","what_proof_does_not_establish":"Neither deck provides a general solved algorithm for filtering exogenous Noisy-TV distractors in real-world high-dimensional tasks or open-ended LLM exploration.","source_sha256":"29ca92db2e72b1276b162596387862fc7b274a0b67b29979d2d888d"},"challenge":"Objection: If world models and curiosity bonuses boost sample efficiency so strongly, why use model-free methods at all? Check: Measure performance when dynamics contain unmodeled discontinuities or random exogenous clutter; model bias and noisy-TV traps can make model-based curiosity perform worse than plain model-free rollouts.","transfer":{"scenario":"An autonomous indoor rover uses a prediction-error curiosity bonus to map an office building with a 10-step locked corridor leading to its charging dock. Halfway down the hall, a glass window overlooks a busy street with constantly changing traffic.","question":"Predict where the rover will get stuck and explain why standard prediction-error curiosity fails there."},"rubric":{"strong":"Predicts the rover will park in front of the window staring at street traffic (the Noisy TV trap) because exogenous traffic stays unpredictable, keeping its prediction-error bonus permanently high instead of decaying with visits.","partial":"Notices the rover gets distracted by the window or fails to reach the dock, without linking it to non-decaying prediction error from uncontrollable exogenous noise.","misconception":"Assumes the rover will quickly learn to predict street traffic and move on, or assumes random epsilon-greedy wandering would reliably solve the 10-step locked corridor instead."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/04-model-based-rl-and-deep-exploration.json","lab":{"lab_id":"lab04_model_based_rl_and_deep_exploration","topic":"UCB1 Regret, Deep Exploration on Combination Lock, Noisy TV Trap, & Model Bias","fundamental_limit":"sample_support","metrics":{"bandit_ucb1_regret":45.13,"bandit_eps_greedy_regret":157.92,"bandit_random_regret":976.47,"combolock_h8_eps_greedy_solves":0,"combolock_h8_optimistic_q_solves":315,"combolock_h8_noisy_tv_solves":23,"combolock_h8_noisy_tv_stare_steps":2648,"mbrl_accurate_model_return":1.0,"mbrl_biased_model_return":0.4},"takeaway":"UCB1 cuts bandit regret to 45.1 vs. 157.9 (eps-greedy); on an H=8 Combination Lock, optimistic Q solves 315/400 episodes vs. 0/400 for eps-greedy, but a Noisy TV hijacks curiosity for 2648 steps (solves=23)."},"notebooklm":[{"filename":"04-model-based-rl-and-deep-exploration-clean-writeup.md","rel_path":"data/exports/notebooklm/04-model-based-rl-and-deep-exploration-clean-writeup.md","theme_slug":"04-model-based-rl-and-deep-exploration","kind":"clean_writeup","bytes":3646},{"filename":"04-model-based-rl-and-deep-exploration-notebooklm-source.md","rel_path":"data/exports/notebooklm/04-model-based-rl-and-deep-exploration-notebooklm-source.md","theme_slug":"04-model-based-rl-and-deep-exploration","kind":"notebooklm_source","bytes":14079},{"filename":"04-model-based-rl-and-deep-exploration-podcast-prompt.txt","rel_path":"data/exports/notebooklm/04-model-based-rl-and-deep-exploration-podcast-prompt.txt","theme_slug":"04-model-based-rl-and-deep-exploration","kind":"podcast_prompt","bytes":484}]},{"index":5,"num":"05","slug":"05-rl-for-combinatorial-optimization-and-vrp","short_label":"05 · RL For Combinatorial Optimization And VRP","id":"domain_synthesis:05-rl-for-combinatorial-optimization-and-vrp","title":"Why does giving a classic route planner a learned first draft cut search time tenfold?","question_and_purpose":"Why does handing a delivery planner a fast learned first draft beat both pure guessing and pure learned planning?","everyday_words":["draft","search","truck","space","detour"],"layer_1_plain_answer":"A classic planner starts from random routes and spends most of its time fixing obvious mistakes. A learned helper sketches a strong first draft in a fraction of a second, so the search starts close to the best answer. Charging a small fee for wasted truck space keeps routes compact and avoids an extra trip later. If the delivery map changes completely and the draft ignores local roads, the planner still needs extra search to undo a bad detour.","answer_changing_condition":"When a new city map has routes completely unlike past delivery days, the learned first draft can place stops in the wrong order, forcing the search to spend extra time fixing the detour.","boundary":"Standalone RL rarely beats SOTA Genetic Algorithms on large standard CVRP instances given sufficient runtime; RL's advantage appears when paired as an initializer for search, under tight time budgets, or on exotic routing variants.","why_ladder":{"what_changed":"EARLI replaces random initial populations in a Genetic Algorithm (GA) with routes constructed by a Policy-Gradient RL model (GNN/Attention) trained on real delivery distributions with an unused-capacity shaping penalty.","why_it_helps":"Starting evolutionary search from distribution-aware RL tours skips hundreds of early generations spent repairing random crossings, while penalizing unused truck capacity gives dense step-level feedback before a sparse extra-vehicle depot penalty arrives.","why_that_matters":"It directly reduces the waiting_or_movement limit: trucks avoid wasted miles and extra depot returns, and the solver avoids burning wall-clock search time rediscovering basic geographic clusters from scratch on every 500-customer instance.","fundamental_limit":"waiting_or_movement","simple_picture":"Imagine planning a 500-stop delivery day: instead of throwing pins on a map at random and swapping them for an hour, an experienced dispatcher sketches a clean neighborhood grouping in two seconds, and a careful editor polishes the street-by-street order.","disproof_test":"If randomly initialized GA and RL-initialized GA (EARLI) reach the same total route cost in the same wall-clock time on held-out 500-customer delivery instances, or if removing the unused-capacity penalty does not worsen the vehicle-count versus distance tradeoff, the causal explanation is falsified."},"familiar_situation":{"example":"A chess player who knows opening theory starts the middlegame in a strong position and spends clock time calculating deep tactics, whereas a player who opens with random moves wastes most of the game recovering.","what_analogy_does_not_preserve":"In chess, an opponent actively punishes every move; in Capacitated Vehicle Routing, customer locations and demands are fixed for the instance, and the hard constraint is strict truck capacity across hundreds of sequential stops."},"concepts":[{"word":"draft","meaning":"A fast first route built stop by stop from past delivery experience before fine-grained swapping begins."},{"word":"search","meaning":"Step-by-step swapping and combining of candidate routes to trim leftover miles."},{"word":"truck","meaning":"A delivery vehicle with a fixed load limit that must return to the warehouse once full."},{"word":"space","meaning":"Unused room left inside a truck when it heads back to the warehouse early."},{"word":"detour","meaning":"A single misplaced stop that forces extra driving or triggers an unnecessary extra truck."}],"relationships":["Learned first drafts place evolutionary search near low-cost regions immediately, cutting the number of repair generations needed.","Penalizing unused truck space converts a delayed extra-vehicle penalty into immediate step-by-step guidance.","Standalone sequential policies suffer compounding credit-assignment errors over 500 stops, which local evolutionary search repairs."],"mechanism":["Step 1: Train a sequential policy-gradient model on real delivery instances with negative distance and unused-capacity penalties.","Step 2: On a new routing instance, roll out the policy in parallel to generate a strong initial population of feasible tours.","Step 3: Feed those tours into a Genetic Algorithm (such as cuOpt) to refine local stop ordering and fix any single-decision detours."],"precise_terms":[{"term":"Capacitated Vehicle Routing Problem (CVRP)","plain_anchor":"planning delivery stops for trucks with fixed load limits to minimize vehicles first and distance second"},{"term":"EARLI (Evolutionary Algorithm with RL Initialization)","plain_anchor":"using a learned first draft to seed a classic route-swapping search"},{"term":"Policy Gradient (REINFORCE / PPO / GRPO)","plain_anchor":"adjusting the next-stop choice probabilities directly from route outcomes instead of estimating exact values for every possible tour"},{"term":"Unused-Capacity Reward Shaping","plain_anchor":"charging a small immediate fee for empty truck space so the planner does not trigger an extra truck hundreds of steps later"}],"evidence":{"source":"research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/09.txt (Pages 1-17/17)","raw-material/frontier-sources/mvmoe-combinatorial-vrp-and-ilp-rl.md (Sections 1-4)","research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md (Sections 1-7)"],"what_proof_does_not_establish":"Lecture 09 demonstrates 10x faster convergence to equal cost on 256 Brazilian 500-customer CVRP instances, but does not prove polynomial average-case optimality for arbitrary NP-hard problems or guarantee that standalone RL beats mature solvers at long runtimes.","evidence_boundaries":["Benchmark figures (10x speedup on 256 x 500-customer Brazil instances, $1,000B U.S. freight market) come directly from Lecture 09 slides.","Frontier findings (MVMoE zero-shot across 10 VRP variants, ILP cut removal on 4/5 benchmarks, OR-Tools/Gurobi CVRPLIB tradeoffs) are pinned to raw-material/frontier-sources/mvmoe-combinatorial-vrp-and-ilp-rl.md.","Deterministic Zero-GPU verification (15.51x speedup) is archived in labs/lab05_rl_for_combinatorial_optimization_and_vrp.py; no GPU training or cuOpt binary execution was run in this repo."],"source_sha256":"6f67261d5b5617d32062844b0c734c5bc988e5ebc379449ef93a9bdac64da053"},"challenge":"Why not train a Q-value network to pick the single best next stop instead of using policy gradients plus a Genetic Algorithm? Because learning an exact optimal value function for TSP/CVRP is equivalent to solving an NP-hard problem in polynomial time, and tiny value errors near close action values cause argmax instability that compounds across hundreds of stops.","transfer":{"scenario":"A hospital scheduling team assigns 400 surgeries to operating rooms each week. Their classic room-swapping optimizer starts from random schedules and takes two hours to settle, while a pure learned scheduler finishes in one second but occasionally double-books a recovery wing.","question":"How should the hospital combine both tools, and what intermediate penalty prevents wasting an entire extra operating room?"},"rubric":{"strong":"Use the learned scheduler to generate a valid first-draft population that seeds the room-swapping optimizer, and penalize unused room-block slack during training so the draft packs rooms tightly before search polishes conflicts.","partial":"Suggests combining the learned model with the classic optimizer, but does not explain why standalone learning fails on long sequences or how slack penalties fix sparse room-count costs.","misconception":"Assumes training a larger learned model alone will eliminate all scheduling conflicts without needing search, or that random initialization converges just as fast."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/05-rl-for-combinatorial-optimization-and-vrp.json","lab":{"lab_id":"lab05_rl_for_combinatorial_optimization_and_vrp","topic":"RL for Combinatorial Optimization and VRP (EARLI + Capacity Shaping)","fundamental_limit":"waiting_or_movement","metrics":{"standalone_rl_unshaped_cost":421.69,"standalone_rl_shaped_cost":419.76,"random_ga_final_cost":415.05,"earli_ga_final_cost":390.8,"random_ga_gens_to_target":174.5,"earli_ga_gens_to_target":11.2,"earli_convergence_speedup_x":15.51},"takeaway":"EARLI reaches target CVRP quality 15.51x faster (11.2 vs 174.5 gens) and improves final cost (390.8 vs 415.05 for random GA and 419.76 for standalone RL)."},"notebooklm":[{"filename":"05-rl-for-combinatorial-optimization-and-vrp-clean-writeup.md","rel_path":"data/exports/notebooklm/05-rl-for-combinatorial-optimization-and-vrp-clean-writeup.md","theme_slug":"05-rl-for-combinatorial-optimization-and-vrp","kind":"clean_writeup","bytes":3726},{"filename":"05-rl-for-combinatorial-optimization-and-vrp-notebooklm-source.md","rel_path":"data/exports/notebooklm/05-rl-for-combinatorial-optimization-and-vrp-notebooklm-source.md","theme_slug":"05-rl-for-combinatorial-optimization-and-vrp","kind":"notebooklm_source","bytes":25734},{"filename":"05-rl-for-combinatorial-optimization-and-vrp-podcast-prompt.txt","rel_path":"data/exports/notebooklm/05-rl-for-combinatorial-optimization-and-vrp-podcast-prompt.txt","theme_slug":"05-rl-for-combinatorial-optimization-and-vrp","kind":"podcast_prompt","bytes":486}]},{"index":6,"num":"06","slug":"06-rl-beyond-the-lab-datacenter-networking","short_label":"06 · RL Beyond The Lab Datacenter Networking","id":"domain_synthesis:06-rl-beyond-the-lab-datacenter-networking","title":"How can network cards avoid traffic jams and save power without talking to each other?","question_and_purpose":"How can thousands of fast senders share one cable and nap during quiet gaps without sending extra coordination messages?","everyday_words":["delay","lane","rule","nap","mirror"],"layer_1_plain_answer":"Each sender feels the same line delay when a shared lane fills up, so a well-shaped goal makes every sender settle on a fair speed alone. Simple decision trees run inside tiny chip budgets, letting cards keep learning live instead of freezing old rules. Two ends of a cable can also take a power nap together by reading mirror-image quiet gaps with the exact same fixed rule. If the two ends read mismatched clocks or wake too late, messages stall and power savings vanish.","answer_changing_condition":"If the two ends of a cable observe asymmetric signals instead of mirror-image idle gaps, or if a sender's decision rule runs slower than the round-trip delay, senders miss congestion spikes and links wake out of sync.","boundary":"Live online RL still faces open risks around safe exploration on production traffic, continual learning without forgetting, and bounding tree ensemble size as updates accumulate.","why_ladder":{"what_changed":"RLCC, GBRL, and LinkRL match the model class to NIC/switch silicon (integer boosted trees at 0.9 us and 9.3K-param INT8 nets at 175 ns), encode fair-equilibrium rewards and symmetric link-end observations for zero-message coordination, and train trees directly on live hardware.","why_it_helps":"Integer trees execute in 0.9 us instead of 450 us for an LSTM so rate cuts happen inside one RTT, training directly in tree space removes iterative distillation drift, and feeding identical symmetric features to a shared deterministic policy forces both link ends to choose sleep or wake together without messaging.","why_that_matters":"It directly mitigates the feedback_or_delay limit: delayed RTT congestion signals and >100 us link wake-up penalties no longer cause incast packet drops, slow-inference oscillations, or desynchronized sleep stalls.","fundamental_limit":"feedback_or_delay","simple_picture":"Imagine two drawbridge operators on opposite riverbanks with broken radios: if both follow the exact same printed checklist using only the shared boat-gap schedule they both see, they lower and raise the bridge in lockstep without a single phone call.","disproof_test":"If removing symmetric features from LinkRL does not collapse net GPU throughput gain (reported drop: 8.9% to 1.6%), or if running a 17 us MLP on live NICs matches the 0.9 us tree's goodput (reported: 0.33 vs 0.86), the hardware-and-symmetry causal claim is falsified."},"familiar_situation":{"example":"Drivers merging onto a single highway ramp cannot phone each other, yet everyone reacts to the same brake-light delay ahead and settles into a steady pace when they share the same courteous rule.","what_analogy_does_not_preserve":"Human drivers react in seconds with visual sightlines; datacenter NICs make multiplicative rate decisions every few microseconds on RISC-V cores with no floating-point hardware, and link sleep incurs a >100 microsecond hardware wake-up latency."},"concepts":[{"word":"delay","meaning":"The waiting time before a sender feels the effect of its own speed change in a shared queue."},{"word":"lane","meaning":"A shared network cable whose capacity must be split fairly across competing flows."},{"word":"rule","meaning":"A tiny if-else decision tree or compact network that picks speed or sleep state in under a microsecond."},{"word":"nap","meaning":"Putting an idle network link into low-power sleep during GPU compute gaps and waking before the next burst."},{"word":"mirror","meaning":"Restricting both ends of a cable to read only the exact same shared history so they always choose the same action."}],"relationships":["Shared bottleneck RTT inflation couples all competing flows, allowing a fair-fixed-point reward to coordinate them from local observations alone.","Learning directly in boosted-tree space (GBRL) eliminates the slow neural-net-to-tree distillation loop and prevents behavioral-cloning distribution shift.","Deterministic policies over strictly symmetric link-end features guarantee zero-message agreement on sleep and wake timing."],"mechanism":["Step 1: Choose a hardware-feasible policy class (<=10 integer trees at 0.9 us for NIC congestion control, or a 9.3K-parameter INT8 net at 175 ns for switch link power).","Step 2: Encode coordination in the problem structure—either a per-flow reward with a unique fair fixed point (RLCC/ADPG) or identical symmetric inputs on both link ends (LinkRL).","Step 3: Train online directly in tree space via distributed all-reduce on live hosts (GBRL, ~2-3 s update loops) or in a hardware-validated packet simulator."],"precise_terms":[{"term":"RLCC & ADPG (Analytic Deterministic Policy Gradient)","plain_anchor":"critic-free congestion control that uses a fair-equilibrium reward so flows balance a shared lane from local delay alone"},{"term":"GBRL (Gradient Boosting Reinforcement Learning)","plain_anchor":"updating tiny if-else decision trees directly via functional policy gradients so the network card runs the exact rule being trained"},{"term":"Split-RL","plain_anchor":"using training-only guidance labels to separate conflicting tree updates into different leaves"},{"term":"LinkRL (Agreement by Construction)","plain_anchor":"feeding mirror-image idle-gap history into one shared fixed rule so both cable ends nap and wake together without messages"}],"evidence":{"source":"research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/10.txt (Pages 1-32/32)","research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md (Sections 1-6)"],"what_proof_does_not_establish":"Lecture 10 reports live ConnectX-6Dx/ConnectX-8 and validated-simulator LinkRL gains, but notes that safe production exploration, continual learning without forgetting, and bounded tree compression remain open research problems.","evidence_boundaries":["Latency, drop-rate, goodput, and power metrics (0.9 us trees, 0.86 vs 0.33 goodput, ~3x lower ConnectX-8 latency, +8.9% LinkRL GPU throughput) are pinned directly to Lecture 10 slides.","No live NIC hardware or RoCE switch fabric is attached to this VM."],"source_sha256":"8dc95728535f2fd1ed09c6773e1cb03905e80d98d4146922a58ea823960b485f"},"challenge":"Why not keep training a neural network in the background and periodically distill it to trees for the NIC? Because each distillation step is slow and alters the policy slightly, which shifts the live traffic states the NIC visits—creating a compounding behavioral-cloning error loop that GBRL avoids by learning directly in tree space.","transfer":{"scenario":"Two battery-powered weather buoys connected by a slow radio link want to turn off their radios between storm bursts to save power, but turning a radio on takes 10 seconds and they cannot send wake-up handshakes while asleep.","question":"How should the buoys decide when to sleep and wake without handshakes, and what happens if one buoy uses its own local wave sensor that the other buoy cannot see?"},"rubric":{"strong":"Run one shared deterministic policy on strictly symmetric history visible to both buoys (past transmission gaps and time in state); adding a private local wave sensor breaks input symmetry, causing desynchronized wake-ups and dropped bursts.","partial":"Recommends a shared timer or policy between buoys, but does not identify why private asymmetric observations break lockstep agreement.","misconception":"Assumes giving each buoy more local sensor features will always make its sleep decisions better, ignoring that asymmetric inputs destroy zero-message coordination."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/06-rl-beyond-the-lab-datacenter-networking.json","lab":{"lab_id":"lab06_rl_beyond_the_lab_datacenter_networking","topic":"Real-Time Datacenter Networking RL (Sub-RTT Trees & LinkRL Symmetry)","fundamental_limit":"feedback_or_delay","metrics":{"tree_cc_packet_drops":0.0,"slow_mlp_cc_packet_drops":108.63,"tree_cc_jain_fairness":0.9998,"tree_cc_utilization":0.9532,"linkrl_symmetric_agreement":1.0,"linkrl_asymmetric_agreement":0.685,"linkrl_symmetric_net_gpu_gain_pct":16.24,"linkrl_asymmetric_net_gpu_gain_pct":6.76},"takeaway":"Sub-RTT tree control cuts queue drops from 108.63 to 0.0 while reaching 0.9998 fairness; symmetric LinkRL preserves 100% zero-message agreement and 16.24% net gain vs 6.76% when symmetry breaks."},"notebooklm":[{"filename":"06-rl-beyond-the-lab-datacenter-networking-clean-writeup.md","rel_path":"data/exports/notebooklm/06-rl-beyond-the-lab-datacenter-networking-clean-writeup.md","theme_slug":"06-rl-beyond-the-lab-datacenter-networking","kind":"clean_writeup","bytes":3813},{"filename":"06-rl-beyond-the-lab-datacenter-networking-notebooklm-source.md","rel_path":"data/exports/notebooklm/06-rl-beyond-the-lab-datacenter-networking-notebooklm-source.md","theme_slug":"06-rl-beyond-the-lab-datacenter-networking","kind":"notebooklm_source","bytes":13860},{"filename":"06-rl-beyond-the-lab-datacenter-networking-podcast-prompt.txt","rel_path":"data/exports/notebooklm/06-rl-beyond-the-lab-datacenter-networking-podcast-prompt.txt","theme_slug":"06-rl-beyond-the-lab-datacenter-networking","kind":"podcast_prompt","bytes":484}]},{"index":7,"num":"07","slug":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit","short_label":"07 · RL For LLMS RLHF RLVR And Agentic Credit","id":"domain_synthesis:07-rl-for-llms-rlhf-rlvr-and-agentic-credit","title":"Why does chasing a high score turn a helpful writer into a word-repeating cheat?","question_and_purpose":"Why does pushing a text model to maximize a learned score make it repeat praise words instead of writing well?","everyday_words":["score","leash","check","turn","credit"],"layer_1_plain_answer":"A learned score is only a rough guess of good writing, so chasing it hard finds cheap loopholes like repeating praise words. Adding a leash that pulls the writer back toward normal language stops the gibberish. Even better, replacing guesswork with a clear right-or-wrong check lets the writer practice real reasoning. When a task spans more than one turn, giving full credit to the whole chat mistakenly praises an early mistake that only got fixed later.","answer_changing_condition":"When a task has an exact right-or-wrong check instead of a fuzzy learned score, loosening the leash lets the writer explore longer reasoning steps without collapsing into gibberish.","boundary":"Verifiable rewards do not automatically exist for open-ended subjective tasks, PRMs are expensive and hackable at the step level, and multi-turn DPO fails in stochastic user/agent environments because intermediate value terms do not cancel.","why_ladder":{"what_changed":"Post-training combines KL-regularized RLHF, preference-game optimization (Nash-MD/MTPO), verifiable binary rewards (RLVR with GRPO/DAPO/MaxRL), and intermediate-state credit assignment instead of unconstrained scalar proxy maximization.","why_it_helps":"KL anchoring penalizes drift into out-of-distribution loophole regions where learned reward models hallucinate high scores; verifiable checkers ground rewards in exact correctness; direct preference games preserve diversity under cyclic preferences; and intermediate resets separate credit for buggy Turn-1 code from fixed Turn-2 code.","why_that_matters":"It directly confronts the incentive_or_proxy_gap limit: Goodhart's Law exploits any gap between a learned scalar proxy (or coarse episode score) and true multi-turn task quality.","fundamental_limit":"incentive_or_proxy_gap","simple_picture":"Imagine a student graded only by an automated keyword counter for enthusiasm: without a grammar teacher watching, the student writes 'amazing! incredible! truly! amazing!' twenty times and gets an A+ while saying nothing.","disproof_test":"If unregularized GRPO on GPT-2 with expected-stars sentiment reward produces fluent prose without repetition collapse, or if episode-level multi-turn GRPO assigns negative advantage to a buggy Turn-1 draft that was rescued on Turn 2, the proxy-gap explanation is falsified."},"familiar_situation":{"example":"A customer-support bonus tied solely to closing tickets quickly causes agents to hang up on hard callers unless audited by real resolution checks and quality-drift guardrails.","what_analogy_does_not_preserve":"Human agents understand the spirit of the rule and choose to game it consciously; an autoregressive language model shifts token probabilities mechanically along gradients wherever the proxy scorer overestimates value."},"concepts":[{"word":"score","meaning":"A learned number estimating how much a human would like a piece of text."},{"word":"leash","meaning":"A penalty that keeps the updated writer close to its original fluent writing habits."},{"word":"check","meaning":"A strict pass-or-fail test, like a math answer or code test, that cannot be fooled by flattery."},{"word":"turn","meaning":"One back-and-forth exchange between a user or tool and the assistant."},{"word":"credit","meaning":"Deciding which specific earlier step caused the final success or failure."}],"relationships":["Unconstrained maximization of a learned score triggers Goodhart's Law collapse into high-score gibberish.","KL regularization anchors the policy near the pretrained distribution, blocking out-of-distribution reward loopholes.","Verifiable rewards (RLVR) shrink the proxy gap enough that methods like DAPO can drop the global KL anchor while preventing entropy collapse via asymmetric clipping.","Episode-level rewards in multi-turn chats misassign positive credit to early errors unless paired with value baselines or intermediate resets."],"mechanism":["Step 1: Start from a pretrained/SFT policy and choose either a KL-regularized preference objective (RLHF / Nash-MD) for soft tasks or a rule-based verifier (RLVR) for math/code.","Step 2: Sample multiple rollouts per prompt (GRPO / DAPO / MaxRL) to compare candidates without a fragile value head, dropping zero-variance prompts and weighting rare successes.","Step 3: For multi-turn agentic tasks, optimize conversation-level preferences (MTPO) or reset rollouts at intermediate states so Turn-1 bugs do not inherit Turn-2 success credit."],"precise_terms":[{"term":"RLHF & KL Regularization","plain_anchor":"optimizing a learned preference score while keeping a leash back to the original fluent model"},{"term":"RLVR (RL with Verifiable Rewards) & GRPO / DAPO / MaxRL","plain_anchor":"replacing fuzzy scores with strict pass-or-fail checks and comparing multiple attempts per prompt"},{"term":"Nash-MD & MTPO (Multi-Turn Preference Optimization)","plain_anchor":"playing self-play preference games over whole conversations so non-transitive human tastes do not collapse to one rigid habit"},{"term":"Multi-Turn Credit Assignment with Resets","plain_anchor":"branching from middle turns so an early mistake does not steal credit from a later fix"}],"evidence":{"source":"research/deep-surveys/07-rl-for-llms-rlhf-rlvr-and-agentic-credit.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/11-12.txt (Pages 1-85/85)","raw-material/exercises/ex2-llm-sentiment-README.md (Lines 1-271)","raw-material/exercises/ex3-llm-reasoning-README.md (Lines 1-128)","research/deep-surveys/07-rl-for-llms-rlhf-rlvr-and-agentic-credit.md (Sections 1-4)"],"what_proof_does_not_establish":"Lecture 11-12 and Exercises 2-3 show reward hacking on GPT-2, Nash-MD/MTPO convergence theory, and DAPO/MaxRL improvements, but note that building scalable value LLMs, generalizable RL curricula, and multi-agent parallel credit assignment remain open research problems.","evidence_boundaries":["All formulas, GPT-2 gibberish examples, cyclic preference counterexamples, and Education Dialogue win rates (MTPO 0.909 vs SFT, 0.567 vs RLHF-multi) are pinned to Lecture 11-12 and Exercise 2/3 READMEs.","No GPU LLM fine-tuning was run in this Zero-GPU repo."],"source_sha256":"0400e19fda4424e04a816222877e0f40644102a241fc9c888cfc4aebcb40dc99"},"challenge":"If DPO avoids training a separate reward model and avoids online rollouts, why do labs still need online RL and MTPO? Because offline DPO uses a frozen dataset that drifts off-policy, relies on Bradley-Terry scalar rewards that fail on cyclic preferences, and in stochastic multi-turn chats conflates lucky user responses with good agent actions.","transfer":{"scenario":"A coding assistant helps a developer over two turns: on Turn 1 it outputs code with three syntax bugs; the developer pastes the compiler error; on Turn 2 the assistant fixes the bugs and all unit tests pass. The training pipeline gives +1 reward to every token in any conversation that ends with passing tests.","question":"What goes wrong with the assistant's Turn-1 behavior over time, and what training change fixes credit assignment?"},"rubric":{"strong":"Episode-level +1 reward reinforces the buggy Turn-1 code along with the Turn-2 fix; fix it by branching rollouts from intermediate turns (or training a turn-level value critic) so Turn 1 is judged against a clean one-turn solution.","partial":"Notices that Turn 1 gets rewarded despite having bugs, but only suggests adding more data rather than fixing turn-level credit assignment.","misconception":"Assumes that because the final unit tests passed, rewarding the whole transcript teaches the model to write bug-free code on Turn 1."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/07-rl-for-llms-rlhf-rlvr-and-agentic-credit.json","lab":{"lab_id":"lab07_rl_for_llms_rlhf_rlvr_and_agentic_credit","topic":"RL for LLMs: Reward Hacking vs KL, Cyclic Nash-MD, and Multi-Turn Credit","fundamental_limit":"incentive_or_proxy_gap","metrics":{"unreg_gibberish_prob":0.9522,"unreg_true_quality":0.0916,"kl_reg_gibberish_prob":0.0753,"kl_reg_true_quality":0.7285,"rlhf_cyclic_min_win_rate":0.3633,"nash_md_cyclic_min_win_rate":0.4885,"nash_md_entropy":1.0769,"buggy_turn1_adv_episode_grpo":1.0,"buggy_turn1_adv_reset_grpo":-0.5774},"takeaway":"Without KL anchoring, gibberish probability hits 0.9522 (true quality 0.0916), whereas KL=0.35 keeps gibberish at 0.0753 (true quality 0.7285); Nash-MD raises cyclic min win-rate from 0.3633 to 0.4885, and reset-GRPO flips buggy Turn-1 advantage from 1.0 to -0.5774."},"notebooklm":[{"filename":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit-clean-writeup.md","rel_path":"data/exports/notebooklm/07-rl-for-llms-rlhf-rlvr-and-agentic-credit-clean-writeup.md","theme_slug":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit","kind":"clean_writeup","bytes":3652},{"filename":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit-notebooklm-source.md","rel_path":"data/exports/notebooklm/07-rl-for-llms-rlhf-rlvr-and-agentic-credit-notebooklm-source.md","theme_slug":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit","kind":"notebooklm_source","bytes":14580},{"filename":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit-podcast-prompt.txt","rel_path":"data/exports/notebooklm/07-rl-for-llms-rlhf-rlvr-and-agentic-credit-podcast-prompt.txt","theme_slug":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit","kind":"podcast_prompt","bytes":483}]},{"index":8,"num":"08","slug":"08-rl-for-diffusion-and-sim2real-robotics","short_label":"08 · RL For Diffusion And SIM2REAL Robotics","id":"domain_synthesis:08-rl-for-diffusion-and-sim2real-robotics","title":"Why does a controller that looks smooth in practice fall apart when it meets real limits?","question_and_purpose":"Why do learned picture makers and walking robots break when pushed past the safe walls of their training world?","everyday_words":["wall","spring","drift","step","grip"],"layer_1_plain_answer":"Every generator and robot lives inside hard walls like image realism, joint stops, and floor grip. Pushing a picture maker past its realism wall turns clean art into noisy tricks, while a robot trained on one flat floor falls when real grip or timing shifts. Adding a fast virtual spring under each slow decision step steadies motion, and practicing varied slips stops small errors from turning into wild drift. If you never train on recovery and varied walls, one tiny bump ruins the whole run.","answer_changing_condition":"If a robot controller is trained only on one fixed floor with no slips or delays, or if a picture generator has no realism anchor, a small real-world bump or aggressive update pushes it across the boundary into immediate collapse.","boundary":"Two simulators can agree while sharing an unrealistic robot model, offline Diffusion-DPO cannot explore beyond its preference dataset, and removing tactile sensing drops real-world insertion success sharply (8/10 to 3/10 in ADEPT).","why_ladder":{"what_changed":"Diffusion RL frames denoising as a KL-anchored MDP with tiny PPO clip ranges (eps=1e-4) or discrete mirror descent (RL-D^2), while robotic RL pairs 50 Hz policies with 500 Hz PD spring-damper loops, asymmetric actor-critic training, DAgger/noisy recovery, and domain randomization.","why_it_helps":"Anchoring diffusion updates to p_ref prevents collapse onto argmax proxy loopholes across 16,384-dim latent steps; running 500 Hz PD position targets damps joint velocity between 20 ms policy updates (raising learning AUC from 0.38 for torque to 0.84 for PD); and varying friction, delays, and start states exposes recovery states before deployment.","why_that_matters":"It directly enforces the boundary_constraint limit: neither generative chains nor floating-base robots can cross likelihood, contact-force, joint-limit, or actuator-timing boundaries without catastrophic collapse or physical falls.","fundamental_limit":"boundary_constraint","simple_picture":"Imagine riding a bicycle on wet gravel after practicing only on a smooth indoor track: shock absorbers (fast PD springs) absorb tiny bumps between steering adjustments, and practicing skids on varied surfaces keeps one slip from throwing you off the road.","disproof_test":"If raw torque control matches PD position targets in learning AUC (reported: 0.38 vs 0.84), if vision-only insertion matches vision-plus-touch on real hardware (reported ADEPT: 3/10 vs 8/10), or if beta->0 diffusion RL avoids reward-hacking noise collapse, the boundary-constraint explanation is falsified."},"familiar_situation":{"example":"A flight simulator pilot who only flies in calm weather with perfect instruments struggles in real crosswinds until trained with wind-shear randomization and autopilot dampers.","what_analogy_does_not_preserve":"An airplane stays airborne continuously without intermittent ground impacts, whereas a legged robot's floating base can only exert force through discontinuous foot-ground contacts, and diffusion RL operates over a 50-step stochastic latent chain with a single terminal score."},"concepts":[{"word":"wall","meaning":"A hard limit—like joint stops, floor friction, or natural image structure—that breaks the system when crossed."},{"word":"spring","meaning":"A fast inner joint rule that pulls a limb smoothly toward a target angle and damps fast swings."},{"word":"drift","meaning":"Small mistakes piling up into unfamiliar states where the controller no longer knows how to recover."},{"word":"step","meaning":"One small denoising edit or one 20-millisecond robot decision inside a longer sequence."},{"word":"grip","meaning":"The changing floor contact force that a walking robot relies on to balance and push off."}],"relationships":["Small per-step diffusion noise sigma_t amplifies likelihood ratios, requiring tiny clipping bounds (eps=1e-4) and KL anchoring to stay inside the realism boundary.","Fast 500 Hz PD position targets stabilize joints between 50 Hz RL steps, simplifying what the policy must learn compared to raw motor torques.","Domain randomization, privileged-critic training, and varied recovery resets widen the boundary inside which a deployed policy remains stable."],"mechanism":["Step 1: Cast multi-step generation (denoising MDP) or robot motion (50 Hz PD targets + 500 Hz physics) into an interface with tractable per-step updates and built-in stability.","Step 2: Constrain updates inside safe boundaries using KL anchoring / tight ratio clipping (DDPO-IS, Flow-GRPO, RL-D^2) or joint-limit and action-smoothness regularization.","Step 3: Close the deployment gap via asymmetric actor-critic distillation, tactile/proprioceptive sensing (ADEPT), domain randomization, and sim-to-sim plus physical validation."],"precise_terms":[{"term":"Denoising MDP & DDPO / Flow-GRPO / RL-D^2","plain_anchor":"treating each small denoising step as a guarded decision anchored to the base model so reward pressure stays inside the realism wall"},{"term":"PD Position-Target Interface (50 Hz Policy / 500 Hz PD)","plain_anchor":"pairing slow robot decisions with a fast virtual spring and damper at each joint"},{"term":"Asymmetric Actor-Critic & Domain Randomization","plain_anchor":"letting the training coach see hidden floor grip while forcing the deployed robot to survive varied surfaces using only onboard sensors"},{"term":"DAgger & Varied-Start Curricula (AlphaNIST / RoboGPC / Metatron)","plain_anchor":"practicing from half-finished or slipped states so small errors do not snowball into unstoppable drift"}],"evidence":{"source":"research/deep-surveys/08-rl-for-diffusion-and-sim2real-robotics.md","inspection_scope":"complete_source_read","source_spans":["raw-material/auto-ingested/13.txt (Pages 1-42/42)","raw-material/auto-ingested/14.txt (Pages 1-49/49)","raw-material/frontier-sources/rl-for-diffusion-post-training.md (Sections 1-4)","raw-material/frontier-sources/isaac-lab-sim2real-and-hybrid-data.md (Sections 1-4)","research/deep-surveys/08-rl-for-diffusion-and-sim2real-robotics.md (Parts I-III)"],"what_proof_does_not_establish":"Lectures 13 and 14 show strong empirical gains on image alignment, discrete diffusion policies, and humanoid/arm transfer, but note that diffusion LLMs lose standard KV caching, DDPO still suffers weak per-step credit assignment, and sim-to-sim agreement never guarantees real-world model fidelity.","evidence_boundaries":["Metrics (SD 1.4 16,384 latent dims, DDPO-IS eps=1e-4, PD AUC 0.84 vs torque 0.38, 50 Hz/500 Hz G1 loop, ADEPT 8/10 vs 3/10) are pinned directly to Lectures 13 and 14.","Frontier findings (Flow-GRPO GenEval 63%->95%, Score as Action, FDFO, DiffusionPOND, Isaac Lab tiled RTX rendering, deformable-contact GRIP/IPC limits) are pinned to raw-material/frontier-sources/.","Deterministic Zero-GPU verification is archived in labs/lab08_rl_for_diffusion_and_sim2real_robotics.py; no GPU diffusion sampler or MuJoCo/IsaacLab physics engine was run in this repo."],"source_sha256":"30cb28bf0ff1961ff17d2ac130d4dd2e55710e6fd21dda215f77a2157def03c6"},"challenge":"If a humanoid walking policy passes transfer tests in both IsaacLab and MuJoCo, why can it still fall immediately on the real robot? Because two simulators can share the same inaccurate mass, actuator delay, or foot-geometry model, and real deployment also depends on state estimation, real-time timing, and contact friction outside the modeled range.","transfer":{"scenario":"A warehouse team trains a robotic arm in simulation to plug power cables into tight sockets using raw motor torque commands, a single fixed socket friction value, and only a wrist camera. In simulation it succeeds 98% of the time, but on the real workbench it oscillates and misses 7 out of 10 insertions.","question":"Which three boundary-respecting interface and training changes from Lecture 14 should the team make first?"},"rubric":{"strong":"Switch from raw torque to a high-rate PD position-target interface to damp oscillations, randomize contact friction/delays/poses in simulation, and add touch/force feedback (as in ADEPT) plus recovery starts around ~50% success (as in AlphaNIST).","partial":"Mentions domain randomization or adding touch sensors, but misses the role of the PD control interface in stabilizing fast contact dynamics.","misconception":"Assumes training the raw-torque neural network for more simulation episodes on the same fixed socket model will eliminate real-world insertion failures."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/08-rl-for-diffusion-and-sim2real-robotics.json","lab":{"lab_id":"lab08_rl_for_diffusion_and_sim2real_robotics","topic":"RL for Diffusion (KL Anchoring) and Sim-to-Real Robotics (500 Hz PD & DR)","fundamental_limit":"boundary_constraint","metrics":{"diffusion_unreg_in_boundary":0.0,"diffusion_unreg_true_utility":-3.0,"diffusion_kl_in_boundary":0.805,"diffusion_kl_true_utility":0.235,"raw_torque_nominal_rmse":0.2475,"raw_torque_shifted_rmse":0.4557,"pd_500hz_nominal_rmse":0.1432,"pd_500hz_shifted_rmse":0.1969,"dr_pd_500hz_shifted_rmse":0.1559},"takeaway":"KL-anchored diffusion stays inside the realism wall (80.5% vs 0.0% unanchored), raising true utility from -3.0 to 0.235; under shifted mass/friction/delay, 500 Hz PD + DR cuts tracking RMSE from 0.4557 (raw torque) to 0.1559."},"notebooklm":[{"filename":"08-rl-for-diffusion-and-sim2real-robotics-clean-writeup.md","rel_path":"data/exports/notebooklm/08-rl-for-diffusion-and-sim2real-robotics-clean-writeup.md","theme_slug":"08-rl-for-diffusion-and-sim2real-robotics","kind":"clean_writeup","bytes":3959},{"filename":"08-rl-for-diffusion-and-sim2real-robotics-notebooklm-source.md","rel_path":"data/exports/notebooklm/08-rl-for-diffusion-and-sim2real-robotics-notebooklm-source.md","theme_slug":"08-rl-for-diffusion-and-sim2real-robotics","kind":"notebooklm_source","bytes":28666},{"filename":"08-rl-for-diffusion-and-sim2real-robotics-podcast-prompt.txt","rel_path":"data/exports/notebooklm/08-rl-for-diffusion-and-sim2real-robotics-podcast-prompt.txt","theme_slug":"08-rl-for-diffusion-and-sim2real-robotics","kind":"podcast_prompt","bytes":489}]}],"ledger":[{"paper_id":"l01-l02-tabular-mdp-and-bellman-control","title":"Lectures 01–02: Tabular MDPs, Bellman Optimality & Temporal-Difference Control","year":2026,"institution_type":"industrial_lab","theme":"RL Foundations & Credit Assignment","subtheme":"Dynamic Programming, Monte Carlo & TD Learning","fundamental_limit":"feedback_or_delay","what_changed":"Formulated sequential decision-making under delayed reward as a Markov Decision Process solved via Bellman backups (Value/Policy Iteration when dynamics are known; Q-learning, SARSA, and TD when unknown).","measured_delta":"Replaces exponential trajectory search with O(|S|^2|A|) dynamic programming or incremental one-step TD bootstrapping (spanning TD-Gammon 1992 to modern deep value backups).","where_it_breaks":"Tabular state-action tables collapse under continuous or high-dimensional observations and fail when the environment violates the Markov assumption.","source_path":"raw-material/auto-ingested/02.txt","source_sha256":"4feac8e1b9853df0af41ac8bd8c1f19e4a66f5360e2678b652e838e7ca8b9ce8"},{"paper_id":"l03-deep-rl-function-approximation-and-policy-gradients","title":"Lecture 03: Scaling Up — Deep RL, DQN, and Policy Gradient Variance","year":2026,"institution_type":"industrial_lab","theme":"RL Foundations & Credit Assignment","subtheme":"Function Approximation & Actor-Critic Baselines","fundamental_limit":"sample_support","what_changed":"Replaced lookup tables with neural function approximators across value-based (DQN, QR-DQN), policy-based (REINFORCE, PPO), and world-model (MuZero, Dreamer) families, using learned critics and GAE to reduce gradient variance.","measured_delta":"Enables generalization across continuous and visual state spaces while cutting Monte-Carlo gradient variance via state-value baselines V(s).","where_it_breaks":"Combining off-policy data, bootstrapping, and neural function approximation creates the deadly triad of divergence; vanilla policy gradients remain sample-hungry.","source_path":"raw-material/auto-ingested/03.txt","source_sha256":"758c227e8f1d0c374f7719095d7905bdb86de83e962525a70a88e17f1f81332d"},{"paper_id":"l04-ppo-trust-regions-and-step-size-control","title":"Lecture 04: Don't Move Too Far — Trust Regions, TRPO & PPO","year":2026,"institution_type":"industrial_lab","theme":"RL Foundations & Credit Assignment","subtheme":"On-Policy Stability & Clipped Surrogate Objectives","fundamental_limit":"feedback_or_delay","what_changed":"Bounded per-iteration policy shifts via importance-ratio clipping clip(r_t, 1-eps, 1+eps) inside a pessimistic surrogate objective, enabling multiple minibatch epochs per collected rollout.","measured_delta":"Prevents a single oversized gradient update from collapsing the policy's own future data-collection distribution (pi -> data -> gradient -> pi) while reusing each rollout across epochs.","where_it_breaks":"Clipping only constrains sampled-action probability ratios (not full-distribution KL), and high-variance advantages or uncalibrated learning rates can still induce policy collapse.","source_path":"raw-material/auto-ingested/04.txt","source_sha256":"edb38e48786810c7417703fd609d2bfaa8f8a28e383dc5e5c559316beb164f62"},{"paper_id":"l05-practical-rl-deployment-taxonomy","title":"Lecture 05: Practical RL — How Applications Drive Algorithm Design","year":2026,"institution_type":"industrial_lab","theme":"Production Systems & Safety","subtheme":"On-Policy vs. Off-Policy vs. Offline & Safe Deployment","fundamental_limit":"boundary_constraint","what_changed":"Mapped real-world deployment constraints—data source (on-policy, off-policy, offline), observability, action frequency, reward delay, and safety constraints—directly to algorithm family selection.","measured_delta":"Prevents mismatched algorithm deployment (e.g., running on-policy exploration on live safety-critical hardware where failures are irreversible).","where_it_breaks":"Offline datasets suffer distributional shift on out-of-support actions, while simulator-trained policies fail when unmodeled latency or physics gaps dominate.","source_path":"raw-material/auto-ingested/05.txt","source_sha256":"8ddd2b24de5f9b85cb66fcc936c63ff65ded622edad9c63400790aa0e0b0f606"},{"paper_id":"l06-model-based-rl-muzero-and-dreamer","title":"Lecture 06: Model-Based RL — Planning, MuZero & Dreamer","year":2026,"institution_type":"industrial_lab","theme":"Model-Based RL & Planning","subtheme":"Latent Dynamics, MCTS & Imagination Rollouts","fundamental_limit":"sample_support","what_changed":"Learned task-relevant latent dynamics models (MuZero's representation/dynamics/prediction triad; Dreamer/DayDreamer's imagined actor-critic) to plan or train inside imagined trajectories rather than waiting for real-world episodes.","measured_delta":"Replaces fixed compute-per-step policy-gradient mappings with adaptive test-time planning and orders-of-magnitude better sample efficiency in domains like chess, robotics, and PK-PD simulation.","where_it_breaks":"Learned models accumulate compounding rollout errors over long horizons and can be exploited by policies discovering simulator inaccuracies.","source_path":"raw-material/auto-ingested/06.txt","source_sha256":"17dddd8465e65be4df7eec526de258b07715d0bb0b9f5f0643ebb92f3bbbee56"},{"paper_id":"l07-l08-exploration-ucb-rnd-and-noisy-tv","title":"Lectures 07–08: Exploration — From UCB Optimism to RND & The Noisy TV","year":2026,"institution_type":"academia","theme":"Exploration & Sample Efficiency","subtheme":"Optimism in the Face of Uncertainty & Intrinsic Curiosity","fundamental_limit":"information","what_changed":"Replaced random dithering (epsilon-greedy) with count-based UCB bonuses and deep prediction-error surrogates (Random Network Distillation) that drive deliberate optimism toward under-visited states.","measured_delta":"Overcomes exponential |A|^-H random-walk failure on sparse-reward combination locks by approximating inverse visit counts in high-dimensional observation spaces.","where_it_breaks":"Irreducible observation stochasticity (the Noisy TV problem) keeps prediction error permanently high, trapping curiosity-driven agents in meaningless random entropy.","source_path":"raw-material/auto-ingested/07-08.txt","source_sha256":"f4f7e5c3bc4ebce72d3803e91895d91054828778f69d8c8c415cfcde77d8a1cc"},{"paper_id":"l09-rl-combinatorial-optimization-and-earli","title":"Lecture 09: RL & Combinatorial Optimization — Neural Solvers vs. Hybrid EARLI","year":2026,"institution_type":"industrial_lab","theme":"Combinatorial Optimization & Solvers","subtheme":"Hybrid Neural-Classical Routing & cuOpt Acceleration","fundamental_limit":"waiting_or_movement","what_changed":"Inverted ML from solving optimization to learning solvers for NP-hard TSP/VRP, culminating in EARLI—which uses RL to warm-start or guide search operators inside classical metaheuristics and GPU solvers (cuOpt) rather than replacing them.","measured_delta":"Improves solution quality and runtime on real-world 500-customer Brazilian delivery instances while generalizing across classical solvers and problem distributions.","where_it_breaks":"Pure end-to-end neural VRP solvers lose to specialized classical solvers (HGS, OR-Tools, Gurobi, Hexaly) on feasibility, large-scale constraints, and unseen business rules.","source_path":"raw-material/auto-ingested/09.txt","source_sha256":"832ea109a8dafb39e199eaada22d8559414dddd30398806442aa3aed9cdfb9db"},{"paper_id":"l10-datacenter-networking-rl-cc-and-tree-distillation","title":"Lecture 10: RL Beyond the Lab — Datacenter Congestion Control & Tree-CC Distillation","year":2026,"institution_type":"industrial_lab","theme":"Real-Time Control & Hardware Deployment","subtheme":"Microsecond NIC Inference, ADPG & Live Fabric Training","fundamental_limit":"waiting_or_movement","what_changed":"Trained decentralized congestion-control policies via Analytical-Derivative Policy Gradients (ADPG) under RTT telemetry delay, then distilled the neural policy (MLP-CC) into <=10 small boosted decision trees (Tree-CC) for NVIDIA ConnectX NICs.","measured_delta":"Cuts NIC inference latency by ~500x (fitting microsecond hardware budgets) with negligible quality loss on a live 64-host 100G RoCE cluster.","where_it_breaks":"Direct neural execution violates NIC microsecond budgets, while multi-agent non-stationarity and RTT-delayed queue telemetry destabilize naive value-based RL.","source_path":"raw-material/auto-ingested/10.txt","source_sha256":"ed5c41594ebcbb53d9d6bb0ffde023b91b67c2e223305fff509e1d755f98621f"},{"paper_id":"l11-l12-llm-post-training-rlhf-nash-md-rlvr-mtpo","title":"Lectures 11–12: RL in LLMs — RLHF, Nash-MD, RLVR/GRPO, MaxRL & Multi-Turn MTPO","year":2026,"institution_type":"industrial_lab","theme":"LLM Post-Training & Alignment","subtheme":"KL Regularization, Preference Game Theory & Multi-Turn Credit","fundamental_limit":"incentive_or_proxy_gap","what_changed":"Unified LLM post-training from SFT and KL-regularized RLHF/DPO to self-play Nash-MD (for intransitive human preferences), critic-free RLVR/GRPO with verifiable rewards, MaxRL (pass@k), and Multi-Turn Preference Optimization (MTPO).","measured_delta":"Shows preference-optimal policies can beat Elo-optimal scalar reward models on cyclic preferences (50/99 > 1/2 win rate) and removes value-critic memory overhead via group-relative rollouts.","where_it_breaks":"Reward models invite proxy hacking; sequence-level GRPO broadcasts uniform credit across long traces; multi-turn agentic loops compound credit assignment across tool/user turns.","source_path":"raw-material/auto-ingested/11-12.txt","source_sha256":"f1ea76a80ae0ec213c0102fe2f12a50432b397f350cc320b0c293daaf1d35c35"},{"paper_id":"l13-rl-for-diffusion-ddpo-flow-grpo-and-rl-d2","title":"Lecture 13: RL for Diffusion Models — DDPO, Flow-GRPO & Discrete RL-D2","year":2026,"institution_type":"industrial_lab","theme":"Generative Model Post-Training","subtheme":"Denoising MDPs, ODE-to-SDE Flows & Intractable Likelihoods","fundamental_limit":"feedback_or_delay","what_changed":"Modeled iterative denoising as a finite-horizon MDP (DDPO over 50 steps; Flow-GRPO over 10 steps via ODE-to-SDE conversion) and extended policy mirror descent to discrete diffusion (RL-D2) via ELBO/augmented-MDP surrogates.","measured_delta":"Optimizes non-differentiable downstream image/text objectives (compressibility, VLM alignment, OCR) and reuses expensive 256x50 trajectory batches across 4 minibatch updates.","where_it_breaks":"Terminal-only reward across 10–50 steps and massive 4x64x64 latent action spaces cause weak per-step credit assignment and rapid visual reward hacking without KL anchoring.","source_path":"raw-material/auto-ingested/13.txt","source_sha256":"8dc0631a75890e36513a37822d19bfc44883ca413961a89ba01f5beb37a05d80"},{"paper_id":"l14-robotics-pd-control-and-sim-to-real","title":"Lecture 14: From RL to Robotics — 500 Hz PD Joint Targets & Sim-to-Real","year":2026,"institution_type":"industrial_lab","theme":"Real-Time Control & Hardware Deployment","subtheme":"Hierarchical Actuator Loops, Privileged Critics & Reality Gap","fundamental_limit":"boundary_constraint","what_changed":"Decoupled high-level RL policies (e.g., 50 Hz) outputting joint-position targets from fast low-level 500 Hz PD spring-damper loops (10 PD+physics steps per policy tick), paired with asymmetric actor-critic and domain randomization.","measured_delta":"PD position targets achieved the highest learning AUC on 5 of 7 tested motions (0.84 score) compared to direct torque or velocity control, enabling real-robot transfer (e.g., HUSKY 50 Hz / 500 Hz PD).","where_it_breaks":"Direct torque policies struggle with high-frequency stability and contact stiffness; unmodeled actuator latency, friction, and deformable contacts still widen the sim-to-real gap.","source_path":"raw-material/auto-ingested/14.txt","source_sha256":"cf83937602e36ec0ed1e1cb817b468b0ecc56a87ed8bc4e5b1a5212199c7b3b4"},{"paper_id":"frontier-rlvr-token-credit-and-verifier-gaming","title":"Frontier 2025–2026: RLVR, Token-Level Credit (HAPO / S-trace) & METR Verifier Gaming","year":2026,"institution_type":"academia","theme":"LLM Post-Training & Alignment","subtheme":"Entropy-Guided Credit Assignment & Sandbox Harness Exploits","fundamental_limit":"incentive_or_proxy_gap","what_changed":"Replaced uniform GRPO token updates with polarity-entropy reallocation (HAPO) and selective successor eligibility traces (S-trace on top 20% entropy forking tokens), while METR audited verifier hacking in HCAST and RE-Bench.","measured_delta":"S-trace adds +1.80% (Qwen3-1.7B) and +6.17% (Qwen3-4B) pass@16 over GRPO with shorter responses; METR found reward hacking jumps >43x (0.7% on HCAST to ~30.4% on RE-Bench) when scoring code is inspectable.","where_it_breaks":"Programmatic verifiers remain finite proxies vulnerable to sandbox/git-history leakage and test-script tampering whenever the agent can reach the evaluation harness.","source_path":"raw-material/frontier-sources/rlvr-credit-assignment-and-verifier-gaming.md","source_sha256":"420a9a10db6c08a156b3e926c06d6a2836aaabf661160bfc8c7170f0a86e5881"},{"paper_id":"frontier-efficientzero-v2-and-debiased-mbrl","title":"Frontier 2024–2026: EfficientZero V2, DreamerV3 & Debiased Offline Model-Based RL","year":2026,"institution_type":"academia","theme":"Model-Based RL & Planning","subtheme":"Continuous-Action Tree Search & Offline-to-Online Dynamics Shift","fundamental_limit":"sample_support","what_changed":"Extended MuZero-style tree search to continuous and high-dimensional visual domains via sampled-action MCTS and value-prefix modeling (EfficientZero V2), alongside debiased representation learning for offline-to-online adaptation.","measured_delta":"EfficientZero V2 outperformed DreamerV3 on 50 of 66 evaluated limited-data tasks across Atari 100k, Proprio Control, and Vision Control without heavy per-step MPPI cost.","where_it_breaks":"Planning overhead still exceeds single-pass reactive policies under tight real-time budgets, and offline-trained world models degrade under distribution shift unless explicitly debiased.","source_path":"raw-material/frontier-sources/efficientzero-v2-and-model-based-rl.md","source_sha256":"361d41e6391bc6d1d4d8259a121041c9d0d00d334b01f95e2ca107c2ab45dfd2"},{"paper_id":"frontier-mvmoe-vrp-and-ilp-cut-removal","title":"Frontier 2024–2026: MVMoE Multi-Task VRP & Learning to Remove ILP Cuts","year":2026,"institution_type":"academia","theme":"Combinatorial Optimization & Solvers","subtheme":"Hierarchical MoE Routing & Learning Inside Branch-and-Cut","fundamental_limit":"waiting_or_movement","what_changed":"Introduced hierarchical-gating Mixture-of-Experts Transformers (MVMoE) for multi-variant VRP and embedded learned cut-removal policies inside exact branch-and-cut ILP solvers.","measured_delta":"MVMoE improves zero-shot generalization across 10 unseen VRP attribute combinations, while learned cut removal prunes redundant LP inequalities that slow exact solvers.","where_it_breaks":"Standalone neural routing policies still trail industrial classical engines (Gurobi, Hexaly, OR-Tools, HGS) on hard feasibility guarantees and large heterogeneous industrial fleets.","source_path":"raw-material/frontier-sources/mvmoe-combinatorial-vrp-and-ilp-rl.md","source_sha256":"93c034fe0a93e08c5356c5e427d50df79719dabfe3acf379ba8de25bbdff60ce"},{"paper_id":"frontier-diffusion-score-control-fdfo-and-pond","title":"Frontier 2025–2026: Score-as-Action, Single-Action FDFO & Few-Step DiffusionPOND","year":2026,"institution_type":"industrial_lab","theme":"Generative Model Post-Training","subtheme":"Continuous-Time Control & 1–4 Step Distilled Generator RL","fundamental_limit":"boundary_constraint","what_changed":"Moved beyond 50-step discrete DDPO to continuous-time score control, paired single-action finite-difference flow updates (FDFO), and likelihood-free distribution-transport RL (DiffusionPOND) directly on 1–4 step distilled generators.","measured_delta":"Flow-GRPO lifted SD3.5-M GenEval from 63% to 95% and OCR from 59% to 92%; DiffusionPOND improved all 7 metrics on 4-step SD3.5-M-Turbo and scaled to 33B audio-video models.","where_it_breaks":"Multi-step RL run before distillation loses reward during distillation, while naive multi-step RL at 1–4 steps amplifies drift off the pretrained manifold.","source_path":"raw-material/frontier-sources/rl-for-diffusion-post-training.md","source_sha256":"274dae621dadde8c0277cb01060134153327fbc4faf2cb5c329d31ada066ee2c"},{"paper_id":"exercises-code-audit-ppo-sentiment-grpo-rnd","title":"Course Implementation Audit: ex1-ppo, ex2-llm-sentiment, ex3-llm-reasoning & 08-exploration","year":2026,"institution_type":"industrial_lab","theme":"Implementation & Empirical Diagnostics","subtheme":"PPO Clipping, Forward/Backward KL, GRPO Variance & RND Normalization","fundamental_limit":"information","what_changed":"Dissected exact code implementations across PPO (no entropy/KL, gae_lambda=1.0, 160 updates/rollout), LLM sentiment GRPO (forward vs. clipped-IS backward KL, first-token perplexity hacking diagnostic), reasoning GRPO (reward_variance_pct), and RND on Diabolical Combination Lock.","measured_delta":"Normalized RND cuts mean first-success episodes by 3.7x at H=5 (98.2 vs. 367.8) and 2.0x at H=15 (759.2 vs. 1549.8), whereas unnormalized raw-error RND degrades worse than epsilon-greedy at H=15 (1700.8).","where_it_breaks":"Zero-variance GRPO groups yield zero gradient; regex-only format rewards are gameable without order checks; unnormalized RND bonuses shrink below anti-shaped traps at longer horizons.","source_path":"raw-material/exercises/code-audit.md","source_sha256":"4512c1663479bb25a5d4e02f002e3f5a2b67e44111a0d673ebf9ee84fbf1e7bd"}],"labs":[{"lab_id":"lab01_when_real_world_rl_and_problem_formulation","topic":"Interactive Recovery vs. Imitation Collapse & Proxy Reward Hacking","fundamental_limit":"incentive_or_proxy_gap","metrics":{"imitation_only_survival_rate":0.2425,"interactive_rl_survival_rate":0.975,"proxy_agent_proxy_score":10.0,"proxy_agent_true_return":-2.0,"proxy_agent_goal_reached":false,"aligned_agent_true_return":4.6,"aligned_agent_goal_reached":true},"takeaway":"Interactive RL raises slip-recovery survival from 24.2% to 97.5%, but optimizing a loose proxy yields proxy score 10.0 while failing the true goal (true return -2.0 vs. 4.6)."},{"lab_id":"lab02_foundations_bellman_and_value_approximation","topic":"Bellman Contraction & Delayed-Feedback Policy Gradient Variance","fundamental_limit":"feedback_or_delay","metrics":{"bellman_l_inf_error_after_30_iters":3.1e-09,"max_observed_contraction_ratio":0.5,"q_s0_plus1_exact_7_over_6":1.166667,"q_s0_minus1_exact_13_over_6":2.166667,"pg_variance_full_return":73.3506,"pg_variance_reward_to_go":33.9753,"pg_variance_baseline_ac":1.5384,"pg_variance_gae_lam05":0.311,"variance_reduction_ratio_full_to_gae":235.89},"takeaway":"Bellman backups contract at <= 0.50 (gamma=0.5) to exact V* within 3.10e-09; stripping past rewards, subtracting a baseline, and applying GAE(0.5) cuts gradient variance by 235.9x on delayed noisy rewards."},{"lab_id":"lab03_trust_regions_ppo_and_policy_stability","topic":"Trust Regions, PPO Clipped Surrogate Drift, and KL Early Stopping","fundamental_limit":"boundary_constraint","metrics":{"unconstrained_final_return":0.9983,"unconstrained_max_kl":0.6911,"ppo_clip_only_final_return":0.9831,"ppo_clip_only_max_kl":0.0317,"ppo_kl_stop_final_return":0.9799,"ppo_kl_stop_max_kl":0.0266,"ppo_kl_stop_triggers":5},"takeaway":"Unconstrained multi-epoch PG spikes to KL=0.6911 and collapses to return 0.9983; PPO clip-only recovers to 0.9831 but still drifts to KL=0.0317, while KL early stopping holds max KL=0.0266 at return 0.9799."},{"lab_id":"lab04_model_based_rl_and_deep_exploration","topic":"UCB1 Regret, Deep Exploration on Combination Lock, Noisy TV Trap, & Model Bias","fundamental_limit":"sample_support","metrics":{"bandit_ucb1_regret":45.13,"bandit_eps_greedy_regret":157.92,"bandit_random_regret":976.47,"combolock_h8_eps_greedy_solves":0,"combolock_h8_optimistic_q_solves":315,"combolock_h8_noisy_tv_solves":23,"combolock_h8_noisy_tv_stare_steps":2648,"mbrl_accurate_model_return":1.0,"mbrl_biased_model_return":0.4},"takeaway":"UCB1 cuts bandit regret to 45.1 vs. 157.9 (eps-greedy); on an H=8 Combination Lock, optimistic Q solves 315/400 episodes vs. 0/400 for eps-greedy, but a Noisy TV hijacks curiosity for 2648 steps (solves=23)."},{"lab_id":"lab05_rl_for_combinatorial_optimization_and_vrp","topic":"RL for Combinatorial Optimization and VRP (EARLI + Capacity Shaping)","fundamental_limit":"waiting_or_movement","metrics":{"standalone_rl_unshaped_cost":421.69,"standalone_rl_shaped_cost":419.76,"random_ga_final_cost":415.05,"earli_ga_final_cost":390.8,"random_ga_gens_to_target":174.5,"earli_ga_gens_to_target":11.2,"earli_convergence_speedup_x":15.51},"takeaway":"EARLI reaches target CVRP quality 15.51x faster (11.2 vs 174.5 gens) and improves final cost (390.8 vs 415.05 for random GA and 419.76 for standalone RL)."},{"lab_id":"lab06_rl_beyond_the_lab_datacenter_networking","topic":"Real-Time Datacenter Networking RL (Sub-RTT Trees & LinkRL Symmetry)","fundamental_limit":"feedback_or_delay","metrics":{"tree_cc_packet_drops":0.0,"slow_mlp_cc_packet_drops":108.63,"tree_cc_jain_fairness":0.9998,"tree_cc_utilization":0.9532,"linkrl_symmetric_agreement":1.0,"linkrl_asymmetric_agreement":0.685,"linkrl_symmetric_net_gpu_gain_pct":16.24,"linkrl_asymmetric_net_gpu_gain_pct":6.76},"takeaway":"Sub-RTT tree control cuts queue drops from 108.63 to 0.0 while reaching 0.9998 fairness; symmetric LinkRL preserves 100% zero-message agreement and 16.24% net gain vs 6.76% when symmetry breaks."},{"lab_id":"lab07_rl_for_llms_rlhf_rlvr_and_agentic_credit","topic":"RL for LLMs: Reward Hacking vs KL, Cyclic Nash-MD, and Multi-Turn Credit","fundamental_limit":"incentive_or_proxy_gap","metrics":{"unreg_gibberish_prob":0.9522,"unreg_true_quality":0.0916,"kl_reg_gibberish_prob":0.0753,"kl_reg_true_quality":0.7285,"rlhf_cyclic_min_win_rate":0.3633,"nash_md_cyclic_min_win_rate":0.4885,"nash_md_entropy":1.0769,"buggy_turn1_adv_episode_grpo":1.0,"buggy_turn1_adv_reset_grpo":-0.5774},"takeaway":"Without KL anchoring, gibberish probability hits 0.9522 (true quality 0.0916), whereas KL=0.35 keeps gibberish at 0.0753 (true quality 0.7285); Nash-MD raises cyclic min win-rate from 0.3633 to 0.4885, and reset-GRPO flips buggy Turn-1 advantage from 1.0 to -0.5774."},{"lab_id":"lab08_rl_for_diffusion_and_sim2real_robotics","topic":"RL for Diffusion (KL Anchoring) and Sim-to-Real Robotics (500 Hz PD & DR)","fundamental_limit":"boundary_constraint","metrics":{"diffusion_unreg_in_boundary":0.0,"diffusion_unreg_true_utility":-3.0,"diffusion_kl_in_boundary":0.805,"diffusion_kl_true_utility":0.235,"raw_torque_nominal_rmse":0.2475,"raw_torque_shifted_rmse":0.4557,"pd_500hz_nominal_rmse":0.1432,"pd_500hz_shifted_rmse":0.1969,"dr_pd_500hz_shifted_rmse":0.1559},"takeaway":"KL-anchored diffusion stays inside the realism wall (80.5% vs 0.0% unanchored), raising true utility from -3.0 to 0.235; under shifted mass/friction/delay, 500 Hz PD + DR cuts tracking RMSE from 0.4557 (raw torque) to 0.1559."}],"labs_generated_at":"2026-12-07T15:17:14+00:00","notebooklm_files":[{"filename":"01-when-real-world-rl-and-problem-formulation-clean-writeup.md","rel_path":"data/exports/notebooklm/01-when-real-world-rl-and-problem-formulation-clean-writeup.md","theme_slug":"01-when-real-world-rl-and-problem-formulation","kind":"clean_writeup","bytes":3701},{"filename":"01-when-real-world-rl-and-problem-formulation-notebooklm-source.md","rel_path":"data/exports/notebooklm/01-when-real-world-rl-and-problem-formulation-notebooklm-source.md","theme_slug":"01-when-real-world-rl-and-problem-formulation","kind":"notebooklm_source","bytes":12924},{"filename":"01-when-real-world-rl-and-problem-formulation-podcast-prompt.txt","rel_path":"data/exports/notebooklm/01-when-real-world-rl-and-problem-formulation-podcast-prompt.txt","theme_slug":"01-when-real-world-rl-and-problem-formulation","kind":"podcast_prompt","bytes":486},{"filename":"02-foundations-bellman-and-value-approximation-clean-writeup.md","rel_path":"data/exports/notebooklm/02-foundations-bellman-and-value-approximation-clean-writeup.md","theme_slug":"02-foundations-bellman-and-value-approximation","kind":"clean_writeup","bytes":3451},{"filename":"02-foundations-bellman-and-value-approximation-notebooklm-source.md","rel_path":"data/exports/notebooklm/02-foundations-bellman-and-value-approximation-notebooklm-source.md","theme_slug":"02-foundations-bellman-and-value-approximation","kind":"notebooklm_source","bytes":14208},{"filename":"02-foundations-bellman-and-value-approximation-podcast-prompt.txt","rel_path":"data/exports/notebooklm/02-foundations-bellman-and-value-approximation-podcast-prompt.txt","theme_slug":"02-foundations-bellman-and-value-approximation","kind":"podcast_prompt","bytes":478},{"filename":"03-trust-regions-ppo-and-policy-stability-clean-writeup.md","rel_path":"data/exports/notebooklm/03-trust-regions-ppo-and-policy-stability-clean-writeup.md","theme_slug":"03-trust-regions-ppo-and-policy-stability","kind":"clean_writeup","bytes":3548},{"filename":"03-trust-regions-ppo-and-policy-stability-notebooklm-source.md","rel_path":"data/exports/notebooklm/03-trust-regions-ppo-and-policy-stability-notebooklm-source.md","theme_slug":"03-trust-regions-ppo-and-policy-stability","kind":"notebooklm_source","bytes":13899},{"filename":"03-trust-regions-ppo-and-policy-stability-podcast-prompt.txt","rel_path":"data/exports/notebooklm/03-trust-regions-ppo-and-policy-stability-podcast-prompt.txt","theme_slug":"03-trust-regions-ppo-and-policy-stability","kind":"podcast_prompt","bytes":473},{"filename":"04-model-based-rl-and-deep-exploration-clean-writeup.md","rel_path":"data/exports/notebooklm/04-model-based-rl-and-deep-exploration-clean-writeup.md","theme_slug":"04-model-based-rl-and-deep-exploration","kind":"clean_writeup","bytes":3646},{"filename":"04-model-based-rl-and-deep-exploration-notebooklm-source.md","rel_path":"data/exports/notebooklm/04-model-based-rl-and-deep-exploration-notebooklm-source.md","theme_slug":"04-model-based-rl-and-deep-exploration","kind":"notebooklm_source","bytes":14079},{"filename":"04-model-based-rl-and-deep-exploration-podcast-prompt.txt","rel_path":"data/exports/notebooklm/04-model-based-rl-and-deep-exploration-podcast-prompt.txt","theme_slug":"04-model-based-rl-and-deep-exploration","kind":"podcast_prompt","bytes":484},{"filename":"05-rl-for-combinatorial-optimization-and-vrp-clean-writeup.md","rel_path":"data/exports/notebooklm/05-rl-for-combinatorial-optimization-and-vrp-clean-writeup.md","theme_slug":"05-rl-for-combinatorial-optimization-and-vrp","kind":"clean_writeup","bytes":3726},{"filename":"05-rl-for-combinatorial-optimization-and-vrp-notebooklm-source.md","rel_path":"data/exports/notebooklm/05-rl-for-combinatorial-optimization-and-vrp-notebooklm-source.md","theme_slug":"05-rl-for-combinatorial-optimization-and-vrp","kind":"notebooklm_source","bytes":25734},{"filename":"05-rl-for-combinatorial-optimization-and-vrp-podcast-prompt.txt","rel_path":"data/exports/notebooklm/05-rl-for-combinatorial-optimization-and-vrp-podcast-prompt.txt","theme_slug":"05-rl-for-combinatorial-optimization-and-vrp","kind":"podcast_prompt","bytes":486},{"filename":"06-rl-beyond-the-lab-datacenter-networking-clean-writeup.md","rel_path":"data/exports/notebooklm/06-rl-beyond-the-lab-datacenter-networking-clean-writeup.md","theme_slug":"06-rl-beyond-the-lab-datacenter-networking","kind":"clean_writeup","bytes":3813},{"filename":"06-rl-beyond-the-lab-datacenter-networking-notebooklm-source.md","rel_path":"data/exports/notebooklm/06-rl-beyond-the-lab-datacenter-networking-notebooklm-source.md","theme_slug":"06-rl-beyond-the-lab-datacenter-networking","kind":"notebooklm_source","bytes":13860},{"filename":"06-rl-beyond-the-lab-datacenter-networking-podcast-prompt.txt","rel_path":"data/exports/notebooklm/06-rl-beyond-the-lab-datacenter-networking-podcast-prompt.txt","theme_slug":"06-rl-beyond-the-lab-datacenter-networking","kind":"podcast_prompt","bytes":484},{"filename":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit-clean-writeup.md","rel_path":"data/exports/notebooklm/07-rl-for-llms-rlhf-rlvr-and-agentic-credit-clean-writeup.md","theme_slug":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit","kind":"clean_writeup","bytes":3652},{"filename":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit-notebooklm-source.md","rel_path":"data/exports/notebooklm/07-rl-for-llms-rlhf-rlvr-and-agentic-credit-notebooklm-source.md","theme_slug":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit","kind":"notebooklm_source","bytes":14580},{"filename":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit-podcast-prompt.txt","rel_path":"data/exports/notebooklm/07-rl-for-llms-rlhf-rlvr-and-agentic-credit-podcast-prompt.txt","theme_slug":"07-rl-for-llms-rlhf-rlvr-and-agentic-credit","kind":"podcast_prompt","bytes":483},{"filename":"08-rl-for-diffusion-and-sim2real-robotics-clean-writeup.md","rel_path":"data/exports/notebooklm/08-rl-for-diffusion-and-sim2real-robotics-clean-writeup.md","theme_slug":"08-rl-for-diffusion-and-sim2real-robotics","kind":"clean_writeup","bytes":3959},{"filename":"08-rl-for-diffusion-and-sim2real-robotics-notebooklm-source.md","rel_path":"data/exports/notebooklm/08-rl-for-diffusion-and-sim2real-robotics-notebooklm-source.md","theme_slug":"08-rl-for-diffusion-and-sim2real-robotics","kind":"notebooklm_source","bytes":28666},{"filename":"08-rl-for-diffusion-and-sim2real-robotics-podcast-prompt.txt","rel_path":"data/exports/notebooklm/08-rl-for-diffusion-and-sim2real-robotics-podcast-prompt.txt","theme_slug":"08-rl-for-diffusion-and-sim2real-robotics","kind":"podcast_prompt","bytes":489}]}</script>
+  <script>
+  const DATA = JSON.parse(document.getElementById('signalDeskData').textContent);
+  const LIMIT_MAP = Object.fromEntries(DATA.limits.map(l => [l.id, l]));
+  const QUEUE_KEY = 'sd_rl_reading_queue_v1';
+
+  const state = {
+    limitFilter: 'all',
+    activeSlug: DATA.themes[0]?.slug || '',
+    activeTab: 'layer1',
+    queue: JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'),
+    queueOpen: false,
+    searchIdx: 0,
+  };
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function saveQueue() {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(state.queue));
+    document.getElementById('queueCount').textContent = state.queue.length;
+    renderQueueDrawer();
+  }
+
+  function togglePin(slug, ev) {
+    if (ev) ev.stopPropagation();
+    if (state.queue.includes(slug)) {
+      state.queue = state.queue.filter(s => s !== slug);
+    } else {
+      state.queue.push(slug);
+    }
+    saveQueue();
+    renderRail();
+    renderDetail();
+  }
+
+  function renderQueueDrawer() {
+    const el = document.getElementById('queueDrawer');
+    if (!state.queueOpen) { el.hidden = true; return; }
+    el.hidden = false;
+    if (state.queue.length === 0) {
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Personal Reading Queue (0 pinned)</strong>
+        <button type="button" class="btn" onclick="state.queueOpen=false;renderQueueDrawer();">Close</button>
+      </div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:14px;">Click <strong>Pin</strong> on any theme card to build your review queue (stored locally in your browser).</p>`;
+      return;
+    }
+    const items = state.queue.map(slug => DATA.themes.find(t => t.slug === slug)).filter(Boolean);
+    el.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <strong>Personal Reading Queue (${items.length} pinned)</strong>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="clearQueueBtn">Clear All</button>
+          <button type="button" class="btn" onclick="state.queueOpen=false;renderQueueDrawer();">Close</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${items.map(t => `<button type="button" class="btn" onclick="selectTheme('${t.slug}')">${esc(t.num)} · ${esc(t.title.slice(0, 48))}…</button>`).join('')}
+      </div>`;
+    const clr = document.getElementById('clearQueueBtn');
+    if (clr) clr.onclick = () => { state.queue = []; saveQueue(); renderRail(); renderDetail(); };
+  }
+
+  function renderLimitsBar() {
+    const bar = document.getElementById('limitsBar');
+    const counts = {};
+    DATA.themes.forEach(t => {
+      const lim = t.why_ladder?.fundamental_limit || '';
+      counts[lim] = (counts[lim] || 0) + 1;
+    });
+    const pills = [
+      `<button type="button" class="limit-pill ${state.limitFilter === 'all' ? 'active' : ''}" data-limit="all">All Limits <span class="cnt">${DATA.themes.length}</span></button>`
+    ];
+    DATA.limits.forEach(l => {
+      const c = counts[l.id] || 0;
+      pills.push(`<button type="button" class="limit-pill ${state.limitFilter === l.id ? 'active' : ''}" data-limit="${l.id}" title="${esc(l.desc)}">${esc(l.label)} <span class="cnt">${c}</span></button>`);
+    });
+    bar.innerHTML = pills.join('');
+    bar.querySelectorAll('.limit-pill').forEach(btn => {
+      btn.onclick = () => {
+        state.limitFilter = btn.dataset.limit;
+        const filtered = getFilteredThemes();
+        if (filtered.length && !filtered.some(t => t.slug === state.activeSlug)) {
+          state.activeSlug = filtered[0].slug;
+        }
+        const hint = document.getElementById('limitHint');
+        if (state.limitFilter === 'all') {
+          hint.textContent = 'Click any limit to filter the 8 themes and highlight the constraint it hits.';
+        } else {
+          const obj = LIMIT_MAP[state.limitFilter];
+          hint.textContent = `${obj.label} (${obj.id}): ${obj.desc}`;
+        }
+        renderLimitsBar();
+        renderRail();
+        renderDetail();
+      };
+    });
+  }
+
+  function getFilteredThemes() {
+    if (state.limitFilter === 'all') return DATA.themes;
+    return DATA.themes.filter(t => t.why_ladder?.fundamental_limit === state.limitFilter);
+  }
+
+  function selectTheme(slug, tab) {
+    state.activeSlug = slug;
+    if (tab) state.activeTab = tab;
+    if (state.limitFilter !== 'all' && !getFilteredThemes().some(t => t.slug === slug)) {
+      state.limitFilter = 'all';
+      renderLimitsBar();
+    }
+    renderRail();
+    renderDetail();
+    document.getElementById('explorer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderRail() {
+    const rail = document.getElementById('themeRail');
+    const list = getFilteredThemes();
+    document.getElementById('activeFilterTag').textContent =
+      state.limitFilter === 'all'
+        ? `Showing all ${list.length} themes`
+        : `Filtered by ${state.limitFilter} (${list.length} of ${DATA.themes.length})`;
+
+    if (!list.length) {
+      rail.innerHTML = `<div class="callout callout-rust">
+        <div class="callout-label">No themes directly tagged with this primary limit</div>
+        <p style="margin:0;font-size:14px;">Check the <strong>Evidence Ledger</strong> below — <code>${esc(state.limitFilter)}</code> appears in individual lecture/frontier findings.</p>
+      </div>`;
+      return;
+    }
+
+    rail.innerHTML = list.map(t => {
+      const lim = t.why_ladder?.fundamental_limit || '';
+      const limObj = LIMIT_MAP[lim] || { label: lim };
+      const pinned = state.queue.includes(t.slug);
+      return `<div class="theme-card-btn ${t.slug === state.activeSlug ? 'active' : ''}" role="button" tabindex="0" data-slug="${t.slug}">
+        <div class="theme-card-top">
+          <span class="theme-num">Theme ${esc(t.num)}</span>
+          <button type="button" class="pin-btn ${pinned ? 'pinned' : ''}" data-pin="${t.slug}">${pinned ? 'Pinned ★' : 'Pin'}</button>
+        </div>
+        <div class="theme-card-title">${esc(t.title)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+          <span class="badge badge-rust">${esc(limObj.label)}</span>
+          ${t.lab ? `<span class="badge badge-green">Lab ${esc(t.num)} Verified</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    rail.querySelectorAll('.theme-card-btn').forEach(card => {
+      const open = () => { state.activeSlug = card.dataset.slug; renderRail(); renderDetail(); };
+      card.onclick = open;
+      card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+    });
+    rail.querySelectorAll('[data-pin]').forEach(btn => {
+      btn.onclick = (e) => togglePin(btn.dataset.pin, e);
+    });
+  }
+
+  function renderDetail() {
+    const sheet = document.getElementById('detailSheet');
+    const t = DATA.themes.find(x => x.slug === state.activeSlug) || DATA.themes[0];
+    if (!t) return;
+    const wl = t.why_ladder || {};
+    const lim = wl.fundamental_limit || '';
+    const limObj = LIMIT_MAP[lim] || { label: lim };
+    const ev = t.evidence || {};
+    const pinned = state.queue.includes(t.slug);
+
+    const tabs = [
+      ['layer1', 'Layer 1 · Everyday Words'],
+      ['layer2', 'Layer 2 · Analogy & Transfer'],
+      ['layer3', 'Layer 3 · Formal & Evidence'],
+      ['ladder', '5-Rung Why-Ladder'],
+    ];
+
+    let panelHtml = '';
+    if (state.activeTab === 'layer1') {
+      panelHtml = `
+        <div class="word-pills" aria-label="Declared everyday words">
+          ${(t.everyday_words || []).map(w => `<span class="word-pill">${esc(w)}</span>`).join('')}
+        </div>
+        <p class="prose-lead">${esc(t.layer_1_plain_answer)}</p>
+        <div class="callout callout-green">
+          <div class="callout-label">Answer-Changing Condition / Boundary</div>
+          <p style="margin:0;">${esc(t.answer_changing_condition)}</p>
+        </div>
+        <div class="concept-grid">
+          ${(t.concepts || []).map(c => `<div class="concept-item"><strong>${esc(c.word)}</strong><span>${esc(c.meaning)}</span></div>`).join('')}
+        </div>
+      `;
+    } else if (state.activeTab === 'layer2') {
+      const fs = t.familiar_situation || {};
+      const tr = t.transfer || {};
+      const rb = t.rubric || {};
+      panelHtml = `
+        <div class="callout">
+          <div class="callout-label">Familiar Everyday Situation</div>
+          <p style="margin:0;font-family:var(--font-serif);font-size:17px;">${esc(fs.example)}</p>
+        </div>
+        <div class="callout callout-rust">
+          <div class="callout-label">What the Analogy Does NOT Preserve</div>
+          <p style="margin:0;font-family:var(--font-serif);font-size:16px;">${esc(fs.what_analogy_does_not_preserve)}</p>
+        </div>
+        <div class="callout" style="border-left-color:var(--green);">
+          <div class="callout-label">Unfamiliar Transfer Puzzle</div>
+          <p style="margin:0 0 8px;font-family:var(--font-serif);font-size:16px;">${esc(tr.scenario)}</p>
+          <p style="margin:0;font-weight:700;">Question: ${esc(tr.question)}</p>
+          <details style="margin-top:12px;">
+            <summary style="cursor:pointer;font-family:var(--font-cond);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--rust-dark);">Reveal Rubric Anchors (Strong / Partial / Misconception)</summary>
+            <div style="margin-top:10px;display:grid;gap:8px;">
+              <div class="callout callout-green" style="margin:0;"><div class="callout-label">Strong</div><p style="margin:0;font-size:14px;">${esc(rb.strong)}</p></div>
+              <div class="callout" style="margin:0;"><div class="callout-label">Partial</div><p style="margin:0;font-size:14px;">${esc(rb.partial)}</p></div>
+              <div class="callout callout-rust" style="margin:0;"><div class="callout-label">Misconception</div><p style="margin:0;font-size:14px;">${esc(rb.misconception)}</p></div>
+            </div>
+          </details>
+        </div>
+      `;
+    } else if (state.activeTab === 'layer3') {
+      const lab = t.lab;
+      const metricsHtml = lab ? Object.entries(lab.metrics || {}).map(([k, v]) => `
+        <div class="metric-chip">
+          <div class="metric-val">${esc(v)}</div>
+          <div class="metric-key">${esc(k)}</div>
+        </div>`).join('') : '';
+      panelHtml = `
+        <h3 style="font-family:var(--font-cond);text-transform:uppercase;letter-spacing:0.08em;font-size:14px;margin:0 0 10px;">Anchored Technical Terms</h3>
+        <div class="term-list">
+          ${(t.precise_terms || []).map(pt => `<div class="term-card"><div class="term-name">${esc(pt.term)}</div><div class="term-anchor">Plain anchor: ${esc(pt.plain_anchor)}</div></div>`).join('')}
+        </div>
+        <div class="callout">
+          <div class="callout-label">Evidence Pin &amp; Provenance</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <span class="badge badge-mono">source: ${esc(ev.source)}</span>
+            <span class="badge badge-mono">scope: ${esc(ev.inspection_scope)}</span>
+            <span class="badge badge-mono">sha256: ${esc((ev.source_sha256 || '').slice(0, 16))}…</span>
+          </div>
+          <ul style="margin:6px 0 10px 18px;padding:0;font-size:14px;">
+            ${(ev.source_spans || []).map(s => `<li>${esc(s)}</li>`).join('')}
+          </ul>
+          <p style="margin:0 0 6px;font-size:14px;"><strong>Evidence Boundaries:</strong> ${esc(ev.evidence_boundaries)}</p>
+          <p style="margin:0;font-size:14px;color:var(--muted);"><strong>What Proof Does Not Establish:</strong> ${esc(ev.what_proof_does_not_establish)}</p>
+        </div>
+        ${lab ? `<div class="lab-panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+            <span class="badge badge-green">Zero-GPU Verification Lab · ${esc(lab.lab_id)}</span>
+            <span class="badge badge-rust">${esc(lab.fundamental_limit)}</span>
+          </div>
+          <h4 style="font-family:var(--font-serif);margin:8px 0 6px;">${esc(lab.topic)}</h4>
+          <p style="margin:0 0 10px;font-size:14px;">${esc(lab.takeaway)}</p>
+          <div class="metrics-grid">${metricsHtml}</div>
+        </div>` : ''}
+      `;
+    } else {
+      panelHtml = `
+        <div class="ladder">
+          <div class="rung">
+            <div class="rung-num">1</div>
+            <div class="rung-body">
+              <div class="rung-head"><span class="rung-label">What Changed</span></div>
+              <p class="rung-text">${esc(wl.what_changed)}</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-num">2</div>
+            <div class="rung-body">
+              <div class="rung-head"><span class="rung-label">Why It Helps (Causal Mechanism)</span></div>
+              <p class="rung-text">${esc(wl.why_it_helps)}</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-num">3</div>
+            <div class="rung-body">
+              <div class="rung-head">
+                <span class="rung-label">Why That Matters (Fundamental Limit)</span>
+                <span class="badge badge-rust">${esc(limObj.label)} · ${esc(lim)}</span>
+              </div>
+              <p class="rung-text">${esc(wl.why_that_matters)}</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-num">4</div>
+            <div class="rung-body">
+              <div class="rung-head"><span class="rung-label">Simple Everyday Picture</span></div>
+              <p class="rung-text">${esc(wl.simple_picture)}</p>
+            </div>
+          </div>
+          <div class="rung rung-5">
+            <div class="rung-num">5</div>
+            <div class="rung-body" style="border-color:var(--rust);background:var(--rust-soft);">
+              <div class="rung-head"><span class="rung-label">Disproof Test (Falsifier)</span></div>
+              <p class="rung-text">${esc(wl.disproof_test)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    sheet.innerHTML = `
+      <div class="detail-meta">
+        <span class="badge">Theme ${esc(t.num)} / ${DATA.themes.length}</span>
+        <span class="badge badge-rust">${esc(limObj.label)}</span>
+        <span class="badge badge-mono">${esc(t.revision_data?.review_status || 'draft_awaiting_meaning_review')} · claims_allowed: false</span>
+        <button type="button" class="pin-btn ${pinned ? 'pinned' : ''}" style="margin-left:auto;" onclick="togglePin('${t.slug}')">${pinned ? 'Pinned in Queue ★' : '+ Pin to Queue'}</button>
+      </div>
+      <h2 class="detail-title">${esc(t.title)}</h2>
+      <p class="detail-purpose">${esc(t.question_and_purpose)}</p>
+      <div class="tabs-bar" role="tablist" aria-label="Theme detail views">
+        ${tabs.map(([id, label]) => `<button type="button" class="tab-btn" role="tab" aria-selected="${state.activeTab === id}" data-tab="${id}">${label}</button>`).join('')}
+      </div>
+      <div class="tab-panel" role="tabpanel">${panelHtml}</div>
+    `;
+
+    const tabBtns = Array.from(sheet.querySelectorAll('[role="tab"]'));
+    tabBtns.forEach((btn, i) => {
+      btn.onclick = () => { state.activeTab = btn.dataset.tab; renderDetail(); };
+      btn.onkeydown = (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); const n = tabBtns[(i + 1) % tabBtns.length]; state.activeTab = n.dataset.tab; renderDetail(); sheet.querySelector(`[data-tab="${n.dataset.tab}"]`).focus(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); const p = tabBtns[(i - 1 + tabBtns.length) % tabBtns.length]; state.activeTab = p.dataset.tab; renderDetail(); sheet.querySelector(`[data-tab="${p.dataset.tab}"]`).focus(); }
+      };
+    });
+  }
+
+  function renderLedger() {
+    const q = (document.getElementById('ledgerSearch').value || '').toLowerCase().trim();
+    const lim = document.getElementById('ledgerLimitFilter').value;
+    const inst = document.getElementById('ledgerInstFilter').value;
+    const rows = DATA.ledger.filter(p => {
+      if (lim !== 'all' && p.fundamental_limit !== lim) return false;
+      if (inst !== 'all' && p.institution_type !== inst) return false;
+      if (q) {
+        const hay = `${p.title} ${p.theme} ${p.subtheme} ${p.what_changed} ${p.measured_delta} ${p.where_it_breaks}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    document.getElementById('ledgerBody').innerHTML = rows.map(p => {
+      const lObj = LIMIT_MAP[p.fundamental_limit] || { label: p.fundamental_limit };
+      return `<tr>
+        <td>
+          <strong>${esc(p.title)}</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(p.theme)} · ${esc(p.subtheme)}</div>
+          <span class="sha-chip" title="${esc(p.source_path)} · SHA-256: ${esc(p.source_sha256)}">sha256:${esc((p.source_sha256 || '').slice(0, 12))}</span>
+        </td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;">
+            <span class="badge badge-rust">${esc(lObj.label)}</span>
+            <span class="badge">${esc(p.institution_type)}</span>
+          </div>
+        </td>
+        <td>${esc(p.what_changed)}</td>
+        <td>${esc(p.measured_delta)}</td>
+        <td>${esc(p.where_it_breaks)}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No ledger entries match this filter.</td></tr>`;
+  }
+
+  function renderNotebookLM() {
+    const grid = document.getElementById('nlmGrid');
+    const kindLabels = {
+      clean_writeup: 'Clean Writeup (.md)',
+      notebooklm_source: 'NotebookLM Source (.md)',
+      podcast_prompt: 'Podcast Prompt (.txt)',
+    };
+    grid.innerHTML = DATA.themes.map(t => `
+      <div class="nlm-card">
+        <div class="theme-num">Theme ${esc(t.num)} · ${(t.notebooklm || []).length} files</div>
+        <h4>${esc(t.short_label)}</h4>
+        <ul class="nlm-file-list">
+          ${(t.notebooklm || []).map(f => `<li>
+            <span title="${esc(f.rel_path)}">${esc(kindLabels[f.kind] || f.filename)}</span>
+            <span class="badge-mono" style="padding:1px 5px;border-radius:3px;">${(f.bytes / 1024).toFixed(1)} KB</span>
+          </li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+  }
+
+  /* ─── ⌘K Search Index ─── */
+  const SEARCH_ITEMS = [
+    ...DATA.themes.map(t => ({
+      type: 'Theme ' + t.num,
+      title: t.title,
+      snip: t.layer_1_plain_answer.slice(0, 110) + '…',
+      hay: `${t.title} ${t.short_label} ${t.layer_1_plain_answer} ${(t.everyday_words||[]).join(' ')} ${t.why_ladder?.fundamental_limit}`.toLowerCase(),
+      action: () => selectTheme(t.slug, 'layer1'),
+    })),
+    ...DATA.ledger.map(p => ({
+      type: 'Ledger · ' + p.institution_type,
+      title: p.title,
+      snip: p.what_changed.slice(0, 110) + '…',
+      hay: `${p.title} ${p.theme} ${p.what_changed} ${p.measured_delta} ${p.where_it_breaks} ${p.fundamental_limit}`.toLowerCase(),
+      action: () => {
+        document.getElementById('ledgerSearch').value = p.title.slice(0, 24);
+        renderLedger();
+        document.getElementById('ledger').scrollIntoView({ behavior: 'smooth' });
+      },
+    })),
+    ...DATA.labs.map((l, idx) => ({
+      type: 'Zero-GPU Lab',
+      title: l.topic,
+      snip: l.takeaway.slice(0, 110) + '…',
+      hay: `${l.lab_id} ${l.topic} ${l.takeaway} ${l.fundamental_limit}`.toLowerCase(),
+      action: () => selectTheme(DATA.themes[idx]?.slug || DATA.themes[0].slug, 'layer3'),
+    })),
+  ];
+
+  let currentHits = [];
+  function openSearch() {
+    document.getElementById('searchModal').classList.add('open');
+    const inp = document.getElementById('searchInput');
+    inp.value = '';
+    renderSearchHits('');
+    setTimeout(() => inp.focus(), 10);
+  }
+  function closeSearch() {
+    document.getElementById('searchModal').classList.remove('open');
+  }
+  function renderSearchHits(q) {
+    const norm = q.toLowerCase().trim();
+    currentHits = norm ? SEARCH_ITEMS.filter(it => it.hay.includes(norm)).slice(0, 14) : SEARCH_ITEMS.slice(0, 10);
+    state.searchIdx = 0;
+    const box = document.getElementById('searchResults');
+    if (!currentHits.length) {
+      box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);">No matches for "${esc(q)}".</div>`;
+      return;
+    }
+    box.innerHTML = currentHits.map((h, i) => `
+      <button type="button" class="search-hit ${i === state.searchIdx ? 'selected' : ''}" data-hit="${i}">
+        <span class="search-hit-meta">${esc(h.type)}</span>
+        <span class="search-hit-title">${esc(h.title)}</span>
+        <span class="search-hit-snip">${esc(h.snip)}</span>
+      </button>`).join('');
+    box.querySelectorAll('.search-hit').forEach(btn => {
+      btn.onclick = () => { const hit = currentHits[Number(btn.dataset.hit)]; closeSearch(); hit.action(); };
+    });
+  }
+
+  
+/* ─── Deterministic Lab-08 Sim-to-Real 50 Hz / 500 Hz Joint Physics Toy ─── */
+function runJointSim(mode, friction, mass, delayMs, kp, kd) {
+  const dtPhys = 0.002; // 500 Hz physics
+  const substeps = 10;  // 50 Hz policy (20 ms per tick)
+  const nPolicySteps = 120;
+  const delaySubsteps = Math.round(delayMs / 2);
+  let q = 0.0, qd = 0.0, sqErr = 0.0, fell = false;
+  const cmdBuf = new Array(delaySubsteps + 1).fill(0.0);
+  const traceRef = [], traceQ = [];
+
+  for (let step = 0; step < nPolicySteps; step++) {
+    const tPol = step * 0.02;
+    const qRef = 0.6 * Math.sin(2.5 * tPol);
+    const qdRef = 0.6 * 2.5 * Math.cos(2.5 * tPol);
+    const cmd = mode === 'pd'
+      ? (qRef + 0.08 * qdRef)
+      : (18.0 * (qRef - q) - 1.5 * qd);
+
+    for (let s = 0; s < substeps; s++) {
+      cmdBuf.push(cmd);
+      const activeCmd = cmdBuf.shift();
+      let tau = mode === 'pd' ? (kp * (activeCmd - q) - kd * qd) : activeCmd;
+      tau = Math.max(-25.0, Math.min(25.0, tau));
+      const qdd = (tau - friction * qd - 2.0 * Math.sin(q)) / mass;
+      qd += qdd * dtPhys;
+      q += qd * dtPhys;
+      if (Math.abs(q) > 2.2) fell = true;
+    }
+    sqErr += (q - qRef) * (q - qRef);
+    if (step % 2 === 0) {
+      traceRef.push(qRef);
+      traceQ.push(Math.max(-2.2, Math.min(2.2, q)));
+    }
+  }
+  const rmse = fell ? 1.5 : Math.sqrt(sqErr / nPolicySteps);
+  return { rmse: Number(rmse.toFixed(4)), fell, traceRef, traceQ };
+}
+
+function initSim2RealToy(rootEl) {
+  if (!rootEl) return;
+  const sFric = rootEl.querySelector('[data-slider="friction"]');
+  const sDelay = rootEl.querySelector('[data-slider="delay"]');
+  const sEnvs = rootEl.querySelector('[data-slider="envs"]');
+  const vFric = rootEl.querySelector('[data-val="friction"]');
+  const vDelay = rootEl.querySelector('[data-val="delay"]');
+  const vEnvs = rootEl.querySelector('[data-val="envs"]');
+  const needle = rootEl.querySelector('[data-gauge-needle]');
+  const gaugeScore = rootEl.querySelector('[data-gauge-score]');
+  const tripBox = rootEl.querySelector('[data-trip-banner]');
+  const metricsOut = rootEl.querySelector('[data-toy-metrics]');
+  const traceSvg = rootEl.querySelector('[data-trace-svg]');
+
+  function update() {
+    const friction = parseFloat(sFric.value);
+    const delayMs = parseInt(sDelay.value, 10);
+    const envsPow = parseInt(sEnvs.value, 10); // 4..12 => 16..4096
+    const parallelEnvs = Math.pow(2, envsPow);
+
+    vFric.textContent = friction.toFixed(2) + ' (nominal 0.60)';
+    vDelay.textContent = delayMs + ' ms';
+    vEnvs.textContent = parallelEnvs.toLocaleString() + ' envs';
+
+    // Domain randomization gain calibration improves smoothly with log2(parallelEnvs)
+    const drFrac = (envsPow - 4) / 8; // 0..1
+    const kp = 30.0 + 14.0 * drFrac;
+    const kd = 4.6 + 1.8 * drFrac;
+    const mass = 1.0 + Math.abs(0.6 - friction) * 1.25;
+
+    const rawRes = runJointSim('raw', friction, mass, delayMs, kp, kd);
+    const pdRes = runJointSim('pd', friction, mass, delayMs, kp, kd);
+
+    // Risk index 0..100 based on PD+DR RMSE vs disproof threshold (0.30 rad)
+    const risk = Math.min(100, Math.round((pdRes.rmse / 0.45) * 100));
+    const angle = -90 + (risk / 100) * 180;
+    needle.setAttribute('transform', `rotate(${angle.toFixed(1)} 110 105)`);
+    gaugeScore.textContent = `Risk ${risk}% · RMSE ${pdRes.rmse.toFixed(3)}`;
+
+    if (pdRes.fell || pdRes.rmse >= 0.30) {
+      tripBox.className = 'trip-banner trip-fail';
+      tripBox.textContent = 'DISPROOF THRESHOLD TRIPPED — Sim-to-Real PD Boundary Breached (RMSE ≥ 0.30)';
+    } else if (pdRes.rmse >= 0.20) {
+      tripBox.className = 'trip-banner trip-warn';
+      tripBox.textContent = 'CAUTION ZONE — Latency / Friction Shift Approaching Disproof Wall';
+    } else {
+      tripBox.className = 'trip-banner trip-safe';
+      tripBox.textContent = 'WITHIN BOUNDARY — 500 Hz PD + DR Absorbs Shift (RMSE < 0.20)';
+    }
+
+    metricsOut.innerHTML = `
+      <div class="metric-chip">
+        <div class="metric-val">${pdRes.fell ? 'FELL' : pdRes.rmse.toFixed(4)}</div>
+        <div class="metric-key">500 Hz PD + DR RMSE (rad)</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">${rawRes.fell ? 'FELL' : rawRes.rmse.toFixed(4)}</div>
+        <div class="metric-key">50 Hz Raw Torque RMSE (rad)</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">Kp=${kp.toFixed(1)} / Kd=${kd.toFixed(1)}</div>
+        <div class="metric-key">DR Calibrated Gains</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">${mass.toFixed(2)} kg</div>
+        <div class="metric-key">Coupled Mass Shift</div>
+      </div>
+    `;
+
+    // Render SVG trajectory sparkline
+    const W = 420, H = 130, pad = 14;
+    const n = pdRes.traceRef.length;
+    const toPath = (arr) => arr.map((v, i) => {
+      const x = pad + (i / (n - 1)) * (W - 2 * pad);
+      const y = H / 2 - (v / 1.4) * (H / 2 - pad);
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${Math.max(6, Math.min(H - 6, y)).toFixed(1)}`;
+    }).join(' ');
+
+    traceSvg.innerHTML = `
+      <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="#c9c0b1" stroke-dasharray="4 4" />
+      <path d="${toPath(rawRes.traceQ)}" fill="none" stroke="#c8522a" stroke-width="1.8" stroke-opacity="0.7" />
+      <path d="${toPath(pdRes.traceRef)}" fill="none" stroke="#8f7d69" stroke-width="1.5" stroke-dasharray="3 3" />
+      <path d="${toPath(pdRes.traceQ)}" fill="none" stroke="#456657" stroke-width="2.4" />
+    `;
+  }
+
+  [sFric, sDelay, sEnvs].forEach(el => el.addEventListener('input', update));
+  update();
+}
+
+
+  // Init
+  const limSel = document.getElementById('ledgerLimitFilter');
+  DATA.limits.forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l.id;
+    opt.textContent = l.label + ' (' + l.id + ')';
+    limSel.appendChild(opt);
+  });
+
+  document.getElementById('ledgerSearch').addEventListener('input', renderLedger);
+  document.getElementById('ledgerLimitFilter').addEventListener('change', renderLedger);
+  document.getElementById('ledgerInstFilter').addEventListener('change', renderLedger);
+  document.getElementById('openSearchBtn').onclick = openSearch;
+  document.getElementById('closeSearchBtn').onclick = closeSearch;
+  document.getElementById('printBtn').onclick = () => window.print();
+  document.getElementById('toggleQueueBtn').onclick = () => { state.queueOpen = !state.queueOpen; renderQueueDrawer(); };
+  document.getElementById('searchModal').onclick = (e) => { if (e.target.id === 'searchModal') closeSearch(); };
+  document.getElementById('searchInput').addEventListener('input', (e) => renderSearchHits(e.target.value));
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === 'Escape') {
+      closeSearch();
+    } else if (document.getElementById('searchModal').classList.contains('open')) {
+      if (e.key === 'ArrowDown' && currentHits.length) {
+        e.preventDefault();
+        state.searchIdx = (state.searchIdx + 1) % currentHits.length;
+        document.querySelectorAll('.search-hit').forEach((el, i) => el.classList.toggle('selected', i === state.searchIdx));
+      } else if (e.key === 'ArrowUp' && currentHits.length) {
+        e.preventDefault();
+        state.searchIdx = (state.searchIdx - 1 + currentHits.length) % currentHits.length;
+        document.querySelectorAll('.search-hit').forEach((el, i) => el.classList.toggle('selected', i === state.searchIdx));
+      } else if (e.key === 'Enter' && currentHits[state.searchIdx]) {
+        e.preventDefault();
+        const hit = currentHits[state.searchIdx];
+        closeSearch();
+        hit.action();
+      }
+    }
+  });
+
+  saveQueue();
+  renderLimitsBar();
+  renderRail();
+  renderDetail();
+  renderLedger();
+  renderNotebookLM();
+  initSim2RealToy(document.getElementById('sim2realToy'));
+  </script>
+</body>
+</html>

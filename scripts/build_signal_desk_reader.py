@@ -1576,7 +1576,7 @@ def build_index_html(data: Dict[str, Any]) -> str:
       </div>
     </div>
     <div class="wrap masthead-main">
-      <a class="brand" href="index.html">
+      <a class="brand" href="earlier-index.html">
         <span class="brand-kicker">NVIDIA Research · RL for Real (14 Lectures)</span>
         <span class="brand-title">Signal Desk Studio Reader</span>
       </a>
@@ -2327,12 +2327,12 @@ def build_learn_html(data: Dict[str, Any]) -> str:
       </div>
     </div>
     <div class="wrap masthead-main">
-      <a class="brand" href="index.html">
+      <a class="brand" href="earlier-index.html">
         <span class="brand-kicker">NVIDIA Research · RL for Real</span>
         <span class="brand-title">Transfer-Puzzle Practice Deck</span>
       </a>
       <nav class="nav-actions" aria-label="Workbench navigation">
-        <a class="btn" href="index.html">← Back to Reader</a>
+        <a class="btn" href="earlier-index.html">← Back to Reader</a>
         <button type="button" class="btn" id="resetProgressBtn">Reset Grades</button>
       </nav>
     </div>
@@ -2427,7 +2427,7 @@ def build_learn_html(data: Dict[str, Any]) -> str:
   <footer class="footer">
     <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
       <span><strong>Signal Desk Studio</strong> · Active Learning Workbench · <code>{gov['review_status']}</code> · <code>claims_allowed: false</code></span>
-      <a href="index.html">← Return to Course Reader</a>
+      <a href="earlier-index.html">← Return to Course Reader</a>
     </div>
   </footer>
 

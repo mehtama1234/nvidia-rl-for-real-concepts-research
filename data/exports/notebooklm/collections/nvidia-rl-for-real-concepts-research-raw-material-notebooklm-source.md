@@ -1,6 +1,6 @@
 # nvidia-rl-for-real-concepts-research — Collection: raw-material
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 23
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 23
 
 ## Source: `raw-material/auto-ingested/01.txt`
 

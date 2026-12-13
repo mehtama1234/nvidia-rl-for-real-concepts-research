@@ -1,6 +1,6 @@
 # nvidia-rl-for-real-concepts-research — Collection: research-deep-surveys
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 8
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 8
 
 ## Source: `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md`
 

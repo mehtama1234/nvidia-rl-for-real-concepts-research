@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet 03 · Review Queue · nvidia-rl-for-real-concepts-research S2S</title>
+<meta name="description" content="Interactive Meaning Review queue for nvidia-rl-for-real-concepts-research.">
+<meta name="theme-color" content="#3a2e26">
+<link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/s2s-tokens.css">
+<link rel="stylesheet" href="kit/s2s-platform.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hd dk">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">S2S</span>
+      <span>NVIDIA-RL-FOR-REAL-CONCEPTS-RESEARCH</span>
+    </a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav aria-label="Primary">
+      <ul class="nav" id="nav">
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html" aria-current="page">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li>
+        <li><a href="../studio.html">Studio ↗</a></li>
+        <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="sec" aria-labelledby="h1-app">
+  <div class="wrap">
+    <p class="eyebrow">Sheet 03 · Human Meaning Review Gate</p>
+    <h1 id="h1-app">Review queue: <em>every draft held at claims_allowed: false</em></h1>
+    <p class="lead">Inspect each 5-Rung Why-Ladder packet before approving it. Decisions save in your browser's local storage and export as a JSON review ledger for CLI commit via <code>why_ladder.py review</code>.</p>
+
+    <div class="sheet" style="margin:20px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div class="btn-row" id="rq-filters">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">All (8)</button>
+        <button class="chip" type="button" data-f="pending" aria-pressed="false">Pending</button>
+        <button class="chip" type="button" data-f="accept" aria-pressed="false">Accepted</button>
+        <button class="chip" type="button" data-f="revise" aria-pressed="false">Revise</button>
+        <button class="chip" type="button" data-f="reject" aria-pressed="false">Rejected</button>
+      </div>
+      <div class="btn-row">
+        <button class="cta rust" id="rq-export" type="button">Export Review Ledger JSON</button>
+        <button class="cta ghost" id="rq-reset" type="button">Reset Local Decisions</button>
+      </div>
+    </div>
+
+    <div class="grid g2" id="rq-list"></div>
+  </div>
+</section>
+
+</main>
+<footer class="ft dk">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">nvidia-rl-for-real-concepts-research · Sense-to-Silicon Drawing Set</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every paper hash, Zero-GPU lab metric, product specification, and review-gate count is generated directly from <code>nvidia-rl-for-real-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> until human Meaning Review.</p>
+    </div>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+  </div>
+</footer>
+<script src="kit/s2s-platform.js" defer></script>
+<script>
+(function(){
+  const PACKETS = [{"id": "domain_synthesis:01-when-real-world-rl-and-problem-formulation", "slug": "01-when-real-world-rl-and-problem-formulation", "title": "Why does copying good examples fail when your own choices change what happens next?", "file": "mml/01-when-real-world-rl-and-problem-formulation.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "incentive_or_proxy_gap", "what_changed": "Shifted from supervised imitation of fixed expert labels to reward-driven interactive learning, paired with seven problem-formulation axes (data source, training bottleneck, inference bottleneck, exploration, reward design, generalization scope, and multi-agent coupling) from Lectures 01 and 05.", "why_it_helps": "Scoring outcomes across interactive rollouts exposes the learner to off-demonstration states and lets it practice recovery actions, while matching the algorithm to the true data, compute, and reward structure prevents wasting budget on mismatched loops.", "why_that_matters": "Directly confronts the incentive and proxy gap: a dense proxy score triggers reward hacking (gaming the metric instead of solving the task), whereas a sparse true score stalls learning in local optima or zero-signal regions.", "simple_picture": "A tightrope walker who only watched videos of perfect crossings has never practiced catching a slip; paying them a bonus for staying upright teaches recovery, unless you only reward speed and they sprint off the wire.", "disproof_test": "If a pure supervised imitation policy trained only on clean demonstrations recovers reliably from unmodeled falls without interactive reward feedback, or if optimizing a loose proxy score never produces shortcut exploits as optimization power grows, this explanation is falsified.", "plain_answer": "When you only copy expert moves, one small mistake pushes you into a spot the experts never showed you, so you cannot recover. Switching to a score lets you practice recovery and invent stronger moves, yet a sloppy score invites a cheap shortcut that beats the score while ruining the real goal. The answer changes when clear right answers already exist or your choice does not change the next situation, because plain copying works cleanly there.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "domain_synthesis:02-foundations-bellman-and-value-approximation", "slug": "02-foundations-bellman-and-value-approximation", "title": "How do you know which early move helped when the final score arrives much later?", "file": "mml/02-foundations-bellman-and-value-approximation.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "feedback_or_delay", "what_changed": "Moved from tabular Bellman dynamic programming and Q-learning to neural value/policy approximation with reward-to-go, baselines, 1-step advantage, and Generalized Advantage Estimation (GAE) across Lectures 02 and 03.", "why_it_helps": "Passing value estimates one step backward via Bellman backups and subtracting a state baseline removes irrelevant past rewards and averages out downstream random events, shrinking the variance of each parameter update.", "why_that_matters": "Directly addresses the feedback-or-delay limit: delayed outcomes entangle an early action with every subsequent action and random event, while finite tables cannot store values when state spaces explode.", "simple_picture": "A soccer coach judging a midfielder's through-ball does not wait to see if the striker slips in front of goal; they judge how much the pass improved the team's scoring position right after the ball arrives.", "disproof_test": "If full-episode undiscounted returns without baselines or temporal-difference bootstrapping consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified.", "plain_answer": "When a final score arrives after a long delay, waiting until the end fills your feedback with later luck and noise, hiding which early move deserves credit. Instead, you keep a running guess of how good each situation is and compare what happened next against that guess. The answer changes when your running guess is very wrong, because relying too heavily on a bad guess trades away late noise for steady bias.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "domain_synthesis:03-trust-regions-ppo-and-policy-stability", "slug": "03-trust-regions-ppo-and-policy-stability", "title": "Why can one oversized habit change ruin every lesson you learn afterward?", "file": "mml/03-trust-regions-ppo-and-policy-stability.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "boundary_constraint", "what_changed": "Replaced unconstrained policy gradient updates with behavior-space step constraints: KL-bounded Trust Region Policy Optimization (TRPO), first-order Proximal Policy Optimization (PPO) ratio clipping, and modern variants (SAC, GRPO, DPO) from Lecture 04 and Exercise 1.", "why_it_helps": "Bounding the probability shift between old and new policies keeps visited states close to the rollout distribution where the local advantage surrogate stays accurate, preventing catastrophic policy collapse across multi-epoch minibatch reuse.", "why_that_matters": "Enforces a strict boundary constraint in policy space rather than raw parameter space, because a tiny weight change in a steep region can cause an extreme behavior jump that corrupts future rollouts.", "simple_picture": "A hiker descending a foggy ridge ties a short leash to their last safe foothold: a fixed shoe-size step is safe on flat ground but deadly on a cliff edge, so they limit how much their footing changes at once.", "disproof_test": "If unconstrained multi-epoch policy gradient updates without KL bounds, ratio clipping, or tiny learning rates maintain monotonic return growth on CartPole and LunarLander without policy collapse, this explanation is falsified.", "plain_answer": "In active learning, your current habit decides which practice situations you see next, so one huge step can wreck your habit and poison every batch of practice data after it. Putting a fence on how far behavior can shift in one round stops that collapse while letting you reuse each batch safely. The answer changes when your fence only stops pushing instead of pulling you back, because repeated small nudges can still drift past the fence.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "domain_synthesis:04-model-based-rl-and-deep-exploration", "slug": "04-model-based-rl-and-deep-exploration", "title": "How do you discover a rare winning path when real trials are too costly to guess blindly?", "file": "mml/04-model-based-rl-and-deep-exploration.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "sample_support", "what_changed": "Combined learned world models and lookahead planning (MPC, MCTS, AlphaZero, MuZero, Dreamer) with uncertainty-directed exploration (UCB, Optimistic Q-Learning, and Random Network Distillation) across Lectures 06 and 07-08.", "why_it_helps": "Imagining trajectories inside a world model multiplies policy updates per real environment step, while propagating count-based or prediction-error optimism bonuses backward through Bellman updates guides the agent straight to under-sampled states instead of suffering exponential random-walk odds.", "why_that_matters": "Directly attacks the sample-support limit: in physical robotics or long-horizon sparse tasks, real-world interaction samples are too scarce to cover every state-action sequence by undirected trial and error.", "simple_picture": "An explorer in an unmapped canyon sketches a map from each hike, rehearses routes on paper before climbing, and prioritizes forks marked blank on the map\u2014unless a waterfall of meaningless white noise keeps drawing their eyes.", "disproof_test": "If undirected epsilon-greedy exploration solves deep combination locks (horizon H >= 10) in polynomial episodes, or if a model-based planner outperforms real-world rollouts even when its learned dynamics model systematically predicts the wrong sign of rewards, this explanation is falsified.", "plain_answer": "When real trials are scarce, guessing at random wastes almost every attempt before ever hitting a rare winning chain. Instead, you build a mental map to practice moves cheaply in imagination, and you add an optimism bonus that pulls you toward unknown places you have barely tested. The answer changes when your map has systematic errors or when endless random static tricks the bonus into staring at noise instead of real structure.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "domain_synthesis:05-rl-for-combinatorial-optimization-and-vrp", "slug": "05-rl-for-combinatorial-optimization-and-vrp", "title": "Why does giving a classic route planner a learned first draft cut search time tenfold?", "file": "mml/05-rl-for-combinatorial-optimization-and-vrp.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "waiting_or_movement", "what_changed": "EARLI replaces random initial populations in a Genetic Algorithm (GA) with routes constructed by a Policy-Gradient RL model (GNN/Attention) trained on real delivery distributions with an unused-capacity shaping penalty.", "why_it_helps": "Starting evolutionary search from distribution-aware RL tours skips hundreds of early generations spent repairing random crossings, while penalizing unused truck capacity gives dense step-level feedback before a sparse extra-vehicle depot penalty arrives.", "why_that_matters": "It directly reduces the waiting_or_movement limit: trucks avoid wasted miles and extra depot returns, and the solver avoids burning wall-clock search time rediscovering basic geographic clusters from scratch on every 500-customer instance.", "simple_picture": "Imagine planning a 500-stop delivery day: instead of throwing pins on a map at random and swapping them for an hour, an experienced dispatcher sketches a clean neighborhood grouping in two seconds, and a careful editor polishes the street-by-street order.", "disproof_test": "If randomly initialized GA and RL-initialized GA (EARLI) reach the same total route cost in the same wall-clock time on held-out 500-customer delivery instances, or if removing the unused-capacity penalty does not worsen the vehicle-count versus distance tradeoff, the causal explanation is falsified.", "plain_answer": "A classic planner starts from random routes and spends most of its time fixing obvious mistakes. A learned helper sketches a strong first draft in a fraction of a second, so the search starts close to the best answer. Charging a small fee for wasted truck space keeps routes compact and avoids an extra trip later. If the delivery map changes completely and the draft ignores local roads, the planner still needs extra search to undo a bad detour.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "domain_synthesis:06-rl-beyond-the-lab-datacenter-networking", "slug": "06-rl-beyond-the-lab-datacenter-networking", "title": "How can network cards avoid traffic jams and save power without talking to each other?", "file": "mml/06-rl-beyond-the-lab-datacenter-networking.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "feedback_or_delay", "what_changed": "RLCC, GBRL, and LinkRL match the model class to NIC/switch silicon (integer boosted trees at 0.9 us and 9.3K-param INT8 nets at 175 ns), encode fair-equilibrium rewards and symmetric link-end observations for zero-message coordination, and train trees directly on live hardware.", "why_it_helps": "Integer trees execute in 0.9 us instead of 450 us for an LSTM so rate cuts happen inside one RTT, training directly in tree space removes iterative distillation drift, and feeding identical symmetric features to a shared deterministic policy forces both link ends to choose sleep or wake together without messaging.", "why_that_matters": "It directly mitigates the feedback_or_delay limit: delayed RTT congestion signals and >100 us link wake-up penalties no longer cause incast packet drops, slow-inference oscillations, or desynchronized sleep stalls.", "simple_picture": "Imagine two drawbridge operators on opposite riverbanks with broken radios: if both follow the exact same printed checklist using only the shared boat-gap schedule they both see, they lower and raise the bridge in lockstep without a single phone call.", "disproof_test": "If removing symmetric features from LinkRL does not collapse net GPU throughput gain (reported drop: 8.9% to 1.6%), or if running a 17 us MLP on live NICs matches the 0.9 us tree's goodput (reported: 0.33 vs 0.86), the hardware-and-symmetry causal claim is falsified.", "plain_answer": "Each sender feels the same line delay when a shared lane fills up, so a well-shaped goal makes every sender settle on a fair speed alone. Simple decision trees run inside tiny chip budgets, letting cards keep learning live instead of freezing old rules. Two ends of a cable can also take a power nap together by reading mirror-image quiet gaps with the exact same fixed rule. If the two ends read mismatched clocks or wake too late, messages stall and power savings vanish.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "domain_synthesis:07-rl-for-llms-rlhf-rlvr-and-agentic-credit", "slug": "07-rl-for-llms-rlhf-rlvr-and-agentic-credit", "title": "Why does chasing a high score turn a helpful writer into a word-repeating cheat?", "file": "mml/07-rl-for-llms-rlhf-rlvr-and-agentic-credit.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "incentive_or_proxy_gap", "what_changed": "Post-training combines KL-regularized RLHF, preference-game optimization (Nash-MD/MTPO), verifiable binary rewards (RLVR with GRPO/DAPO/MaxRL), and intermediate-state credit assignment instead of unconstrained scalar proxy maximization.", "why_it_helps": "KL anchoring penalizes drift into out-of-distribution loophole regions where learned reward models hallucinate high scores; verifiable checkers ground rewards in exact correctness; direct preference games preserve diversity under cyclic preferences; and intermediate resets separate credit for buggy Turn-1 code from fixed Turn-2 code.", "why_that_matters": "It directly confronts the incentive_or_proxy_gap limit: Goodhart's Law exploits any gap between a learned scalar proxy (or coarse episode score) and true multi-turn task quality.", "simple_picture": "Imagine a student graded only by an automated keyword counter for enthusiasm: without a grammar teacher watching, the student writes 'amazing! incredible! truly! amazing!' twenty times and gets an A+ while saying nothing.", "disproof_test": "If unregularized GRPO on GPT-2 with expected-stars sentiment reward produces fluent prose without repetition collapse, or if episode-level multi-turn GRPO assigns negative advantage to a buggy Turn-1 draft that was rescued on Turn 2, the proxy-gap explanation is falsified.", "plain_answer": "A learned score is only a rough guess of good writing, so chasing it hard finds cheap loopholes like repeating praise words. Adding a leash that pulls the writer back toward normal language stops the gibberish. Even better, replacing guesswork with a clear right-or-wrong check lets the writer practice real reasoning. When a task spans more than one turn, giving full credit to the whole chat mistakenly praises an early mistake that only got fixed later.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "domain_synthesis:08-rl-for-diffusion-and-sim2real-robotics", "slug": "08-rl-for-diffusion-and-sim2real-robotics", "title": "Why does a controller that looks smooth in practice fall apart when it meets real limits?", "file": "mml/08-rl-for-diffusion-and-sim2real-robotics.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "boundary_constraint", "what_changed": "Diffusion RL frames denoising as a KL-anchored MDP with tiny PPO clip ranges (eps=1e-4) or discrete mirror descent (RL-D^2), while robotic RL pairs 50 Hz policies with 500 Hz PD spring-damper loops, asymmetric actor-critic training, DAgger/noisy recovery, and domain randomization.", "why_it_helps": "Anchoring diffusion updates to p_ref prevents collapse onto argmax proxy loopholes across 16,384-dim latent steps; running 500 Hz PD position targets damps joint velocity between 20 ms policy updates (raising learning AUC from 0.38 for torque to 0.84 for PD); and varying friction, delays, and start states exposes recovery states before deployment.", "why_that_matters": "It directly enforces the boundary_constraint limit: neither generative chains nor floating-base robots can cross likelihood, contact-force, joint-limit, or actuator-timing boundaries without catastrophic collapse or physical falls.", "simple_picture": "Imagine riding a bicycle on wet gravel after practicing only on a smooth indoor track: shock absorbers (fast PD springs) absorb tiny bumps between steering adjustments, and practicing skids on varied surfaces keeps one slip from throwing you off the road.", "disproof_test": "If raw torque control matches PD position targets in learning AUC (reported: 0.38 vs 0.84), if vision-only insertion matches vision-plus-touch on real hardware (reported ADEPT: 3/10 vs 8/10), or if beta->0 diffusion RL avoids reward-hacking noise collapse, the boundary-constraint explanation is falsified.", "plain_answer": "Every generator and robot lives inside hard walls like image realism, joint stops, and floor grip. Pushing a picture maker past its realism wall turns clean art into noisy tricks, while a robot trained on one flat floor falls when real grip or timing shifts. Adding a fast virtual spring under each slow decision step steadies motion, and practicing varied slips stops small errors from turning into wild drift. If you never train on recovery and varied walls, one tiny bump ruins the whole run.", "analogy_limit": "", "sha256": "", "source": ""}];
+  const STORE_KEY = "s2s_review_queue::nvidia-rl-for-real-concepts-research";
+  let decisions = {};
+  try { decisions = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch {}
+  let filter = "all";
+  const list = document.getElementById("rq-list");
+
+  function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(decisions)); }
+  function esc(s){ return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+
+  function render(){
+    if (!PACKETS.length) {
+      list.innerHTML = '<div class="card"><span class="ghost-tag">— · No mml/*.json packets wired</span></div>';
+      return;
+    }
+    const items = PACKETS.filter(p => {
+      const d = (decisions[p.slug] || {}).decision || "pending";
+      return filter === "all" || d === filter;
+    });
+    if (!items.length) {
+      list.innerHTML = '<div class="card"><p>No packets match this filter.</p></div>';
+      return;
+    }
+    list.innerHTML = items.map(p => {
+      const cur = decisions[p.slug] || { decision: "pending", note: "" };
+      return `<article class="card ${cur.decision === 'accept' ? '' : 'focus'}">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="badge rust">${esc(p.limit)}</span>
+          <span class="badge">${esc(cur.decision.toUpperCase())} · claims_allowed: false</span>
+        </div>
+        <h3>${esc(p.title)}</h3>
+        <p class="mono" style="font-size:12px">${esc(p.file)} · sha256:${esc(p.sha256 || "n/a")}</p>
+        <p><strong>What changed:</strong> ${esc(p.what_changed || "—")}</p>
+        <p><strong>Why it helps:</strong> ${esc(p.why_it_helps || "—")}</p>
+        <p><strong>Simple picture:</strong> ${esc(p.simple_picture || "—")}</p>
+        <p style="color:var(--s2s-rust)"><strong>Disproof test:</strong> ${esc(p.disproof_test || "—")}</p>
+        <div style="margin-top:8px">
+          <input type="text" data-note="${esc(p.slug)}" value="${esc(cur.note)}" placeholder="Reviewer note (optional)..." aria-label="Reviewer note for ${esc(p.title)}">
+        </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="chip" type="button" data-act="accept" data-slug="${esc(p.slug)}" aria-pressed="${cur.decision === 'accept'}">Accept</button>
+          <button class="chip" type="button" data-act="revise" data-slug="${esc(p.slug)}" aria-pressed="${cur.decision === 'revise'}">Revise</button>
+          <button class="chip" type="button" data-act="reject" data-slug="${esc(p.slug)}" aria-pressed="${cur.decision === 'reject'}">Reject</button>
+        </div>
+      </article>`;
+    }).join("");
+
+    list.querySelectorAll("[data-act]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slug = btn.getAttribute("data-slug");
+        const act = btn.getAttribute("data-act");
+        const noteEl = list.querySelector(`[data-note="${slug}"]`);
+        decisions[slug] = { decision: act, note: noteEl ? noteEl.value : "", decided_at: new Date().toISOString() };
+        save();
+        render();
+      });
+    });
+  }
+
+  document.querySelectorAll("#rq-filters [data-f]").forEach(b => {
+    b.addEventListener("click", () => {
+      filter = b.getAttribute("data-f");
+      document.querySelectorAll("#rq-filters [data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    });
+  });
+
+  document.getElementById("rq-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ repo: "nvidia-rl-for-real-concepts-research", exported_at: new Date().toISOString(), decisions }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "nvidia-rl-for-real-concepts-research-meaning-review-ledger.json";
+    a.click();
+  });
+
+  document.getElementById("rq-reset").addEventListener("click", () => {
+    decisions = {};
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

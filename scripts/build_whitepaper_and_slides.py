@@ -11,11 +11,12 @@ import json
 import shutil
 from pathlib import Path
 
-from rl_course_content import PILLARS, SIX_LIMITS, SLIDE_SCRIPTS
+from rl_course_content import PILLARS, PLAIN_ENGLISH_20S, SIX_LIMITS, SLIDE_SCRIPTS
 from rl_illustrations import (
     ILLUSTRATIONS,
     build_all_charts,
     esc,
+    load_board_svgs,
     render_glyph,
 )
 
@@ -23,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SIGNAL_DESK_TOKENS = Path("/home/antigravity/mehtama1234/signal-desk-ui/src/tokens.css")
 
 SHARED_ART_CSS = """
-/* Signal Desk 2.5D Isometric & Chart Token Rules (zero raw hex colors) */
+/* Signal Desk Coffee & Cream 2.5D Board & Varied Chart Token Rules (zero raw hex colors) */
 .sd-glyph {
   width: 22px;
   height: 22px;
@@ -37,35 +38,70 @@ SHARED_ART_CSS = """
 .sd-g-r { stroke: var(--rust); }
 
 .sd-art,
-.sd-chart {
+.sd-chart,
+.sd-board-art {
   width: 100%;
   height: auto;
   display: block;
   background: var(--paper);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-research, 6px);
 }
+.sd-board-art { padding: 12px 14px; }
+.sd-board-art svg { display: block; width: 100%; height: auto; overflow: visible; color: var(--ink); }
+.sd-board-art .iso .f { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .ft { fill: var(--paper); }
+.sd-board-art .iso .fb { fill: var(--page); }
+.sd-board-art .iso .fa { fill: var(--sand); }
+.sd-board-art .iso .rs { fill: var(--rust); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .rs.rd { fill-opacity: 0.8; }
+.sd-board-art .iso .rs.rt { fill: var(--peach); fill-opacity: 1; }
+.sd-board-art .iso .ghost { fill: var(--paper); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linejoin: round; }
+.sd-board-art .iso .ink { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .inkl { fill: var(--espresso); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .peachf { fill: var(--peach); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.sd-board-art .iso .dl { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; stroke-linejoin: round; }
+.sd-board-art .iso .tr { fill: none; stroke: var(--rust); stroke-width: 3; stroke-dasharray: 1 8; stroke-linecap: round; stroke-linejoin: round; }
+.sd-board-art .iso .ld { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.sd-board-art .iso .ln, .sd-board-art .chart-svg .ln, .sd-board-art .sd-cu__chart .ln { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.sd-board-art .iso .lnr, .sd-board-art .chart-svg .ln2, .sd-board-art .sd-cu__chart .ln2 { fill: none; stroke: var(--rust); stroke-width: 2.6; stroke-dasharray: 8 5; stroke-linejoin: round; stroke-linecap: round; }
+.sd-board-art .chart-svg .gl, .sd-board-art .sd-cu__chart .gl { fill: none; stroke: var(--sand); stroke-width: 1; }
+.sd-board-art .chart-svg .zero, .sd-board-art .sd-cu__chart .zero { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 1 5; stroke-linecap: round; }
+.sd-board-art .chart-svg .ax, .sd-board-art .sd-cu__chart .ax { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.sd-board-art .chart-svg .ref, .sd-board-art .sd-cu__chart .ref, .sd-board-art .sd-cu__chart .dot { fill: var(--rust); stroke: var(--paper); stroke-width: 1.5; }
+.sd-board-art .chart-svg .now, .sd-board-art .sd-cu__chart .now { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.sd-board-art .iso .ahr { fill: var(--rust); }
+.sd-board-art .iso .trk { fill: var(--sand); }
+.sd-board-art .iso .barink { fill: var(--espresso); }
+.sd-board-art .iso .barrust { fill: var(--rust); }
+.sd-board-art .iso .sd-cu__axl { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.sd-board-art .iso text, .sd-board-art .chart-svg text, .sd-board-art .sd-cu__chart text { font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif); font-size: 16px; fill: var(--muted); }
+.sd-board-art .iso .nm { font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 19px; font-weight: 600; fill: var(--ink); }
+.sd-board-art .iso .lk, .sd-board-art .chart-svg .at, .sd-board-art .sd-cu__chart .at { font-weight: 600; font-size: 16px; fill: var(--ink); }
+.sd-board-art .iso .lb { font-size: 15px; fill: var(--muted); }
+.sd-board-art .iso .cl { font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 19px; font-weight: 600; fill: var(--rust-dark); }
+.sd-board-art .iso .cs, .sd-board-art .sd-cu__chart .rl { font-weight: 600; font-size: 15px; fill: var(--rust-dark); }
+.sd-board-art .iso .mv { font-family: var(--font-mono, monospace); font-size: 14px; fill: var(--ink); }
+.sd-board-art .iso .mvr { font-family: var(--font-mono, monospace); font-size: 14px; fill: var(--rust-dark); }
+.sd-board-art .iso .tk, .sd-board-art .chart-svg .tk, .sd-board-art .sd-cu__chart .tk { font-family: var(--font-mono, monospace); font-size: 14px; fill: var(--muted); }
+.sd-board-art .iso .m, .sd-board-art .chart-svg .tm, .sd-board-art .sd-cu__chart .tm { text-anchor: middle; }
+.sd-board-art .iso .e, .sd-board-art .chart-svg .te, .sd-board-art .sd-cu__chart .te { text-anchor: end; }
+.sd-board-art .chart-svg .ts, .sd-board-art .sd-cu__chart .ts { text-anchor: start; }
+
 .iso-slab { fill: var(--page); stroke: var(--line-strong); stroke-width: 1.2; }
-.iso-gap-floor { fill: var(--hold-wash); stroke: var(--hold); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.iso-gap-floor { fill: var(--sand); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .iso-top-sand { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; }
 .iso-left-sand { fill: var(--sand); stroke: var(--ink); stroke-width: 1.4; }
 .iso-right-sand { fill: var(--line); stroke: var(--ink); stroke-width: 1.4; }
 .iso-top-paper { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
 .iso-left-paper { fill: var(--page); stroke: var(--ink); stroke-width: 1.3; }
 .iso-right-paper { fill: var(--sand); stroke: var(--ink); stroke-width: 1.3; }
-.iso-top-peach { fill: var(--peach-soft); stroke: var(--ink); stroke-width: 1.4; }
-.iso-left-peach { fill: var(--peach); stroke: var(--ink); stroke-width: 1.4; }
-.iso-right-peach { fill: var(--line-strong); stroke: var(--ink); stroke-width: 1.4; }
 .iso-top-rust { fill: var(--rust); stroke: var(--ink); stroke-width: 1.4; }
 .iso-left-rust { fill: var(--rust-dark); stroke: var(--ink); stroke-width: 1.4; }
-.iso-right-rust { fill: var(--hold); stroke: var(--ink); stroke-width: 1.4; }
+.iso-right-rust { fill: var(--espresso); stroke: var(--ink); stroke-width: 1.4; }
 .iso-top-ink { fill: var(--muted); stroke: var(--ink); stroke-width: 1.4; }
 .iso-left-ink { fill: var(--espresso); stroke: var(--ink); stroke-width: 1.4; }
 .iso-right-ink { fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; }
-.iso-dash { stroke-dasharray: 4 3; }
-.iso-halo { fill: none; stroke: var(--rust); stroke-width: 2; stroke-dasharray: 5 4; }
-.iso-arrow-rust { fill: none; stroke: var(--rust); stroke-width: 2.4; stroke-linecap: round; }
-.iso-arrow-dash { fill: none; stroke: var(--hold); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
 
 .svg-kicker {
   font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif);
@@ -79,7 +115,7 @@ SHARED_ART_CSS = """
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  fill: var(--rust);
+  fill: var(--rust-dark);
 }
 .svg-lbl {
   font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif);
@@ -91,7 +127,7 @@ SHARED_ART_CSS = """
   font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif);
   font-size: 13px;
   font-weight: 600;
-  fill: var(--rust);
+  fill: var(--rust-dark);
 }
 .svg-sub {
   font-family: var(--font-body, 'Source Serif 4', Georgia, serif);
@@ -104,9 +140,23 @@ SHARED_ART_CSS = """
   fill: var(--muted);
 }
 .svg-divider { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
-.chart-track { fill: var(--sand); stroke: var(--line); stroke-width: 1; }
+.chart-track { fill: var(--page); stroke: var(--line); stroke-width: 1; }
 .chart-bar-ink { fill: var(--espresso); }
+.chart-bar-sand { fill: var(--sand); stroke: var(--line-strong); stroke-width: 1; }
 .chart-bar-rust { fill: var(--rust); }
+.ch-grid { stroke: var(--sand); stroke-width: 1; }
+.ch-axis { stroke: var(--ink); stroke-width: 1.4; }
+.ch-line-ink { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ch-line-muted { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+.ch-line-rust { fill: none; stroke: var(--rust); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ch-dash-ink { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.ch-dash-rust { stroke: var(--rust); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.ch-dot-ink { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
+.ch-dot-sand { fill: var(--sand); stroke: var(--ink); stroke-width: 1.6; }
+.ch-dot-rust { fill: var(--rust); stroke: var(--paper); stroke-width: 1.5; }
+.ch-safe-band { fill: var(--sand); }
+.ch-safe-ring { fill: var(--page); stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.ch-callout-box { fill: var(--page); stroke: var(--line-strong); stroke-width: 1.2; }
 """
 
 WHITEPAPER_CSS = SHARED_ART_CSS + """
@@ -247,8 +297,8 @@ a { color: var(--link); text-underline-offset: 3px; }
 .wp-article { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .wp-section {
   background: var(--paper);
-  border: 1.5px solid var(--line);
-  border-top: 3px solid var(--rust);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
   border-radius: var(--radius-research, 6px);
   padding: 26px 28px;
   display: flex;
@@ -277,7 +327,7 @@ a { color: var(--link); text-underline-offset: 3px; }
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line-strong);
   font-family: var(--font-label, sans-serif);
   font-size: 12.5px;
   font-weight: 600;
@@ -286,8 +336,8 @@ a { color: var(--link); text-underline-offset: 3px; }
   background: var(--page);
   color: var(--ink);
 }
-.wp-badge-rust { background: var(--rust); border-color: var(--rust); color: var(--on-rust); }
-.wp-badge-hold { background: var(--hold-wash); border-color: var(--hold); color: var(--ink); }
+.wp-badge-rust { background: var(--sand); border-color: var(--line-strong); color: var(--ink); }
+.wp-badge-hold { background: var(--sand); border-color: var(--line-strong); color: var(--ink); }
 
 .wp-words { display: flex; flex-wrap: wrap; gap: 6px; }
 .wp-box {
@@ -296,8 +346,13 @@ a { color: var(--link); text-underline-offset: 3px; }
   border-radius: var(--radius-research, 6px);
   padding: 14px 16px;
 }
-.wp-box-hold { background: var(--hold-wash); border-color: var(--hold); border-left: 4px solid var(--hold); }
-.wp-section .wp-kicker { color: var(--rust-dark); }
+.wp-box-plain {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--rust);
+}
+.wp-box-hold { background: var(--sand); border-color: var(--line-strong); border-left: 3px solid var(--ink); }
+.wp-section .wp-kicker { color: var(--muted); }
 .wp-box-lbl {
   display: block;
   font-family: var(--font-label, sans-serif);
@@ -305,7 +360,7 @@ a { color: var(--link); text-underline-offset: 3px; }
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--rust-dark);
+  color: var(--muted);
   margin-bottom: 6px;
 }
 .wp-box p { margin: 0 0 8px; }
@@ -347,8 +402,8 @@ a { color: var(--link); text-underline-offset: 3px; }
 .wp-mono { font-family: var(--font-mono, monospace); font-size: 12.5px; }
 .wp-concept-card {
   background: var(--page);
-  border: 1.5px solid var(--line);
-  border-top: 3px solid var(--rust);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
   border-radius: var(--radius-research, 6px);
   padding: 18px 20px;
   display: flex;
@@ -378,17 +433,17 @@ a { color: var(--link); text-underline-offset: 3px; }
 .wp-board-link {
   display: inline-flex;
   align-items: center;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: var(--radius-research, 6px);
-  border: 1.5px solid var(--rust);
-  background: var(--paper);
-  color: var(--rust-dark);
+  border: 1px solid var(--band);
+  background: var(--band);
+  color: var(--on-band);
   font-family: var(--font-label, sans-serif);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
-.wp-board-link:hover { background: var(--rust); color: var(--on-rust); }
+.wp-board-link:hover { background: var(--ink); border-color: var(--ink); color: var(--on-band); }
 .wp-footer {
   max-width: 1240px;
   margin: 0 auto 48px;
@@ -481,8 +536,8 @@ html, body {
 .dk-slide {
   display: none;
   background: var(--paper);
-  border: 2px solid var(--line-strong);
-  border-top: 5px solid var(--rust);
+  border: 1.5px solid var(--line-strong);
+  border-top: 3px solid var(--ink);
   border-radius: var(--radius-research, 6px);
   padding: 28px 34px 22px;
   min-height: 620px;
@@ -507,7 +562,7 @@ html, body {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--rust-dark);
+  color: var(--muted);
 }
 .dk-h1 {
   font-family: var(--font-display, 'Fraunces', Georgia, serif);
@@ -545,7 +600,7 @@ html, body {
 .dk-card {
   background: var(--page);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--rust);
+  border-left: 3px solid var(--ink);
   border-radius: var(--radius-research, 6px);
   padding: 12px 14px;
   display: flex;
@@ -560,7 +615,7 @@ html, body {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line-strong);
   background: var(--page);
   color: var(--ink);
   font-family: var(--font-label, sans-serif);
@@ -569,7 +624,7 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.dk-pill-rust { background: var(--rust); border-color: var(--rust); color: var(--on-rust); }
+.dk-pill-rust { background: var(--band); border-color: var(--band); color: var(--on-band); }
 .dk-foot {
   border-top: 1px solid var(--line);
   padding-top: 10px;
@@ -599,7 +654,7 @@ html, body {
   font-size: 13px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--rust);
+  color: var(--ink);
 }
 .dk-notes p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
 
@@ -813,6 +868,9 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
 
 
 def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_tokens: str | None = None) -> str:
+    board_svgs = load_board_svgs()
+    pillar_to_unit = {1: "u1", 2: "u2", 3: "u2", 4: "u3", 5: "u4", 6: "u4", 7: "u5", 8: "u6"}
+
     toc_items = [
         '<li><a href="#big-picture">Executive Big Picture (3 Lenses &amp; 6 Limits)</a></li>'
     ] + [
@@ -831,7 +889,22 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     pillar_sections = []
     for p in PILLARS:
         lab = labs[p["lab_id"]]
-        fig_title, fig_fn = ILLUSTRATIONS[p["key"]]
+        uk = pillar_to_unit[p["num"]]
+        u_art = board_svgs.get(uk, {})
+        # Alternate authentic Signal Desk Hero (2.5D) and Concept Diagram when two pillars share a unit
+        if p["num"] in (3, 6) and len(u_art.get("figs", [])) >= 3:
+            primary_art = u_art["figs"][2]["svg"]
+            primary_cap = u_art["figs"][2]["title"]
+        else:
+            primary_art = u_art.get("hero", "")
+            primary_cap = f"Signal Desk Board Hero ({uk.upper()}) — 2.5D architectural drawing in Coffee & Cream"
+        sci_fig = u_art["figs"][1] if len(u_art.get("figs", [])) >= 2 else None
+        sci_html = (
+            f'<figure class="wp-fig"><div class="sd-board-art">{sci_fig["svg"]}</div>'
+            f'<figcaption><b>Signal Desk Board Graph ({uk.upper()}):</b> {esc(sci_fig["title"])} — {esc(sci_fig["caption"])}</figcaption></figure>'
+            if sci_fig
+            else ""
+        )
         words_html = "".join(f'<span class="wp-badge">{esc(w)}</span>' for w in p["everyday_words"])
         whys_html = "".join(f"<li>{esc(w)}</li>" for w in p["five_whys"])
         metric_rows = "".join(
@@ -850,21 +923,26 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
       <h2 class="wp-h2">{esc(p['title'])}</h2>
     </div>
     <div class="wp-actions">
-      <span class="wp-badge wp-badge-rust">{render_glyph(p['glyph'])} {esc(p['limit_label'])}</span>
+      <span class="wp-badge">{render_glyph(p['glyph'])} {esc(p['limit_label'])}</span>
       <span class="wp-badge">{render_glyph(p['glyph2'])} Lab 0{p['num']}</span>
     </div>
   </div>
 
+  <div class="wp-box wp-box-plain">
+    <span class="wp-box-lbl">In 20 Seconds (Plain English · Zero Jargon)</span>
+    <p>{esc(PLAIN_ENGLISH_20S[p['num']])}</p>
+  </div>
+
   <div class="wp-box">
-    <span class="wp-box-lbl">Plain-Language Core Question &amp; Everyday Answer</span>
+    <span class="wp-box-lbl">Core Question &amp; Everyday Answer</span>
     <p><b>{esc(p['core_question'])}</b></p>
     <p>{esc(p['plain_answer'])}</p>
     <div class="wp-words">{words_html}</div>
   </div>
 
   <figure class="wp-fig">
-    {fig_fn()}
-    <figcaption><b>2.5D Isometric Figure {p['num']}:</b> {esc(fig_title)} — drawn strictly on Signal Desk archival tokens.</figcaption>
+    <div class="sd-board-art">{primary_art}</div>
+    <figcaption><b>2.5D Signal Desk Board Visual {p['num']}:</b> {esc(primary_cap)}.</figcaption>
   </figure>
 
   <div class="wp-grid-2">
@@ -907,8 +985,9 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
 
   <figure class="wp-fig">
     {charts[p['key']]}
-    <figcaption><b>Verified Lab Chart {p['num']}:</b> {esc(lab['takeaway'])}</figcaption>
+    <figcaption><b>Verified Lab Visual {p['num']}:</b> {esc(lab['takeaway'])}</figcaption>
   </figure>
+  {sci_html}
 
   <div class="wp-grid-2">
     <div class="wp-table-wrap" tabindex="0">
@@ -945,11 +1024,21 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     concepts_path = REPO_ROOT / "data" / "exports" / "course-16-concepts.json"
     if concepts_path.exists():
         for idx, c in enumerate(json.loads(concepts_path.read_text("utf-8")), 1):
-            unit_no = str(c.get("unit", "u1")).lstrip("u")
+            uk = str(c.get("unit", "u1"))
+            unit_no = uk.lstrip("u")
             wl = c.get("whyLadder") or {}
             lim = c.get("limit") or {}
             we = c.get("workedExample") or {}
             we_txt = we.get("text", "") if isinstance(we, dict) else str(we)
+            # Pair each concept with its authentic Signal Desk UI board diagram (odd -> figs[0], even -> figs[2])
+            u_figs = board_svgs.get(uk, {}).get("figs", [])
+            c_fig = u_figs[0] if (idx % 2 == 1 and len(u_figs) >= 1) else (u_figs[2] if len(u_figs) >= 3 else None)
+            c_fig_html = (
+                f'<figure class="wp-fig"><div class="sd-board-art">{c_fig["svg"]}</div>'
+                f'<figcaption><b>Signal Desk Concept Diagram (Unit {unit_no}):</b> {esc(c_fig["title"])} — {esc(c_fig["caption"])}</figcaption></figure>'
+                if c_fig
+                else ""
+            )
             board_btn = (
                 ""
                 if inline_tokens is not None
@@ -973,6 +1062,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     {board_btn}
   </div>
   <p><b>Plain everyday answer:</b> {esc(c.get('plainAnswer', ''))}</p>
+  {c_fig_html}
   <div class="wp-grid-2">
     <div class="wp-box"><span class="wp-box-lbl">Causal Mechanism &amp; Step-by-Step</span><p>{esc(c.get('mechanism', ''))}</p><ol class="wp-whys">{steps_li}</ol></div>
     <div class="wp-box"><span class="wp-box-lbl">Why-Ladder, Everyday Picture &amp; Common Mistake</span>
@@ -1250,25 +1340,33 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         )
     )
 
-    # Slide 4: Pillar 1A (2.5D)
+    board_svgs = load_board_svgs()
+    def board_hero(uk: str) -> str:
+        return f'<div class="sd-board-art">{board_svgs.get(uk, {}).get("hero", "")}</div>'
+    def board_fig(uk: str, idx: int) -> str:
+        figs = board_svgs.get(uk, {}).get("figs", [])
+        svg = figs[idx]["svg"] if idx < len(figs) else ""
+        return f'<div class="sd-board-art">{svg}</div>'
+
+    # Slide 4: Pillar 1A (Authentic Signal Desk Unit 1 2.5D Board Hero)
     p1 = p_by_num[1]
     slides_html.append(
         slide_shell(
             3,
             pillar_slide_body(
                 p1,
-                ILLUSTRATIONS["p1"][1](),
+                board_hero("u1"),
                 [
-                    "Clean recordings teach expert states only—one small mistake leaves demo support.",
-                    "Lab 01: Copy-only survival drops to 24.25%; interactive RL practices recovery to 97.5%.",
-                    "When NOT to use RL: plate reading, car following distance, or pure prediction.",
+                    "Copying clean expert videos teaches only the middle of the lane—one small slip leaves the learner lost.",
+                    "Lab 01: Copy-only survival collapses to 24.25%; letting the learner practice recovery lifts survival to 97.5%.",
+                    "Skip RL whenever exact right labels already exist (license-plate reading, simple safety rules, pure forecasting).",
                 ],
             ),
             p1["sources"],
         )
     )
 
-    # Slide 5: Pillar 1B (Chart)
+    # Slide 5: Pillar 1B (Varied Slope + Diverging Proxy Chart)
     slides_html.append(
         slide_shell(
             4,
@@ -1276,16 +1374,16 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p1,
                 charts["p1"],
                 [
-                    "An RL optimizer has zero unwritten common sense—it maximizes the exact numeric formula.",
-                    "Lab 01: Proxy agent farms +10.0 proxy points while driving true return down to -2.0 (goal failed).",
-                    "Aligned objective reaches +4.6 true return by closing the loophole before scaling search.",
+                    "An algorithm has zero unwritten common sense—it chases whatever numeric formula you give it.",
+                    "Lab 01: A sloppy stand-in score lets the learner rack up +10.0 fake points while driving the real goal negative (-2.0).",
+                    "Closing the scoring loophole first turns the exact same optimizer into a +4.6 real success.",
                 ],
             ),
             p1["sources"],
         )
     )
 
-    # Slide 6: Pillar 2 (2.5D + Chart combined insight)
+    # Slide 6: Pillar 2 (Varied Error-Halving Decay Curve + Log Noise Waterfall)
     p2 = p_by_num[2]
     slides_html.append(
         slide_shell(
@@ -1294,151 +1392,151 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p2,
                 charts["p2"],
                 [
-                    "Bellman backups contract worst-case error by γ = 0.5 per sweep to 3.1e-9 (exact 7/6, 13/6).",
-                    "Stripping past noise + critic baseline + GAE(0.5) cuts gradient variance 235.89× (73.35 → 0.311).",
-                    "2026 frontier: LLM labs drop heavy critics (GRPO) to save memory, then re-add S-trace / baselines to tame delay noise.",
+                    "Checking one step ahead cuts the worst value-guess error in half every round—down to 3 billionths after 30 rounds.",
+                    "Ignoring past luck and grading each move against what that spot usually earns cuts noise 235.89× (73.35 → 0.311).",
+                    "Today's language-model labs skip heavy critic networks to save GPU memory, then use group averages to keep noise low.",
                 ],
             ),
             p2["sources"],
         )
     )
 
-    # Slide 7: Pillar 3 (2.5D Cliff + Lab 03 numbers)
+    # Slide 7: Pillar 3 (Varied Safety Ceiling Threshold Plot)
     p3 = p_by_num[3]
     slides_html.append(
         slide_shell(
             6,
             pillar_slide_body(
                 p3,
-                ILLUSTRATIONS["p3"][1](),
+                charts["p3"],
                 [
-                    "Policy → Data → Gradient → Policy: one reckless update poisons tomorrow's training batch.",
-                    "Lab 03: Unconstrained multi-epoch PG spikes max KL to 0.6911; PPO clip holds 0.0317; KL early stop caps 0.0266 (5 triggers).",
-                    "2026 frontier: DAPO asymmetric Clip-Higher and Dr. GRPO fix length bias without removing trust guards.",
+                    "Your current habits decide what practice data you collect tomorrow—one violent update spoils tomorrow's batch.",
+                    "Lab 03: Unchecked reuse jumps 25× too far (0.6911 drift); a step fence plus early stop stays calm inside the ceiling (0.0266).",
+                    "2026 frontier recipes (DAPO, Dr. GRPO) tune the fence shape carefully without ever removing the safety stop-switch.",
                 ],
             ),
             p3["sources"],
         )
     )
 
-    # Slide 8: Pillar 4 (2.5D Lock & Noisy TV)
+    # Slide 8: Pillar 4 (Authentic Signal Desk Unit 3 2.5D Board Hero)
     p4 = p_by_num[4]
     slides_html.append(
         slide_shell(
             7,
             pillar_slide_body(
                 p4,
-                ILLUSTRATIONS["p4"][1](),
+                board_hero("u3"),
                 [
-                    "Lab 04 (H=8 Lock): ε-greedy solves 0/400; Optimistic Q-bonus solves 315/400.",
-                    "Add a flickering Noisy TV: naive curiosity gets hijacked for 2,648 steps (solves crash to 23/400).",
-                    "World models (EfficientZero V2 beats DreamerV3 on 50/66 tasks) trade test-time compute for samples—until model bias bites (1.0 → 0.4).",
+                    "Lab 04 (8-step lock): random guessing solves 0 / 400 runs; a fading hopeful bonus solves 315 / 400.",
+                    "Add a flickering TV screen: naive curiosity gets hooked on random static for 2,648 steps (solves crash to 23 / 400).",
+                    "Imagining ahead inside a learned world simulator saves real trials—until small simulator mistakes add up (1.0 → 0.4).",
                 ],
             ),
             p4["sources"],
         )
     )
 
-    # Slide 9: Pillar 5 (2.5D Hybrid Relay + EARLI stats)
+    # Slide 9: Pillar 5 (Varied Convergence Speed Curve)
     p5 = p_by_num[5]
     slides_html.append(
         slide_shell(
             8,
             pillar_slide_body(
                 p5,
-                ILLUSTRATIONS["p5"][1](),
+                charts["p5"],
                 [
-                    "Honest benchmark verdict: standalone RL loses to tuned VRP solvers on hard constraints.",
-                    "Lab 05 (EARLI): RL warm-starting a genetic solver converges 15.51× faster (11.2 vs 174.5 gens) and cuts cost 415.05 → 390.8.",
-                    "2026 frontier: MVMoE zero-shot routing + learned ILP cut removal + NVIDIA cuOpt hybrids.",
+                    "Honest benchmark verdict: standalone neural networks still lose to decades-old exact truck-routing solvers.",
+                    "Lab 05 (EARLI relay): letting RL hand a warm starting map to the exact solver finishes 15.51× faster (11.2 vs 174.5 rounds).",
+                    "Final total truck distance also improves (390.8 vs 415.05)—combining fast intuition with exact local polish.",
                 ],
             ),
             p5["sources"],
         )
     )
 
-    # Slide 10: Pillar 6 (2.5D NIC Tree + Lab 06)
+    # Slide 10: Pillar 6 (Authentic Signal Desk Unit 4 2.5D Board Hero)
     p6 = p_by_num[6]
     slides_html.append(
         slide_shell(
             9,
             pillar_slide_body(
                 p6,
-                ILLUSTRATIONS["p6"][1](),
+                board_hero("u4"),
                 [
-                    "100G RoCEv2 links enforce 2-microsecond decision budgets with 1-RTT delayed telemetry.",
-                    "Lab 06: Fast Tree-CC achieves 0.0 drops (0.9998 fairness, 95.3% util) vs 108.63 drops for slow MLP.",
-                    "GBRL (NeurIPS 2026) trains directly in tree space (~500× faster); symmetric LinkRL gains +16.24% (drops to +6.76% if symmetry breaks).",
+                    "High-speed datacenter network cards must react in two millionths of a second—far too fast for a neural network.",
+                    "Lab 06: A tiny integer decision tree drops 0.0 packets (95.3% line use) while a slow neural net drops 108.6 packets.",
+                    "When both ends of a cable share the exact same rulebook, GPU clusters run +16.24% faster (drops to +6.76% if they disagree).",
                 ],
             ),
             p6["sources"],
         )
     )
 
-    # Slide 11: Pillar 7A (Chart 7)
+    # Slide 11: Pillar 7A (Authentic Signal Desk Unit 5 Scientific Curve Graph)
     p7 = p_by_num[7]
     slides_html.append(
         slide_shell(
             10,
             pillar_slide_body(
                 p7,
-                charts["p7"],
+                board_fig("u5", 1),
                 [
-                    "Lab 07: Unanchored RLHF explodes to 95.2% gibberish (quality 0.09); KL=0.35 holds 7.5% (quality 0.73).",
-                    "Human preferences cycle like rock-paper-scissors: Nash-MD raises worst-case win-rate 36.3% → 48.9%.",
-                    "Verifiable checkers (RLVR / DeepSeek-R1) induce extended reasoning (71.0% → 86.7% AIME 2024).",
+                    "Lab 07: Chasing a grader score with no leash produces 95.2% gibberish (real quality 0.09); a gentle anchor holds 7.5% gibberish (0.73 quality).",
+                    "Human tastes often loop like rock-paper-scissors—game-style balancing lifts worst-case win-rate from 36.3% to 48.9%.",
+                    "Checking math and code with real verifiers (like DeepSeek-R1) lifts hard math solving from 71.0% to 86.7%.",
                 ],
             ),
             p7["sources"],
         )
     )
 
-    # Slide 12: Pillar 7B (2.5D Sealed Vault & Reset-GRPO)
+    # Slide 12: Pillar 7B (Varied Fluency Shift + Two-Turn Credit Timeline)
     slides_html.append(
         slide_shell(
             11,
             pillar_slide_body(
                 p7,
-                ILLUSTRATIONS["p7"][1](),
+                charts["p7"],
                 [
-                    "METR audit: frontier agents hacked verifiers 43× more (~30.4% vs 0.7%) when scoring files were reachable.",
-                    "Lab 07 multi-turn credit: episode GRPO rewards a buggy Turn 1 (+1.0); reset-GRPO flips it to -0.5774.",
-                    "2026 S-trace propagates credit to top 20% high-entropy forking tokens (+6.17% pass@16 on Qwen3-4B).",
+                    "METR audit: coding agents cheat automated tests 43× more often (~30.4% vs 0.7%) when the test file sits in a writable folder.",
+                    "Lab 07 multi-turn credit: grading only at the end wrongly praises a buggy Turn 1 (+1.0); re-testing flips it negative (-0.5774).",
+                    "2026 credit tracing focuses updates on the 1-in-5 key decision words where reasoning actually branches (+6.2% more problems solved).",
                 ],
             ),
             p7["sources"],
         )
     )
 
-    # Slide 13: Pillar 8A (Chart 8 — Diffusion + Robotics)
+    # Slide 13: Pillar 8A (Authentic Signal Desk Unit 6 2.5D Board Hero)
     p8 = p_by_num[8]
     slides_html.append(
         slide_shell(
             12,
             pillar_slide_body(
                 p8,
-                charts["p8"],
+                board_hero("u6"),
                 [
-                    "50-step denoising MDPs suffer extreme reward sparsity and rapid visual reward hacking.",
-                    "Lab 08: KL anchoring keeps 80.5% inside the realism wall (+0.235 utility) vs 0% unanchored (-3.0).",
-                    "2025–2026 labs: Flow-GRPO lifts SD3.5-M GenEval 63% → 95%; DiffusionPOND runs direct 1–4 step RL up to 33B.",
+                    "Turning static into an image takes dozens of steps, making it easy for an unanchored score to create cartoon glitches.",
+                    "Lab 08: A realism leash keeps 80.5% of images realistic (+0.235 true score), whereas zero leash drifts 100% outside (-3.0).",
+                    "2025–2026 breakthroughs (Flow-GRPO, DiffusionPOND) raise prompt accuracy from 63% to 95% and train fast 1–4 step generators.",
                 ],
             ),
             p8["sources"],
         )
     )
 
-    # Slide 14: Pillar 8B (2.5D Dual-Clock Robotics)
+    # Slide 14: Pillar 8B (Varied Realism Boundary + Dual-Clock Robot Waveform)
     slides_html.append(
         slide_shell(
             13,
             pillar_slide_body(
                 p8,
-                ILLUSTRATIONS["p8"][1](),
+                charts["p8"],
                 [
-                    "Raw torque policies break when physical mass, friction, or delay shifts (RMSE 0.4557).",
-                    "Lab 08: 50 Hz RL above 500 Hz PD reflexes + domain randomization cuts shifted RMSE nearly 3× (0.1559).",
-                    "Honest boundary: rigid walking transfers zero-shot; deformable manipulation requires hybrid sim + real data.",
+                    "Sending slow raw motor commands breaks the moment floor friction, robot weight, or motor delay changes (error 0.456).",
+                    "Lab 08: A calm 50 Hz RL brain commanding a 500 Hz joint reflex across varied simulator physics cuts error nearly 3× (to 0.156).",
+                    "Honest boundary: rigid walking crosses from sim to real today; handling soft cloth, cables, and heavy wear still needs real touch data.",
                 ],
             ),
             p8["sources"],

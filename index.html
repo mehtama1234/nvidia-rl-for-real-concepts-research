@@ -10,7 +10,7 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font-body, 'Source Serif 4', Georgia, serif); line-height: 1.6; }
-    .band { background: var(--band); color: var(--on-band); border-bottom: 3px solid var(--rust); padding: 48px 24px 52px; }
+    .band { background: var(--band); color: var(--on-band); border-bottom: 2px solid var(--rust); padding: 48px 24px 52px; }
     .wrap { max-width: 1120px; margin: 0 auto; }
     .kicker { font-family: var(--font-label, sans-serif); font-size: 13px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--band-accent); }
     h1 { font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.12; margin: 10px 0 14px; font-weight: 600; color: var(--on-band); }
@@ -22,17 +22,17 @@
     .metric span { font-family: var(--font-label, sans-serif); font-size: 13px; color: var(--on-band-muted); }
     main { padding: 36px 24px 64px; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .card { background: var(--paper); border: 1.5px solid var(--line); border-top: 4px solid var(--rust); border-radius: var(--radius-research, 6px); padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .card-kicker { font-family: var(--font-label, sans-serif); font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust-dark); }
+    .card { background: var(--paper); border: 1.5px solid var(--line); border-top: 2px solid var(--ink); border-radius: var(--radius-research, 6px); padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .card-kicker { font-family: var(--font-label, sans-serif); font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .card h2 { font-family: var(--font-display, Georgia, serif); font-size: 1.45rem; margin: 4px 0 8px; line-height: 1.2; color: var(--ink); }
     .card p { margin: 0; font-size: 15.5px; color: var(--muted); }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
     .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: var(--radius-research, 6px); border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font-family: var(--font-label, sans-serif); font-size: 14px; font-weight: 600; text-decoration: none; }
     .btn:hover { background: var(--sand); border-color: var(--ink); }
-    .btn-rust { background: var(--rust); border-color: var(--rust); color: var(--on-rust); }
-    .btn-rust:hover { background: var(--rust-dark); border-color: var(--rust-dark); color: var(--on-rust); }
+    .btn-rust { background: var(--band); border-color: var(--band); color: var(--on-band); }
+    .btn-rust:hover { background: var(--ink); border-color: var(--ink); color: var(--on-band); }
     footer { max-width: 1120px; margin: 0 auto 48px; padding: 18px 24px 0; border-top: 2px solid var(--ink); font-family: var(--font-label, sans-serif); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-    footer a { color: var(--rust-dark); }
+    footer a { color: var(--ink); text-decoration: underline; }
     @media (max-width: 780px) { .grid, .metrics { grid-template-columns: 1fr; } }
   </style>
 </head>

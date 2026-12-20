@@ -1,4 +1,4 @@
-/* Signal Desk 2.5D Isometric & Chart Token Rules (zero raw hex colors) */
+/* Signal Desk Coffee & Cream 2.5D Board & Varied Chart Token Rules (zero raw hex colors) */
 .sd-glyph {
   width: 22px;
   height: 22px;
@@ -12,35 +12,70 @@
 .sd-g-r { stroke: var(--rust); }
 
 .sd-art,
-.sd-chart {
+.sd-chart,
+.sd-board-art {
   width: 100%;
   height: auto;
   display: block;
   background: var(--paper);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-research, 6px);
 }
+.sd-board-art { padding: 12px 14px; }
+.sd-board-art svg { display: block; width: 100%; height: auto; overflow: visible; color: var(--ink); }
+.sd-board-art .iso .f { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .ft { fill: var(--paper); }
+.sd-board-art .iso .fb { fill: var(--page); }
+.sd-board-art .iso .fa { fill: var(--sand); }
+.sd-board-art .iso .rs { fill: var(--rust); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .rs.rd { fill-opacity: 0.8; }
+.sd-board-art .iso .rs.rt { fill: var(--peach); fill-opacity: 1; }
+.sd-board-art .iso .ghost { fill: var(--paper); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linejoin: round; }
+.sd-board-art .iso .ink { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .inkl { fill: var(--espresso); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.sd-board-art .iso .peachf { fill: var(--peach); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.sd-board-art .iso .dl { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 1 7; stroke-linecap: round; stroke-linejoin: round; }
+.sd-board-art .iso .tr { fill: none; stroke: var(--rust); stroke-width: 3; stroke-dasharray: 1 8; stroke-linecap: round; stroke-linejoin: round; }
+.sd-board-art .iso .ld { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.sd-board-art .iso .ln, .sd-board-art .chart-svg .ln, .sd-board-art .sd-cu__chart .ln { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.sd-board-art .iso .lnr, .sd-board-art .chart-svg .ln2, .sd-board-art .sd-cu__chart .ln2 { fill: none; stroke: var(--rust); stroke-width: 2.6; stroke-dasharray: 8 5; stroke-linejoin: round; stroke-linecap: round; }
+.sd-board-art .chart-svg .gl, .sd-board-art .sd-cu__chart .gl { fill: none; stroke: var(--sand); stroke-width: 1; }
+.sd-board-art .chart-svg .zero, .sd-board-art .sd-cu__chart .zero { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 1 5; stroke-linecap: round; }
+.sd-board-art .chart-svg .ax, .sd-board-art .sd-cu__chart .ax { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.sd-board-art .chart-svg .ref, .sd-board-art .sd-cu__chart .ref, .sd-board-art .sd-cu__chart .dot { fill: var(--rust); stroke: var(--paper); stroke-width: 1.5; }
+.sd-board-art .chart-svg .now, .sd-board-art .sd-cu__chart .now { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.sd-board-art .iso .ahr { fill: var(--rust); }
+.sd-board-art .iso .trk { fill: var(--sand); }
+.sd-board-art .iso .barink { fill: var(--espresso); }
+.sd-board-art .iso .barrust { fill: var(--rust); }
+.sd-board-art .iso .sd-cu__axl { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.sd-board-art .iso text, .sd-board-art .chart-svg text, .sd-board-art .sd-cu__chart text { font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif); font-size: 16px; fill: var(--muted); }
+.sd-board-art .iso .nm { font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 19px; font-weight: 600; fill: var(--ink); }
+.sd-board-art .iso .lk, .sd-board-art .chart-svg .at, .sd-board-art .sd-cu__chart .at { font-weight: 600; font-size: 16px; fill: var(--ink); }
+.sd-board-art .iso .lb { font-size: 15px; fill: var(--muted); }
+.sd-board-art .iso .cl { font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: 19px; font-weight: 600; fill: var(--rust-dark); }
+.sd-board-art .iso .cs, .sd-board-art .sd-cu__chart .rl { font-weight: 600; font-size: 15px; fill: var(--rust-dark); }
+.sd-board-art .iso .mv { font-family: var(--font-mono, monospace); font-size: 14px; fill: var(--ink); }
+.sd-board-art .iso .mvr { font-family: var(--font-mono, monospace); font-size: 14px; fill: var(--rust-dark); }
+.sd-board-art .iso .tk, .sd-board-art .chart-svg .tk, .sd-board-art .sd-cu__chart .tk { font-family: var(--font-mono, monospace); font-size: 14px; fill: var(--muted); }
+.sd-board-art .iso .m, .sd-board-art .chart-svg .tm, .sd-board-art .sd-cu__chart .tm { text-anchor: middle; }
+.sd-board-art .iso .e, .sd-board-art .chart-svg .te, .sd-board-art .sd-cu__chart .te { text-anchor: end; }
+.sd-board-art .chart-svg .ts, .sd-board-art .sd-cu__chart .ts { text-anchor: start; }
+
 .iso-slab { fill: var(--page); stroke: var(--line-strong); stroke-width: 1.2; }
-.iso-gap-floor { fill: var(--hold-wash); stroke: var(--hold); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.iso-gap-floor { fill: var(--sand); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .iso-top-sand { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; }
 .iso-left-sand { fill: var(--sand); stroke: var(--ink); stroke-width: 1.4; }
 .iso-right-sand { fill: var(--line); stroke: var(--ink); stroke-width: 1.4; }
 .iso-top-paper { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
 .iso-left-paper { fill: var(--page); stroke: var(--ink); stroke-width: 1.3; }
 .iso-right-paper { fill: var(--sand); stroke: var(--ink); stroke-width: 1.3; }
-.iso-top-peach { fill: var(--peach-soft); stroke: var(--ink); stroke-width: 1.4; }
-.iso-left-peach { fill: var(--peach); stroke: var(--ink); stroke-width: 1.4; }
-.iso-right-peach { fill: var(--line-strong); stroke: var(--ink); stroke-width: 1.4; }
 .iso-top-rust { fill: var(--rust); stroke: var(--ink); stroke-width: 1.4; }
 .iso-left-rust { fill: var(--rust-dark); stroke: var(--ink); stroke-width: 1.4; }
-.iso-right-rust { fill: var(--hold); stroke: var(--ink); stroke-width: 1.4; }
+.iso-right-rust { fill: var(--espresso); stroke: var(--ink); stroke-width: 1.4; }
 .iso-top-ink { fill: var(--muted); stroke: var(--ink); stroke-width: 1.4; }
 .iso-left-ink { fill: var(--espresso); stroke: var(--ink); stroke-width: 1.4; }
 .iso-right-ink { fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; }
-.iso-dash { stroke-dasharray: 4 3; }
-.iso-halo { fill: none; stroke: var(--rust); stroke-width: 2; stroke-dasharray: 5 4; }
-.iso-arrow-rust { fill: none; stroke: var(--rust); stroke-width: 2.4; stroke-linecap: round; }
-.iso-arrow-dash { fill: none; stroke: var(--hold); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; }
 
 .svg-kicker {
   font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif);
@@ -54,7 +89,7 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  fill: var(--rust);
+  fill: var(--rust-dark);
 }
 .svg-lbl {
   font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif);
@@ -66,7 +101,7 @@
   font-family: var(--font-label, 'IBM Plex Sans Condensed', sans-serif);
   font-size: 13px;
   font-weight: 600;
-  fill: var(--rust);
+  fill: var(--rust-dark);
 }
 .svg-sub {
   font-family: var(--font-body, 'Source Serif 4', Georgia, serif);
@@ -79,9 +114,23 @@
   fill: var(--muted);
 }
 .svg-divider { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
-.chart-track { fill: var(--sand); stroke: var(--line); stroke-width: 1; }
+.chart-track { fill: var(--page); stroke: var(--line); stroke-width: 1; }
 .chart-bar-ink { fill: var(--espresso); }
+.chart-bar-sand { fill: var(--sand); stroke: var(--line-strong); stroke-width: 1; }
 .chart-bar-rust { fill: var(--rust); }
+.ch-grid { stroke: var(--sand); stroke-width: 1; }
+.ch-axis { stroke: var(--ink); stroke-width: 1.4; }
+.ch-line-ink { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ch-line-muted { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+.ch-line-rust { fill: none; stroke: var(--rust); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ch-dash-ink { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.ch-dash-rust { stroke: var(--rust); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.ch-dot-ink { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
+.ch-dot-sand { fill: var(--sand); stroke: var(--ink); stroke-width: 1.6; }
+.ch-dot-rust { fill: var(--rust); stroke: var(--paper); stroke-width: 1.5; }
+.ch-safe-band { fill: var(--sand); }
+.ch-safe-ring { fill: var(--page); stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.ch-callout-box { fill: var(--page); stroke: var(--line-strong); stroke-width: 1.2; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
@@ -146,8 +195,8 @@ html, body {
 .dk-slide {
   display: none;
   background: var(--paper);
-  border: 2px solid var(--line-strong);
-  border-top: 5px solid var(--rust);
+  border: 1.5px solid var(--line-strong);
+  border-top: 3px solid var(--ink);
   border-radius: var(--radius-research, 6px);
   padding: 28px 34px 22px;
   min-height: 620px;
@@ -172,7 +221,7 @@ html, body {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--rust-dark);
+  color: var(--muted);
 }
 .dk-h1 {
   font-family: var(--font-display, 'Fraunces', Georgia, serif);
@@ -210,7 +259,7 @@ html, body {
 .dk-card {
   background: var(--page);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--rust);
+  border-left: 3px solid var(--ink);
   border-radius: var(--radius-research, 6px);
   padding: 12px 14px;
   display: flex;
@@ -225,7 +274,7 @@ html, body {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line-strong);
   background: var(--page);
   color: var(--ink);
   font-family: var(--font-label, sans-serif);
@@ -234,7 +283,7 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.dk-pill-rust { background: var(--rust); border-color: var(--rust); color: var(--on-rust); }
+.dk-pill-rust { background: var(--band); border-color: var(--band); color: var(--on-band); }
 .dk-foot {
   border-top: 1px solid var(--line);
   padding-top: 10px;
@@ -264,7 +313,7 @@ html, body {
   font-size: 13px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--rust);
+  color: var(--ink);
 }
 .dk-notes p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
 

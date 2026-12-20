@@ -339,6 +339,8 @@ a { color: var(--link); text-underline-offset: 3px; }
 }
 @media print {
   .wp-topbar, .wp-toc { display: none; }
-  .wp-layout { display: block; max-width: 100%; padding: 0; margin: 0; }
-  .wp-section { break-inside: avoid; border: 1px solid var(--line); margin-bottom: 16px; }
+  .wp-hero { padding: 20px 18px 22px; }
+  .wp-layout { display: block; max-width: 100%; padding: 0; margin: 12px 0 0; }
+  .wp-section { border: 1px solid var(--line); margin-bottom: 14px; padding: 18px 20px; }
+  .wp-box, .wp-fig, .wp-table-wrap, .wp-grid-2, .wp-grid-3 { break-inside: avoid; }
 }

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="research-light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NVIDIA RL for Real (2026 SOTA Edition) — Signal Desk Course Portal</title>
+  <meta name="description" content="First-principles course portal, 7,263-word technical whitepaper, 18-slide 16:9 conference keynote deck, 8 deterministic Zero-GPU labs, and print PDFs for NVIDIA Research's RL for Real curriculum." />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&amp;family=Source+Serif+4:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Sans+Condensed:wght@500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" />
+  <link rel="stylesheet" href="whitepaper/tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--page); color: var(--ink); font-family: var(--font-body, 'Source Serif 4', Georgia, serif); line-height: 1.6; }
+    .band { background: var(--band); color: var(--on-band); border-bottom: 3px solid var(--rust); padding: 48px 24px 52px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .kicker { font-family: var(--font-label, sans-serif); font-size: 13px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--band-accent); }
+    h1 { font-family: var(--font-display, 'Fraunces', Georgia, serif); font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.12; margin: 10px 0 14px; font-weight: 600; color: var(--on-band); }
+    h1 em { font-style: italic; color: var(--band-accent); }
+    .dek { font-size: 18px; color: var(--on-band-muted); max-width: 72ch; margin: 0 0 24px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 760px; }
+    .metric { border: 1px solid var(--band-line); border-radius: var(--radius-research, 6px); padding: 10px 14px; }
+    .metric b { display: block; font-family: var(--font-mono, monospace); font-size: 20px; color: var(--band-accent); }
+    .metric span { font-family: var(--font-label, sans-serif); font-size: 13px; color: var(--on-band-muted); }
+    main { padding: 36px 24px 64px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { background: var(--paper); border: 1.5px solid var(--line); border-top: 4px solid var(--rust); border-radius: var(--radius-research, 6px); padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .card-kicker { font-family: var(--font-label, sans-serif); font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust-dark); }
+    .card h2 { font-family: var(--font-display, Georgia, serif); font-size: 1.45rem; margin: 4px 0 8px; line-height: 1.2; color: var(--ink); }
+    .card p { margin: 0; font-size: 15.5px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: var(--radius-research, 6px); border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font-family: var(--font-label, sans-serif); font-size: 14px; font-weight: 600; text-decoration: none; }
+    .btn:hover { background: var(--sand); border-color: var(--ink); }
+    .btn-rust { background: var(--rust); border-color: var(--rust); color: var(--on-rust); }
+    .btn-rust:hover { background: var(--rust-dark); border-color: var(--rust-dark); color: var(--on-rust); }
+    footer { max-width: 1120px; margin: 0 auto 48px; padding: 18px 24px 0; border-top: 2px solid var(--ink); font-family: var(--font-label, sans-serif); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    footer a { color: var(--rust-dark); }
+    @media (max-width: 780px) { .grid, .metrics { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="band">
+    <div class="wrap">
+      <div class="kicker">SIGNAL DESK EDITION · NVIDIA RESEARCH RL FOR REAL (14 LECTURES · 488 PINNED SLIDES)</div>
+      <h1>Reinforcement Learning in Practice: <em>Whitepaper, Keynote Deck &amp; Studio</em></h1>
+      <p class="dek">An end-to-end first-principles research release built in plain everyday words with 40 causal 5-Why rungs, 3-Lens 2026 SOTA triangulation, 10 bespoke 2.5D isometric illustrations, 8 deterministic Zero-GPU labs, and publication-grade print PDFs.</p>
+      <div class="metrics">
+        <div class="metric"><b>8 / 8</b><span>Zero-GPU Labs Pass</span></div>
+        <div class="metric"><b>7,263</b><span>Whitepaper Words</span></div>
+        <div class="metric"><b>18</b><span>16:9 Keynote Slides</span></div>
+        <div class="metric"><b>0</b><span>Banned Words / WCAG Errs</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap grid">
+      <article class="card">
+        <div>
+          <div class="card-kicker">01 · FLAGSHIP TECHNICAL WHITEPAPER</div>
+          <h2>From Clean Simulators to Live Production Systems</h2>
+          <p>All 8 pillars in everyday words, deep 5-Whys chains bottoming out in 6 fundamental limits, 10 custom 2.5D isometric illustrations, 8 verified lab charts, and 3-Lens 2026 SOTA triangulation.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-rust" href="whitepaper/index.html">Read Interactive Whitepaper →</a>
+          <a class="btn" href="whitepaper/NVIDIA-RL-for-Real-2026-Whitepaper.pdf">Download Print PDF</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-kicker">02 · 18-SLIDE CONFERENCE KEYNOTE DECK</div>
+          <h2>45-Minute Big-Picture Presentation &amp; Speaker Notes</h2>
+          <p>Keyboard-driven 16:9 presentation with expandable Speaker Notes (`N`), 18-slide Overview Grid (`O`), Dark Stage toggle (`D`), Fullscreen (`F`), and 16:9 landscape PDF export.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-rust" href="slides/index.html">Launch 18-Slide Keynote →</a>
+          <a class="btn" href="slides/NVIDIA-RL-for-Real-2026-Conference-Deck.pdf">Download 16:9 PDF</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-kicker">03 · SIGNAL DESK COURSE STUDIO</div>
+          <h2>Interactive First-Principles Reader &amp; Practice Deck</h2>
+          <p>Search all 8 deep surveys, 8 validated MML Why-Ladder packets, 6 SHA-256 pinned frontier notes, and test transfer mastery with the Active Learning Workbench.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-rust" href="site/index.html">Open Course Studio →</a>
+          <a class="btn" href="site/learn.html">Practice Deck</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-kicker">04 · SIGNAL DESK PLATFORM &amp; SOURCE REPO</div>
+          <h2>Full-Stack Sense-to-Silicon Atlas &amp; Verifiable Code</h2>
+          <p>Explore the cross-stack Signal Desk Platform (L1 sensing to L7 economics) or inspect all 8 deterministic Python labs and SHA-256 pinned NVIDIA lecture sources on GitHub.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-rust" href="https://sd-index.onrender.com/">Signal Desk Platform →</a>
+          <a class="btn" href="https://github.com/mehtama1234/nvidia-rl-for-real-concepts-research">GitHub Repository</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <span>Course source: <a href="https://nvlabs.github.io/rl-for-real/">nvlabs.github.io/rl-for-real</a> · 8 / 8 Zero-GPU labs verified</span>
+    <span><a href="whitepaper/RL-FOR-REAL-WHITEPAPER.md">Whitepaper (.md)</a> · <a href="slides/CONFERENCE-DECK-SCRIPT.md">Speaker Script (.md)</a></span>
+  </footer>
+</body>
+</html>

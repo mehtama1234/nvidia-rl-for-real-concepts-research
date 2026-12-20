@@ -366,8 +366,10 @@ a { color: var(--link); text-underline-offset: 3px; }
 }
 @media print {
   .wp-topbar, .wp-toc { display: none; }
-  .wp-layout { display: block; max-width: 100%; padding: 0; margin: 0; }
-  .wp-section { break-inside: avoid; border: 1px solid var(--line); margin-bottom: 16px; }
+  .wp-hero { padding: 20px 18px 22px; }
+  .wp-layout { display: block; max-width: 100%; padding: 0; margin: 12px 0 0; }
+  .wp-section { border: 1px solid var(--line); margin-bottom: 14px; padding: 18px 20px; }
+  .wp-box, .wp-fig, .wp-table-wrap, .wp-grid-2, .wp-grid-3 { break-inside: avoid; }
 }
 """
 
@@ -587,10 +589,30 @@ html, body {
   .dk-slide { padding: 18px; min-height: auto; }
 }
 @media print {
-  @page { size: 13.333in 7.5in; margin: 0.25in; }
+  @page { size: 13.333in 7.5in; margin: 0.2in; }
   .dk-bar, .dk-notes, .dk-overview { display: none; }
   .dk-stage-wrap { max-width: 100%; margin: 0; padding: 0; }
-  .dk-slide { display: flex; break-after: page; page-break-after: always; min-height: 6.9in; margin-bottom: 0; }
+  .dk-slide {
+    display: flex;
+    height: 7.05in;
+    min-height: 7.05in;
+    max-height: 7.05in;
+    overflow: hidden;
+    padding: 18px 24px 14px;
+    gap: 10px;
+    break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+    margin-bottom: 0;
+  }
+  .dk-slide:last-of-type { break-after: auto; page-break-after: auto; }
+  .dk-h1 { font-size: 1.7rem; }
+  .dk-lead { font-size: 15.5px; line-height: 1.4; }
+  .dk-list { font-size: 14px; gap: 5px; }
+  .dk-card { padding: 10px 12px; }
+  .dk-card p { font-size: 13.5px; line-height: 1.4; }
+  .dk-table { font-size: 12px; }
+  .dk-table th, .dk-table td { padding: 5px 7px; }
 }
 """
 

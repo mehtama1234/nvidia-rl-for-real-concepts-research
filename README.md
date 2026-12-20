@@ -13,6 +13,8 @@
 - **8 Deep Surveys (`research/deep-surveys/`):** Evidence-pinned technical deep dives citing only verified local files.
 - **8 Validated 5-Rung Why-Ladder + 3-Layer MML Briefs (`mml/`):** All 8 pass `why_ladder.py validate` with exit `0`.
 - **8 Deterministic Zero-GPU Python Labs (`labs/lab01`–`lab08`):** All 8 pass `python3 labs/run_all_labs.py` (`data/exports/lab-verification-results.json`).
+- **Flagship 2026 Whitepaper (`whitepaper/`):** [RL-FOR-REAL-WHITEPAPER.md](whitepaper/RL-FOR-REAL-WHITEPAPER.md) & interactive Signal Desk reader [whitepaper/index.html](whitepaper/index.html) — `7,200+` words covering all 8 pillars, 40 causal 5-Why rungs, 3-Lens 2026 SOTA triangulation, 10 bespoke 2.5D isometric SVG illustrations, 8 verified Zero-GPU lab charts, and 18 Signal Desk course glyphs (light/dark + Print/PDF, `0` WCAG AA violations, `0` banned words).
+- **18-Slide 16:9 Conference Keynote Deck (`slides/`):** [slides/index.html](slides/index.html) & full 45-minute speaker script [slides/CONFERENCE-DECK-SCRIPT.md](slides/CONFERENCE-DECK-SCRIPT.md) — keyboard-navigable (`←/→`), Speaker Notes drawer (`N`), 18-slide Overview (`O`), Dark Stage toggle (`D`), Fullscreen (`F`), and 16:9 PDF Print mode (`P`).
 - **24 NotebookLM Podcast Kit Files + Active Learning Workbench:** `data/exports/notebooklm/` (`INDEX.md` + 8× source / clean write-up / podcast prompt), `site/learn.html`, and synced native Google Docs in [Signal-Desk-NotebookLM/nvidia-rl-for-real-concepts-research](https://drive.google.com/drive/folders/1uvCCQCL2ibm3getlljEKVzmK2q93fxYA).
 - **Automated Weekly Ingestion:** Wired to the canonical Signal-Desk Engine via `signal-desk.json` and `.github/workflows/signal-desk.yml`.
 
@@ -41,6 +43,10 @@ for f in mml/*.json; do python3 ../frontier-signal-atlas/engine/why_ladder.py va
 
 # Run all 8 deterministic Zero-GPU Python labs
 python3 labs/run_all_labs.py
+
+# Rebuild Flagship Whitepaper + 18-Slide Conference Deck & run honesty/token/metric parity gate
+python3 scripts/build_whitepaper_and_slides.py
+python3 scripts/verify_whitepaper_and_slides.py
 
 # Rebuild NotebookLM kits + Active Learning Workbench (site/learn.html)
 python3 ../frontier-signal-atlas/engine/build_repo_pack.py --target .

@@ -345,6 +345,50 @@ a { color: var(--link); text-underline-offset: 3px; }
   font-weight: 600;
 }
 .wp-mono { font-family: var(--font-mono, monospace); font-size: 12.5px; }
+.wp-concept-card {
+  background: var(--page);
+  border: 1.5px solid var(--line);
+  border-top: 3px solid var(--rust);
+  border-radius: var(--radius-research, 6px);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wp-concept-h3 {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin: 4px 0 0;
+  color: var(--ink);
+}
+.wp-details {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-research, 6px);
+  padding: 10px 12px;
+}
+.wp-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.wp-details p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; }
+.wp-board-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: var(--radius-research, 6px);
+  border: 1.5px solid var(--rust);
+  background: var(--paper);
+  color: var(--rust-dark);
+  font-family: var(--font-label, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.wp-board-link:hover { background: var(--rust); color: var(--on-rust); }
 .wp-footer {
   max-width: 1240px;
   margin: 0 auto 48px;
@@ -729,6 +773,42 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         "4. **Safe Live Online Adaptation:** Running continuous policy updates on live infrastructure under formal Signal Temporal Logic (STL) zero-outage envelopes.",
         "",
     ]
+
+    concepts_path = REPO_ROOT / "data" / "exports" / "course-16-concepts.json"
+    if concepts_path.exists():
+        concepts = json.loads(concepts_path.read_text("utf-8"))
+        lines += [
+            "---",
+            "",
+            "## Part II: Complete 16-Concept First-Principles Reference (Units 1–8 · 64 Deep Why-Questions)",
+            "",
+            "Every concept from the 8 Coffee & Cream Signal Desk UI Course Boards (`boards/unit-1.html`–`unit-8.html`), written in everyday words with causal steps, Why-Ladders, common mistakes, worked examples, explicit gaps, and 4 predict-first why-questions each.",
+            "",
+        ]
+        for idx, c in enumerate(concepts, 1):
+            unit_no = str(c.get("unit", "u1")).lstrip("u")
+            wl = c.get("whyLadder") or {}
+            lim = c.get("limit") or {}
+            we = c.get("workedExample") or {}
+            lines += [
+                f"### Concept {idx:02d} (Unit {unit_no}): {c['title']}",
+                "",
+                f"- **Plain Answer:** {c.get('plainAnswer', '')}",
+                f"- **Causal Mechanism:** {c.get('mechanism', '')}",
+                f"- **Why-Ladder — What Changed:** {wl.get('whatChanged', '')}",
+                f"- **Why-Ladder — Why It Helps:** {wl.get('whyItHelps', '')}",
+                f"- **Why-Ladder — Why It Matters:** {wl.get('whyItMatters', '')}",
+                f"- **Everyday Picture:** {c.get('picture', '')}",
+                f"- **Common Mistake:** {c.get('mistake', '')}",
+                f"- **Worked Example:** {we.get('text', '') if isinstance(we, dict) else we}",
+                f"- **Fundamental Limit (`{lim.get('name', '')}`):** {lim.get('case', '')} — {lim.get('why', '')}",
+                "",
+                "**Predict-First Why-Questions:**",
+            ]
+            for q in c.get("questions") or []:
+                lines.append(f"- **Q:** {q.get('ask', '')}  \n  *Strong answer:* {q.get('strong', '')}")
+            lines.append("")
+
     return "\n".join(lines)
 
 
@@ -739,7 +819,8 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         f'<li><a href="#pillar-{p["num"]}">Pillar {p["num"]} · {esc(p["short_title"])}</a></li>'
         for p in PILLARS
     ] + [
-        '<li><a href="#playbook">2026 Production Playbook &amp; Open Frontier</a></li>'
+        '<li><a href="#concepts-16">Part II · All 16 Concepts &amp; 64 Why-Questions</a></li>',
+        '<li><a href="#playbook">2026 Production Playbook &amp; Open Frontier</a></li>',
     ]
 
     limits_cards = "".join(
@@ -855,9 +936,63 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     nav_links = (
         ""
         if inline_tokens is not None
-        else '<a class="wp-btn" href="../slides/index.html">Open 18-Slide Conference Deck</a>'
+        else '<a class="wp-btn" href="../boards/index.html">8 Interactive Boards</a>'
+        '<a class="wp-btn" href="../slides/index.html">18-Slide Keynote Deck</a>'
         '<a class="wp-btn" href="../site/index.html">Course Studio</a>'
     )
+
+    concepts_html_cards = []
+    concepts_path = REPO_ROOT / "data" / "exports" / "course-16-concepts.json"
+    if concepts_path.exists():
+        for idx, c in enumerate(json.loads(concepts_path.read_text("utf-8")), 1):
+            unit_no = str(c.get("unit", "u1")).lstrip("u")
+            wl = c.get("whyLadder") or {}
+            lim = c.get("limit") or {}
+            we = c.get("workedExample") or {}
+            we_txt = we.get("text", "") if isinstance(we, dict) else str(we)
+            board_btn = (
+                ""
+                if inline_tokens is not None
+                else f'<a class="wp-board-link" href="../boards/unit-{unit_no}.html">Open Unit {unit_no} Interactive Board →</a>'
+            )
+            steps_li = "".join(f"<li>{esc(st)}</li>" for st in (c.get("steps") or []))
+            qs_html = "".join(
+                f'<details class="wp-details"><summary>Why Question {qi}: {esc(q.get("ask", ""))}</summary>'
+                f'<p><b>Strong answer:</b> {esc(q.get("strong", ""))}</p>'
+                f'<p><b>Common misconception:</b> {esc(q.get("misconception", ""))}</p></details>'
+                for qi, q in enumerate(c.get("questions") or [], 1)
+            )
+            gaps_txt = " · ".join(c.get("gaps") or [])
+            concepts_html_cards.append(
+                f"""<article class="wp-concept-card" id="concept-{esc(c['id'])}">
+  <div class="wp-sec-head">
+    <div>
+      <div class="wp-kicker">CONCEPT {idx:02d} OF 16 · UNIT {unit_no} · LIMIT: {esc(str(lim.get('name', '')).upper())}</div>
+      <h3 class="wp-concept-h3">{esc(c['title'])}</h3>
+    </div>
+    {board_btn}
+  </div>
+  <p><b>Plain everyday answer:</b> {esc(c.get('plainAnswer', ''))}</p>
+  <div class="wp-grid-2">
+    <div class="wp-box"><span class="wp-box-lbl">Causal Mechanism &amp; Step-by-Step</span><p>{esc(c.get('mechanism', ''))}</p><ol class="wp-whys">{steps_li}</ol></div>
+    <div class="wp-box"><span class="wp-box-lbl">Why-Ladder, Everyday Picture &amp; Common Mistake</span>
+      <p><b>What changed:</b> {esc(wl.get('whatChanged', ''))}</p>
+      <p><b>Why it helps:</b> {esc(wl.get('whyItHelps', ''))}</p>
+      <p><b>Why it matters:</b> {esc(wl.get('whyItMatters', ''))}</p>
+      <p><b>Everyday picture:</b> {esc(c.get('picture', ''))}</p>
+      <p><b>Common mistake:</b> {esc(c.get('mistake', ''))}</p>
+    </div>
+  </div>
+  <div class="wp-grid-2">
+    <div class="wp-box"><span class="wp-box-lbl">Worked Example</span><p>{esc(we_txt)}</p></div>
+    <div class="wp-box wp-box-hold"><span class="wp-box-lbl">Where It Stops Working ({esc(lim.get('name', ''))})</span>
+      <p><b>Case:</b> {esc(lim.get('case', ''))}. {esc(lim.get('why', ''))}</p>
+      {f'<p><b>Honest source gap:</b> {esc(gaps_txt)}</p>' if gaps_txt else ''}
+    </div>
+  </div>
+  <div class="wp-box"><span class="wp-box-lbl">4 Predict-First Deep Why-Questions (Click to Reveal Rubric)</span>{qs_html}</div>
+</article>"""
+            )
 
     return f"""<!doctype html>
 <html lang="en" data-theme="research-light">
@@ -885,10 +1020,10 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     <div>
       <div class="wp-kicker">FIRST-PRINCIPLES WHITEPAPER · EVERYDAY WORDS · DEEP 5-WHYS</div>
       <h1 class="wp-h1">Reinforcement Learning in Practice: <em>From Clean Simulators to Live Systems</em></h1>
-      <p class="wp-dek">An end-to-end 2026 technical whitepaper synthesizing NVIDIA Research's 14-lecture RL for Real curriculum, 6 SHA-256 pinned frontier sources, and 8 deterministic Zero-GPU verification labs—explaining why each method works, why it breaks, and where it stops working.</p>
+      <p class="wp-dek">An end-to-end 2026 technical whitepaper synthesizing NVIDIA Research's 14-lecture RL for Real curriculum, all 16 deep concepts and 64 predict-first why-questions, 6 SHA-256 pinned frontier sources, and 8 deterministic Zero-GPU verification labs—explaining why each method works, why it breaks, and where it stops working.</p>
       <div class="wp-meta-grid">
-        <div class="wp-metric"><b>8</b><span>Core Pillars</span></div>
-        <div class="wp-metric"><b>40</b><span>5-Why Rungs</span></div>
+        <div class="wp-metric"><b>8 / 16</b><span>Pillars · Concepts</span></div>
+        <div class="wp-metric"><b>64</b><span>Deep Why-Questions</span></div>
         <div class="wp-metric"><b>10 / 8</b><span>2.5D Art · Charts</span></div>
         <div class="wp-metric"><b>488</b><span>Pinned Slides</span></div>
       </div>
@@ -921,6 +1056,18 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     </section>
 
     {''.join(pillar_sections)}
+
+    <section class="wp-section" id="concepts-16">
+      <div class="wp-sec-head">
+        <div>
+          <div class="wp-kicker">PART II · COMPLETE COURSE ENCYCLOPEDIA (UNITS 1–8)</div>
+          <h2 class="wp-h2">All 16 Deep First-Principles Concepts &amp; 64 Predict-First Why-Questions</h2>
+        </div>
+        <span class="wp-badge wp-badge-rust">16 Concepts · 0 Jargon</span>
+      </div>
+      <p>Every concept from all 8 Coffee &amp; Cream Signal Desk UI Course Boards, covering everyday plain-language answers, step-by-step causal chains, Why-Ladders, common mistakes, worked numerical examples, explicit source gaps, and four predict-first self-check questions per concept.</p>
+      {''.join(concepts_html_cards)}
+    </section>
 
     <section class="wp-section" id="playbook">
       <div class="wp-sec-head">
@@ -1394,7 +1541,8 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
     wp_link = (
         ""
         if inline_tokens is not None
-        else '<a class="dk-btn" href="../whitepaper/index.html">Read Whitepaper</a>'
+        else '<a class="dk-btn" href="../boards/index.html">8 Course Boards</a>'
+        '<a class="dk-btn" href="../whitepaper/index.html">Read Whitepaper</a>'
     )
 
     return f"""<!doctype html>

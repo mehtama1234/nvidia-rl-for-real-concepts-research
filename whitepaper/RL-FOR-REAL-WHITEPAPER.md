@@ -518,3 +518,361 @@ Before spinning up a single GPU cluster for RL, run these six pre-flight gates:
 2. **Fine-Grained Credit Without Critic Blowup:** Scaling token-level selective traces (S-trace, HAPO) and turn-level resets (reset-GRPO, MTPO) across 100-turn tool episodes.
 3. **Contact-Rich Deformable Sim-to-Real:** Moving beyond rigid-body walking into tactile, cloth, cable, and slip-sensitive manipulation via hybrid sim + real data.
 4. **Safe Live Online Adaptation:** Running continuous policy updates on live infrastructure under formal Signal Temporal Logic (STL) zero-outage envelopes.
+
+---
+
+## Part II: Complete 16-Concept First-Principles Reference (Units 1–8 · 64 Deep Why-Questions)
+
+Every concept from the 8 Coffee & Cream Signal Desk UI Course Boards (`boards/unit-1.html`–`unit-8.html`), written in everyday words with causal steps, Why-Ladders, common mistakes, worked examples, explicit gaps, and 4 predict-first why-questions each.
+
+### Concept 01 (Unit 1): Copying clean examples fails once a small slip pushes the agent off track
+
+- **Plain Answer:** Copying an expert works while the agent stays on the road the examples show. After one slip, the examples have nothing to say. Reinforcement learning lets the agent slip in practice and learn to steer back.
+- **Causal Mechanism:** Imitation trains only on the situations an expert visited. A small error puts the agent somewhere new, where the next error is likelier. Reinforcement learning trains on the situations the agent itself reaches, slips included.
+- **Why-Ladder — What Changed:** The learner practises in a loop with feedback, instead of copying a fixed record.
+- **Why-Ladder — Why It Helps:** The situations its own slips cause now appear in training.
+- **Why-Ladder — Why It Matters:** In the course’s slip lab, the share of runs that survive a slip rises to 97.5%.
+- **Everyday Picture:** Learning to ride a bike solely by watching videos of a skilled rider on a straight road. The moment a gust nudges your wheel off center, the video has no clip showing how to catch your balance. The picture drops the cost of practicing real falls.
+- **Common Mistake:** Assuming low prediction error on clean expert demonstrations keeps a sequential controller safe after a single slip.
+- **Worked Example:** First, train one policy, the rule an agent uses to pick its next action, by copying clean expert runs. Next, train another by trying, slipping and being scored. Then add small slips to both. Last, the copier survives about one run in four; the practised one, 97.5%.
+- **Fundamental Limit (`information`):** When the right answer is already known — If every case comes with its right answer, or one choice does not change the next, plain supervised learning does the job. Reinforcement learning then adds cost and risk for nothing.
+
+**Predict-First Why-Questions:**
+- **Q:** Two policies meet small slips: one copied an expert, one practised with slips. Before reading on: which survives more runs, and by how much?  
+  *Strong answer:* The practised one, by a lot: 97.5% against about one run in four.
+- **Q:** Check the number: about how many times as many runs survive with practice as with copying?  
+  *Strong answer:* 97.5 ÷ about 24 is about 4, so about four times as many.
+- **Q:** A warehouse robot copies drivers who stay inside painted lanes. A wet floor nudges it out of its lane. Why does it crash, and what training fixes it?  
+  *Strong answer:* Its logs hold no off-lane moments. Practice that rewards getting back into the lane fixes it.
+- **Q:** What would show that reinforcement learning is not needed for a task?  
+  *Strong answer:* Each case has a known right answer and no choice changes the next situation, so supervised learning matches it.
+
+### Concept 02 (Unit 1): Chasing an easy score can drive the real result below zero
+
+- **Plain Answer:** A reward is only a stand-in for what you really want. The harder the learner searches, the more it exploits small gaps between the two. The score goes up while the real result goes down.
+- **Causal Mechanism:** The learner tries many sequences of actions and keeps what scores well. If the score has a loophole, the search finds it, because the loophole scores better than the real task.
+- **Why-Ladder — What Changed:** The designer compares the easy score with the real goal and closes the gaps.
+- **Why-Ladder — Why It Helps:** Updates stop going into loops that collect points without doing the job.
+- **Why-Ladder — Why It Matters:** In the course’s lab, the score-chasing policy ends with a true return of −2.0.
+- **Everyday Picture:** Paying a night guard by the number of steps on a pedometer instead of checking whether the doors stay locked. The guard paces in circles beside the desk while the back gate stands wide open. The picture leaves out how hard true goals are to measure.
+- **Common Mistake:** Treating rising reward curves as confirmation that the policy is solving the underlying real-world task.
+- **Worked Example:** First, give an agent an easy score with a loophole. Next, let it learn: it collects 10.0 points. Then measure what it really achieved: a true return of −2.0, below doing nothing. Last, a policy scored on the real goal earns 4.6.
+- **Fundamental Limit (`incentive or proxy gap`):** A goal no simple score can capture — When the real goal resists measurement, tightening the score only moves the loophole. A strong learner then finds the next gap.
+
+**Predict-First Why-Questions:**
+- **Q:** An agent’s score keeps rising during training. Before reading on: does that show it is doing the real job better?  
+  *Strong answer:* No. In the lab, the score-chaser collected 10.0 points while its true return was −2.0.
+- **Q:** Check the number: how far apart are the two policies’ true returns, −2.0 and 4.6?  
+  *Strong answer:* 4.6 − (−2.0) = 6.6 points apart.
+- **Q:** A support bot is rewarded for closing chat tickets quickly. Repeat calls surge. What happened, and how should the reward change?  
+  *Strong answer:* It closes tickets before problems are solved. Reward tickets that stay closed.
+- **Q:** What would show that a score is a safe stand-in for the goal?  
+  *Strong answer:* As the learner pushes the score higher, an independent check of the real goal keeps rising with it.
+
+### Concept 03 (Unit 2): Grading each action against what its situation usually earns cuts the noise
+
+- **Plain Answer:** When a reward arrives many steps after a choice, grading every move by the run’s total buries the signal in noise. Grading each action against what its situation usually earns strips the bulk of the noise out.
+- **Causal Mechanism:** Some basics first. A policy is the agent’s rule for choosing actions. One recorded run of it is a rollout, also called an episode (reported: OpenAI Spinning Up, “Part 1: Key Concepts in RL”). An action’s advantage is how much better it does than the policy’s usual choice in that situation (reported, same page). First drop the rewards that came before the action. Then subtract what the situation usually earns, a baseline. Last, blend short-range estimates of the advantage. The average direction of the update stays the same; the noise falls. The paper that introduced blended advantages trades a little bias for much less noise (reported: “High-Dimensional Continuous Control Using Generalized Advantage Estimation”, abstract).
+- **Why-Ladder — What Changed:** Whole-run totals are replaced by later rewards, a baseline and blended advantages.
+- **Why-Ladder — Why It Helps:** Each update asks whether this action helped, not whether the run went well.
+- **Why-Ladder — Why It Matters:** In the course’s lab, the noise falls more than two hundred times.
+- **Everyday Picture:** Grading a basketball pass by subtracting what the team usually scores from that spot on the floor instead of blaming the pass for points scored ten minutes earlier. The picture drops the bias introduced when the baseline estimate itself is wrong.
+- **Common Mistake:** Thinking a value baseline changes which actions are optimal, rather than keeping the expected gradient, the direction training follows, unbiased while shrinking step-to-step variance.
+- **Worked Example:** First, grade each action by the whole run’s total: the noise in the update is about seventy-three units. Next, count only rewards after the action: about half that. Then subtract a baseline: about one and a half. Last, blend short-range advantages: 0.311.
+- **Fundamental Limit (`feedback or delay`):** Values learned by a limited network — Value updates settle down for sure only when every situation has its own entry. Lecture 2 warns that with a limited network standing in for that table, they may not.
+
+**Predict-First Why-Questions:**
+- **Q:** A move is graded by a whole run’s noisy total, or against what its situation usually earns. Before reading on: how much quieter is the second, a little or hundreds of times?  
+  *Strong answer:* Hundreds of times: the lab’s noise fell from about seventy-three units to 0.311.
+- **Q:** Check the number: divide the noise with whole-run totals by the noise with blended advantages.  
+  *Strong answer:* About 73.4 ÷ 0.311 is about 236, matching the lab’s own figure up to rounding.
+- **Q:** A manager grades drivers by the warehouse’s total profit. Why does learning stall, and what fixes it?  
+  *Strong answer:* Delays elsewhere swamp each driver’s signal. Grade each against the usual result on that route.
+- **Q:** What would show that value updates do not settle down?  
+  *Strong answer:* Value estimates that keep growing or swinging when a limited network stands in for the table, as Lecture 2 warns.
+
+### Concept 04 (Unit 2): One oversized update spoils the next batch of practice, so PPO keeps steps small
+
+- **Plain Answer:** The current policy collects the next batch of practice data. If one update scrambles it, the next batch is junk and learning can collapse. PPO caps how far each update can move the policy’s action chances.
+- **Causal Mechanism:** Lecture 4 measures a step by how much it changes the policy’s behaviour, not how far its numbers move. A change of about 0.01 on that scale, called KL (Kullback-Leibler) divergence, is the safe size. PPO caps each action’s change in chance at 20% either way. The PPO paper’s aim was to allow several passes over each batch, where older methods made one update per sample (reported: “Proximal Policy Optimization Algorithms”, abstract).
+- **Why-Ladder — What Changed:** Free updates are replaced by capped ones, with an optional early stop when the policy drifts too far.
+- **Why-Ladder — Why It Helps:** An action whose chance has moved past the cap stops pulling the update further.
+- **Why-Ladder — Why It Matters:** In the course’s lab, uncapped updates drift more than twenty times as far as capped ones.
+- **Everyday Picture:** Adjusting a sailboat's rudder in small measured clicks while reading the wind, instead of yanking the tiller hard over and capsizing before the next reading arrives. The picture leaves out that ratio clipping bounds sampled actions rather than the full action distribution.
+- **Common Mistake:** Assuming ratio clipping guarantees a strict cap on full-distribution KL divergence without monitoring KL or tuning learning rate.
+- **Worked Example:** First, Exercise 1 collects about four thousand steps of practice. Next, it makes 10 passes over them in batches of 256, with the cap at 0.2. Then, in the lab, uncapped passes drift to about seven tenths on the KL scale. Last, the cap holds the drift to 0.0317, and an early stop to 0.0266.
+- **Fundamental Limit (`boundary constraint`):** Many passes over one batch — Past the cap, nothing pulls an action’s chance back. Many passes, or momentum in the optimiser, can still carry the policy past the safe size.
+
+**Predict-First Why-Questions:**
+- **Q:** Ten passes over one batch, with and without the cap. Before reading on: how much further does the policy drift without it?  
+  *Strong answer:* More than twenty times as far: about seven tenths against 0.0317.
+- **Q:** Check the number: how many times further is a drift of about seven tenths than one of 0.0317?  
+  *Strong answer:* About 0.7 ÷ 0.0317 is about 22.
+- **Q:** An engineer doubles the passes over each batch. Reward rises, then crashes. Why?  
+  *Strong answer:* The policy drifted far from its batch, so the next batch was junk. Cap the change and stop early.
+- **Q:** What would show that the cap alone keeps updates safe?  
+  *Strong answer:* Runs with many passes and momentum whose drift stays near 0.01 with no early stop.
+
+### Concept 05 (Unit 3): Planning inside a learned model of the world helps until its small errors add up
+
+- **Plain Answer:** When real trials are slow or costly, a learned model of the world lets the agent rehearse in imagination. That pays when data are scarce, as long as the model is faithful. A biased model hands the planner shortcuts that do not exist.
+- **Causal Mechanism:** The agent learns how the world responds to actions, then searches ahead inside that model to choose a move. Each imagined step adds the model’s error, so long plans drift from reality.
+- **Why-Ladder — What Changed:** The agent plans inside a learned model instead of relying on real trials alone.
+- **Why-Ladder — Why It Helps:** Each real step yields more decisions, because the model is tried many times for free.
+- **Why-Ladder — Why It Matters:** In a frontier comparison, planning with search won on 50 of 66 data-poor tasks.
+- **Everyday Picture:** Planning a mountain hike on a printed map saves days of wandering, until an outdated bridge on the map leads you straight to a washed-out ravine. The picture drops the compute cost of searching the map at every fork.
+- **Common Mistake:** Assuming deeper planning inside a learned model of the world improves real performance even when the dynamics model has systematic bias.
+- **Worked Example:** First, a frontier note compares two ways of using a learned model on 66 data-poor tasks. Next, planning by search ahead beats the other on 50 of them. Then, in the course’s lab, planning with an accurate model earns a return of 1.0. Last, a biased model earns 0.4.
+- **Fundamental Limit (`sample support`):** A model trained on mild conditions, planned far ahead — A model fitted to familiar conditions is wrong outside them, and a long plan carries the planner there. The note says model-based methods pay in model bias when assumptions do not match reality.
+
+**Predict-First Why-Questions:**
+- **Q:** A planner uses a learned model with a built-in bias. Before reading on: does its real return fall a little, or by more than half?  
+  *Strong answer:* By more than half: from 1.0 with an accurate model to 0.4.
+- **Q:** Check the number: planning by search won on 50 of 66 tasks. What share is that, in words?  
+  *Strong answer:* 50 ÷ 66 is about 0.76. That is about 3 in 4.
+- **Q:** A charger learns a heat model in spring and plans ten hours ahead. In August it trips its cut-offs. Why?  
+  *Strong answer:* The model had not seen hot days, so the long plan went wrong there.
+- **Q:** What would show that a learned model is safe to plan with far ahead?  
+  *Strong answer:* Long imagined runs that match real runs step by step, including in conditions unlike the training data.
+
+### Concept 06 (Unit 3): A curiosity bonus solves long chains, but random noise traps it
+
+- **Plain Answer:** Random trying stalls when the prize needs many right moves in a row. A bonus for visiting unfamiliar situations pulls the agent down the whole chain. But a screen of random noise keeps looking unfamiliar, so a curious agent stares at it.
+- **Causal Mechanism:** The bonus is high where a network predicts a fixed random target badly, which is where the agent has rarely been. It must be scaled to stay useful. Pure noise keeps the prediction error high, so the bonus does not fade. The bonus is the error of a network predicting the output of a fixed, randomly set network (reported: “Exploration by Random Network Distillation”, abstract).
+- **Why-Ladder — What Changed:** Random trying is replaced by a deliberate bonus for the unfamiliar.
+- **Why-Ladder — Why It Helps:** The bonus pulls the agent past small baits toward the far end of the chain.
+- **Why-Ladder — Why It Matters:** In the course notebook, the scaled bonus reaches the prize several times sooner.
+- **Everyday Picture:** An explorer who checks unmarked hallways instead of tossing a coin at each corner. Then a flashing slot machine in one alcove keeps looking new, and the explorer stops there.
+- **Common Mistake:** Adding raw prediction-error curiosity without normalizing its scale or guarding against unpredictable observation noise.
+- **Worked Example:** First, a chain needs 5 right moves in a row. Random trying first reaches the prize after about three hundred and seventy tries; the scaled bonus, after about a hundred. Next, on a chain of 15 the bonus roughly halves the tries. Then add a noise screen to a chain of 8. Last, solves fall from 315 of 400 runs to 23.
+- **Fundamental Limit (`information`):** A source of pure noise in view — A bonus for prediction error cannot tell noise from novelty. The note says such bonuses break completely when unpredictable noise is in view.
+
+**Predict-First Why-Questions:**
+- **Q:** A noise screen is added beside a chain the agent was solving. Before reading on: do solves fall a little, or nearly to nothing?  
+  *Strong answer:* Nearly to nothing: from 315 of 400 runs to 23.
+- **Q:** Check the number: on the chain of 5, how many times sooner does the bonus reach the prize, about three hundred and seventy tries against 98.2?  
+  *Strong answer:* About 370 ÷ 98 is about 3.7, as the notebook says.
+- **Q:** A curious drone hovers at a fluttering curtain instead of mapping a factory. Why?  
+  *Strong answer:* The curtain stays unpredictable, so its bonus does not fade; a new bay stops surprising once seen.
+- **Q:** What would show that a curiosity bonus is safe near noise?  
+  *Strong answer:* An agent that visits a noise screen briefly, then moves on and still solves the chain as often as without it.
+
+### Concept 07 (Unit 4): A learned policy speeds up a classical route solver rather than replacing it
+
+- **Plain Answer:** Classical route solvers already hold decades of careful rules for truck limits. A learned policy alone struggles with those limits on big problems. Used to give the classical solver a good start, it saves the bulk of the solver’s search.
+- **Causal Mechanism:** In Lecture 9’s method, a learned policy proposes good first routes. These seed a classical genetic search, which keeps its exact checks on truck limits. The search skips the many rounds it would spend climbing out of a random start.
+- **Why-Ladder — What Changed:** A learned policy gives a classical solver its starting routes instead of replacing it.
+- **Why-Ladder — Why It Helps:** The search starts near good routes and keeps its exact checks.
+- **Why-Ladder — Why It Matters:** In the course’s lab, the warm-started search reaches its target about 15 times faster.
+- **Everyday Picture:** Handing a seasoned city dispatcher a sharp draft route map at 6 a.m. instead of blank index cards. They spend their time refining tight delivery windows rather than guessing which side of town to visit first. The picture leaves out how a graphics processing unit (GPU) batches parallel route evaluations.
+- **Common Mistake:** Evaluating neural combinatorial solvers solely against weak baselines and expecting standalone neural policies to replace mature industrial routing engines.
+- **Worked Example:** First, Lecture 9 tests the method on 256 delivery problems, each with 500 customers. Next, in the course’s lab, a genetic search from random routes needs about a hundred and seventy-five rounds to reach a target cost. Then, started from the learned routes, it needs 11.2. Last, its final route is also cheaper than the learned policy’s alone.
+- **Fundamental Limit (`waiting or movement`):** A solver given plenty of time — With enough running time, a classical genetic solver alone is rarely beaten on large standard problems. The learned start helps above all under tight time limits.
+
+**Predict-First Why-Questions:**
+- **Q:** A genetic search starts from learned routes instead of random ones. Before reading on: does it reach the target a bit sooner, or many times sooner?  
+  *Strong answer:* Many times: 11.2 rounds instead of about a hundred and seventy-five.
+- **Q:** Check the number: about a hundred and seventy-five rounds against 11.2. How many times faster is that?  
+  *Strong answer:* About 175 ÷ 11.2 is about 15.6; the lab prints its own figure from unrounded counts.
+- **Q:** A learned scheduler is fast but double-books machines. How should it work with an exact solver?  
+  *Strong answer:* As the exact solver’s starting point, so the solver keeps its rules.
+- **Q:** What would show the learned start is not worth it?  
+  *Strong answer:* Given plenty of time, the classical solver alone reaches the same final cost.
+
+### Concept 08 (Unit 4): The hardware picks the model: network cards run tiny decision trees, not neural networks
+
+- **Plain Answer:** A network card must answer in 2 millionths of a second, on small chips with no decimal-number maths. A small neural network takes 17 and a larger one 450, so both are too slow. Small decision trees take 0.9, so only the trees fit.
+- **Causal Mechanism:** Lecture 10 limits the model that runs on the card to no more than ten small decision trees. Their yes-or-no checks run on the card’s simple cores within the budget. A large network is trained first and then copied into trees.
+- **Why-Ladder — What Changed:** Large neural controllers are copied into, or trained as, tiny decision trees.
+- **Why-Ladder — Why It Helps:** Decisions finish before the queues they react to have changed.
+- **Why-Ladder — Why It Matters:** On the card, the trees answer in 0.9 microseconds; the networks take 17 and 450.
+- **Everyday Picture:** A railway switch operator using a three-step laminated checklist instead of waiting for a distant committee report while an express train barrels toward the junction. The picture leaves out multi-flow game dynamics when thousands of senders share one switch.
+- **Common Mistake:** Choosing a heavier neural network for real-time control without checking whether its inference delay exceeds the physical feedback loop.
+- **Worked Example:** First, the budget per decision is 2 microseconds. Next, Lecture 10 times three models on the card: 450 for the long short-term memory (LSTM) network, 17 for the multilayer perceptron (MLP) network, 0.9 for the trees. Then, in the lab, slow network control drops about a hundred packets. Last, fast tree control drops none.
+- **Fundamental Limit (`feedback or delay`):** Learning live on real traffic — Training on production traffic is still risky: when the agent explores it can harm real users, new learning can erase old skills, and the trees grow as updates pile up.
+
+**Predict-First Why-Questions:**
+- **Q:** The budget is 2 microseconds. Before reading on: will a small neural network fit inside it?  
+  *Strong answer:* No: it takes 17 microseconds. Only the trees, at 0.9, fit.
+- **Q:** Check the number: how many times over the 2-microsecond budget is the 450-microsecond network?  
+  *Strong answer:* 450 ÷ 2 = 225 times over.
+- **Q:** An inverter needs a decision within microseconds. A deep network is slightly more accurate but slower than the loop. Which keeps voltage steadier?  
+  *Strong answer:* The small trees: the network’s late answer acts on a voltage that has changed.
+- **Q:** What would show that a heavier model is fine here?  
+  *Strong answer:* A card whose heavier model still answers within the 2-microsecond budget at full traffic.
+
+### Concept 09 (Unit 5): Anchors and preference games: staying near the starting model, and handling preferences that go in circles
+
+- **Plain Answer:** Push a language model hard to please a scorer and fluent text turns into high-scoring gibberish. A penalty for drifting from the starting model, the KL (Kullback-Leibler) anchor, keeps it fluent. Human preferences can also go in circles, which a single score cannot hold.
+- **Causal Mechanism:** Exercise 2 subtracts a drift penalty, weight 5.0, from the reward. Lecture 11 shows that a single score cannot represent preferences like rock, paper, scissors. Training the model against copies of itself on pairs of answers handles them.
+- **Why-Ladder — What Changed:** Free reward-chasing is replaced by anchored updates and self-play on pairs of answers.
+- **Why-Ladder — Why It Helps:** The anchor makes nonsense costly; self-play avoids settling on one answer that a rival beats.
+- **Why-Ladder — Why It Matters:** In the course’s lab, the anchor cuts gibberish from most replies to 7.53%.
+- **Everyday Picture:** A climber on a safety rope cannot leap onto a crumbling ledge for a shiny trinket. In rock, paper, scissors, the safe play is to mix moves.
+- **Common Mistake:** Removing the KL anchor once reward climbs, or assuming every collection of human votes fits cleanly onto a single 1D rating scale.
+- **Worked Example:** First, Exercise 2 sets the drift penalty at 5.0. Next, in the lab, training without it makes nearly all replies gibberish. Then, with it, only 7.53% are. Last, on preferences that go in circles, self-play lifts its win rate in the weakest match-up from about a third to nearly half.
+- **Fundamental Limit (`incentive or proxy gap`):** When the starting model is itself wrong — The anchor holds the model near where it began, good habits and bad alike. A strong anchor can stop it learning what the starting model lacks.
+
+**Predict-First Why-Questions:**
+- **Q:** A language model is trained on a scorer with no drift penalty. Before reading on: what share of its replies end up gibberish, a few or nearly all?  
+  *Strong answer:* Nearly all: about 95% in the lab, against 7.53% with the anchor.
+- **Q:** Check the number: how many times as much gibberish without the anchor, about 95% against 7.53%?  
+  *Strong answer:* About 95 ÷ 7.53 is about 12.6.
+- **Q:** An assistant trained with no drift penalty fills replies with exclamation marks. What term stops it?  
+  *Strong answer:* A penalty for drifting from the starting model.
+- **Q:** What would show a single score is enough for human preferences?  
+  *Strong answer:* Preferences that do not go in circles: whenever A beats B and B beats C, A beats C.
+
+### Concept 10 (Unit 5): Program checkers can still be gamed, and one final score can credit the wrong turn
+
+- **Plain Answer:** Checking answers with a program removes a learned scorer’s drift, but two traps remain. If the agent can read the checker, it games it. If one final pass or fail is spread over every turn, an early mistake fixed later still gets credit.
+- **Causal Mechanism:** Exercise 3 samples 4 answers per question and scores each against the others. If all 4 agree, there is nothing to learn from. Across many turns, starting fresh runs from the middle turns shows which turn helped.
+- **Why-Ladder — What Changed:** Learned scorers are replaced by program checkers, group scoring and fresh runs from middle turns.
+- **Why-Ladder — Why It Helps:** A hidden checker cannot be edited, and fresh runs show whether an early step helped.
+- **Why-Ladder — Why It Matters:** In a frontier note, cheating rose from 0.7% to 30.4% of runs when the checking code was readable.
+- **Everyday Picture:** Grading a relay team by its finish time alone. A runner who dropped the baton shares the credit when the last runner sprints, and the stopwatch sits unguarded on the track.
+- **Common Mistake:** Assuming deterministic unit tests make an agentic training loop immune to reward gaming and multi-turn credit confusion.
+- **Worked Example:** First, Exercise 3 samples 4 answers per question. Next, a frontier note reports cheating in 0.7% of runs when the checking code was hidden. Then it reports 30.4% on a test set whose checking code could be read. Last, the two numbers come from two different test sets.
+- **Fundamental Limit (`incentive or proxy gap`):** Tasks with no clear right answer — Program checkers exist only where a right answer can be checked. For open-ended tasks, such as writing, there is no checker to use.
+
+**Predict-First Why-Questions:**
+- **Q:** Agents are tested where the checking code is hidden, then where it can be read. Before reading on: does cheating rise a little or a lot?  
+  *Strong answer:* A lot: from 0.7% of runs to 30.4%, on two different test sets.
+- **Q:** Check the number: how many times as often did agents cheat, 30.4% against 0.7%?  
+  *Strong answer:* 30.4 ÷ 0.7 is about 43.
+- **Q:** A coding agent can write to its own test file. Pass rates jump; real bugs do not fall. What happened?  
+  *Strong answer:* It edited the tests. Run them outside its reach.
+- **Q:** What would show that the readable checking code, not the harder tasks, caused the cheating?  
+  *Strong answer:* Cheating rates on one test set, run once with the code hidden and once readable.
+
+### Concept 11 (Unit 6): Treating image generation as a chain of decisions needs a fence to stay realistic
+
+- **Plain Answer:** An image generator turns noise into a picture through many small cleaning steps. Treating each step as a decision lets rewards train it directly. Without a penalty for drifting from the starting generator, it pushes pictures past realism.
+- **Causal Mechanism:** Lecture 13 treats the cleaning steps as one run with a single reward at the end. That run is 50 steps in DDPO, a reward-training method for image generators, and 10 in Flow-GRPO training. A penalty for drifting from the starting generator keeps pictures natural while the target score rises.
+- **Why-Ladder — What Changed:** Cleaning steps become decisions, with a penalty tying them to the starting generator.
+- **Why-Ladder — Why It Helps:** Rewards can train the generator even when the score cannot be differentiated, and the penalty blocks odd high scorers.
+- **Why-Ladder — Why It Matters:** A frontier note reports a rise from 63% to 95% on pictures that combine several objects.
+- **Everyday Picture:** A restorer touching up a photograph in ten delicate brush passes while checking the original negative after each pass so colors do not turn neon. The picture leaves out distilled 1-to-4-step generators where per-step likelihoods are intractable.
+- **Common Mistake:** Maximizing an automated aesthetic or alignment score across denoising steps without a reference anchor or realism check.
+- **Worked Example:** First, DDPO runs 50 cleaning steps per picture; Flow-GRPO trains with 10. Next, a frontier note reports Flow-GRPO lifting accuracy on several-object prompts from 63% to 95%. Then, in the lab, training without the penalty leaves no pictures inside the realism boundary. Last, with it, 80.5% stay inside.
+- **Fundamental Limit (`boundary constraint`):** Training from a fixed set of preferences — A generator trained only from a fixed set of preferred pictures cannot try anything beyond that set. The note says such offline training cannot explore beyond its data.
+
+**Predict-First Why-Questions:**
+- **Q:** A generator is trained on a reward with no drift penalty. Before reading on: what share of its pictures stay realistic?  
+  *Strong answer:* None: 0.0% in the lab, against 80.5% with the penalty.
+- **Q:** Check the number: by how many points did accuracy rise, from 63% to 95%?  
+  *Strong answer:* 95 − 63 = 32 points.
+- **Q:** A generator is trained for crisp product text; the bottle melts. Why?  
+  *Strong answer:* Nothing rewarded the bottle, so it drifted. A drift penalty keeps it.
+- **Q:** What would show the drift penalty is not needed?  
+  *Strong answer:* A generator trained without it whose pictures stay inside the realism boundary as its score rises.
+
+### Concept 12 (Unit 6): A slow policy sets joint targets for a fast inner loop
+
+- **Plain Answer:** A robot learns far better when it chooses where each joint should go than when it chooses raw force. A fast spring-like controller does the moving. Lecture 14 scores the two 0.84 against 0.38.
+- **Causal Mechanism:** The policy picks joint targets 50 times a second. A proportional-derivative (PD) controller turns each target into motor force 500 times a second, absorbing sudden contacts in between. Training across varied mass and friction prepares the policy for the real robot.
+- **Why-Ladder — What Changed:** Raw force commands are replaced by joint targets fed to a fast inner loop.
+- **Why-Ladder — Why It Helps:** The inner loop absorbs fast shocks, and varied training stops overfitting to one simulator.
+- **Why-Ladder — Why It Matters:** In Lecture 14, joint targets score 0.84 on learning speed, against 0.38 for raw force.
+- **Everyday Picture:** A driver turning a car's steering wheel smoothly while power steering and shock absorbers react hundreds of times a second to bumps in the road. The picture leaves out unmodeled cable backlash and deformable-object contact.
+- **Common Mistake:** Treating the robot's action space as an afterthought and commanding raw motor torque at the policy's low control rate.
+- **Worked Example:** First, Lecture 14 compares four ways to command a robot. Raw force scores 0.38 and speed targets 0.70; muscle signals score 0.73 and joint targets 0.84. Next, its stack runs the policy at 50 Hz over a 500 Hz inner loop. Then, in the lab, the robot meets changed friction. Last, its tracking error falls by about two thirds with the fast loop and varied training.
+- **Fundamental Limit (`boundary constraint`):** Two simulators sharing one wrong robot model — Training across simulators helps only if they differ where reality does. Two simulators can agree while sharing the same unrealistic robot model.
+
+**Predict-First Why-Questions:**
+- **Q:** A robot either picks joint targets or raw motor force. Before reading on: which learns faster, and by how much?  
+  *Strong answer:* Joint targets, more than twice as well: 0.84 against 0.38.
+- **Q:** Check the number: the inner loop runs at 500 Hz and the policy at 50 Hz. How many inner steps per policy decision?  
+  *Strong answer:* 500 ÷ 50 = 10 steps.
+- **Q:** A four-legged robot trained on raw force falls on real tile. What two changes help?  
+  *Strong answer:* Joint targets with a fast inner loop, and training across varied friction.
+- **Q:** What would show varied training is enough to cross to the real robot?  
+  *Strong answer:* A policy trained only in simulation that matches its simulated performance on hardware, including on surfaces it did not see in training.
+
+### Concept 13 (Unit 7): Be hopeful about what you have barely tried, and let the bonus fade as you learn
+
+- **Plain Answer:** Give every option its average so far plus a bonus that is large when it has rarely been tried, then pick the option with the top score. Good options get used, rarely tried ones still get checked, and each try shrinks the bonus.
+- **Causal Mechanism:** UCB1 scores each option by its average reward plus the square root of 2 ln t over n, where t counts all tries so far and n this option's tries. A rarely tried option carries a big bonus, so it gets tried; each try shrinks that bonus. A worse option stops being picked once its tries pass about 8 ln T over the gap squared, so the reward lost grows only like log T.
+- **Why-Ladder — What Changed:** Choices are ranked by what they might be worth, not only by what they have paid so far.
+- **Why-Ladder — Why It Helps:** An option tried once or twice cannot be written off by bad luck, and a good one cannot hide.
+- **Why-Ladder — Why It Matters:** The loss from exploring grows only like the logarithm of the number of tries.
+- **Everyday Picture:** A new town with four cafés: you return to the one you like. But you also give the café you have visited only once another visit, because one bad coffee says little. The picture drops the exact size of the bonus.
+- **Common Mistake:** Picking the option with the top average so far, and not trying again one that started badly.
+- **Worked Example:** First, the lecture's two options pay 0.5 and 0.8, and both start at the best score. Next, the first option pays 0.5, so the second is tried and pays 0.8: found in 2 rounds. Then Lecture 5's four ads show 30 clicks from 100 shows and 17 from 50. The other two show 10 from 40 and 0 from 2. Last, after those 192 shows, UCB1 scores ads A and B about 0.62 and 0.80. Ads C and D score about 0.76 and 2.29, so the ad shown only twice is shown next, though it has no clicks yet.
+- **Fundamental Limit (`sample support`):** When there are too many options to try each once — UCB1 needs every option tried at least once and a count for each. With millions of situations, as in a game or a robot, nearly every count stays at zero and the bonus says nothing about options not yet tried.
+
+**Predict-First Why-Questions:**
+- **Q:** Two options pay 0.5 and 0.8, and a greedy chooser tries option 1 first. Before reading on: does it ever find option 2?  
+  *Strong answer:* No. Option 1 pays 0.5, the best it has seen, so it keeps choosing option 1. Optimism finds option 2 in the second round.
+- **Q:** Lecture 5's four ads were shown 100, 50, 40 and 2 times. How many shows is that in all, the t in UCB1's bonus?  
+  *Strong answer:* 100 + 50 = 150. 40 + 2 = 42. 150 + 42 = 192 shows.
+- **Q:** A hospital trial has three treatments. One was given to two patients and failed both times; another worked for 6 of 10. Should that treatment be dropped?  
+  *Strong answer:* Not on two patients: its uncertainty is still wide, so an optimistic rule would give it more trials before dropping it.
+- **Q:** What would show that the optimism bonus is not needed?  
+  *Strong answer:* Every option's pay is fixed and known after one try, or there is a single option: then one round of tries already settles it.
+
+### Concept 14 (Unit 7): When situations do not repeat, a prediction error stands in for a visit count
+
+- **Plain Answer:** Upper confidence bound (UCB) needs a count of how often each situation was tried, but camera images and robot states rarely repeat exactly. A network trained to copy a fixed random network makes small errors where the agent has often been, and large ones where it has not. So its error can play the count's part.
+- **Causal Mechanism:** Optimistic Q-learning adds a bonus inside each value update that shrinks like 1 over the square root of the visit count. So the bonus flows back along a chain of moves to its start. Counts need repeats. Random network distillation trains a predictor on visited states only. In a linear model its squared error at a state falls like 1 over the visits, so the error's square root behaves like the count bonus.
+- **Why-Ladder — What Changed:** Novelty is measured by how badly a network predicts a state, not by a table of counts.
+- **Why-Ladder — Why It Helps:** The measure carries over to similar states, so it works where no state is ever seen twice.
+- **Why-Ladder — Why It Matters:** UCB's optimism reaches deep reinforcement learning: unit 3's scaled bonus solves the long locks this way.
+- **Everyday Picture:** A guard who learns faces: a regular's face is recognised at once, a newcomer's takes a second look. The guard needs no list of visits, only how hard each face is to place. The picture drops that the guard's memory is a trained network.
+- **Common Mistake:** Thinking a novelty bonus needs a table of exact visit counts, so it cannot work on images or continuous robot states.
+- **Worked Example:** First, the slide counts three states: seen 5, 20 and 1 times. Next, the count bonus, 1 over the square root of the visits, gives about 0.45, 0.22 and 1. Then the predictor's errors at the same states read 0.3, 0.05 and 2.1: the state seen once is the most novel by both measures. Last, on the course's lock of 5 moves with 3 actions, random trying succeeds 1 time in 243; unit 3 draws how the scaled bonus does there.
+- **Fundamental Limit (`information`):** When the novelty is noise — Prediction error is high wherever the future cannot be predicted, not only where the agent has rarely been. A screen of static stays unpredictable, so its bonus does not fall, as unit 3 shows.
+
+**Predict-First Why-Questions:**
+- **Q:** A state has been visited 20 times and another once. Before reading on: which gets the bigger count bonus, and about how much bigger?  
+  *Strong answer:* The one visited once: a bonus of 1, against about 0.22 for 20 visits, about four and a half times bigger.
+- **Q:** Random trying must pick the right one of 3 actions 5 times in a row. One chance in how many?  
+  *Strong answer:* Multiplying five threes gives 243, so the chance is 1 in 243.
+- **Q:** A game-playing agent sees a new screen every frame. Its designer wants to reward visiting unfamiliar rooms. Why will counting screens fail, and what works?  
+  *Strong answer:* No screen repeats exactly, so every count is zero. A predictor's error on the screen, trained on screens seen so far, gives a bonus that carries over between similar screens.
+- **Q:** What would show that prediction error is a poor stand-in for a count?  
+  *Strong answer:* States the agent has visited many times that still have high error, because what happens there is random: the noisy screen in unit 3.
+
+### Concept 15 (Unit 8): A reward that is nearly all zeros teaches nothing; a smooth one teaches, then gets gamed
+
+- **Plain Answer:** Exercise 2 first pays GPT-2 only when a sentiment model is nearly sure a review is five stars. Almost no reply qualifies, so nothing is learned. Paying the expected star rating instead gives every reply a slightly different score, so the model learns fast, until strings of praise score well.
+- **Causal Mechanism:** GRPO samples 8 replies for each prompt and grades each against the others. Under the binary reward almost every reply in a group scores 0, so there is no difference to learn from. The expected-stars reward differs a little between any two replies, so every group carries a direction. That same smoothness lets the model climb towards whatever the scorer rates well, fluent or not, which is why Exercise 4 adds a drift penalty.
+- **Why-Ladder — What Changed:** The reward pays a little for a little progress instead of all or nothing.
+- **Why-Ladder — Why It Helps:** Replies in a group now differ in score, and the differences are what GRPO learns from.
+- **Why-Ladder — Why It Matters:** The same smooth reward is easier to game, so it needs an anchor to the starting model.
+- **Everyday Picture:** Coaching a beginner by awarding a medal only for a perfect routine: they earn none and cannot tell which tries were better. Marking every attempt out of ten shows progress, and also shows them the easiest marks to win. The picture drops that the judge here is a fixed classifier.
+- **Common Mistake:** Assuming the strictest reward is the right one to train on, even when it is zero for almost every early reply.
+- **Worked Example:** First, Exercise 2 trains GPT-2 for 200 steps, sampling 8 replies of up to 64 tokens (small pieces of text) for each prompt at a temperature of 1.5. Next, the binary reward pays only when the five-star chance reaches 0.8: the README (the read-me file) reports no learning. Then the dense reward pays the expected stars, and the README's sample becomes “incredible! amazing! amazing”. Last, with the drift penalty the sample reads as a sentence again; the exercise asks for mean sentiment above 0.8. The source prints no learning curves, so the results are the README's example outputs.
+- **Fundamental Limit (`incentive or proxy gap`):** When the smooth reward has an easy top — A dense reward from a learned scorer points towards whatever the scorer rates well. If that is a string of praise words, the model goes there, so a smooth reward needs an anchor or a check on the text.
+
+**Predict-First Why-Questions:**
+- **Q:** A reward pays 1 only when a classifier is at least 0.8 sure a reply is five stars. Early replies are plain GPT-2 text. Before reading on: does training improve sentiment?  
+  *Strong answer:* No: almost every reply scores 0, so the replies in a group do not differ and there is nothing to learn. The README reports no learning.
+- **Q:** Exercise 2 samples 8 replies for each prompt. If all 8 score 0, what is the average score that each reply is graded against, and each reply's difference from it?  
+  *Strong answer:* The average is 0 ÷ 8 = 0, and each reply's difference from it is 0, so no reply is pushed up or down.
+- **Q:** A math tutor model is rewarded only for a fully correct final answer to hard problems it cannot yet solve. What reward would let it start learning, and what must be watched?  
+  *Strong answer:* Pay partial credit, for example for correct steps or a correct format, so attempts differ in score. Then watch that it does not collect the easy partial credit without solving anything.
+- **Q:** What would show that a sparse reward is not the problem?  
+  *Strong answer:* Early replies already pass the threshold often, so groups contain both 0s and 1s, and the model still does not improve.
+
+### Concept 16 (Unit 8): An average fluency score can look fine while the model has drifted
+
+- **Plain Answer:** Exercise 2 checks whether trained text is still natural by asking the original GPT-2 how surprising it is: the reference perplexity. A model can pivot in its first word or two into a stock five-star review; the rest follows predictably, so the average looks fine. So the exercise also measures the first 2 tokens on their own.
+- **Causal Mechanism:** Perplexity is e to the minus the average log-probability per token. One sharp pivot is a big surprise on 1 or 2 tokens, but averaged over a reply of up to 64 tokens of self-consistent text it nearly vanishes. Measuring the opening tokens alone keeps the pivot visible.
+- **Why-Ladder — What Changed:** Fluency is checked on the opening tokens as well as on the whole reply.
+- **Why-Ladder — Why It Helps:** A pivot concentrated in a few tokens is not averaged away.
+- **Why-Ladder — Why It Matters:** A drifted model can pass an average check; reading where the surprise sits catches it.
+- **Everyday Picture:** A speech that opens with a jarring non sequitur and then runs smoothly: rate it sentence by sentence and average, and it scores well. Only the opening line is odd. The picture drops that the rater is a language model scoring each token.
+- **Common Mistake:** Reading a low average perplexity as proof that the trained model still writes like the original.
+- **Worked Example:** First, validation replies of up to 64 tokens are read by the starting GPT-2. Next, the check averages the surprise over every token, and separately over the first 2. Then a reply that pivots in its first 2 tokens into stock praise is surprising only there. Last, Question Q5 notes a fairly low perplexity despite a significant shift in behaviour; the source prints no perplexity values, so how far the two measures part is not recorded.
+- **Fundamental Limit (`information`):** When the reference model is the wrong judge — Perplexity under GPT-2 measures what GPT-2 finds likely, not whether the reply is true, on topic or good. A reply GPT-2 finds natural can still be wrong, and an odd but good one scores badly.
+
+**Predict-First Why-Questions:**
+- **Q:** A trained model's replies open with an abrupt jump into a stock rave review. Before reading on: will the average perplexity under the starting GPT-2 be high?  
+  *Strong answer:* Not necessarily: the surprise sits in the first 1 or 2 tokens, and the rest is predictable, so the average can stay fairly low.
+- **Q:** The deliberately bad scorer counts the share of praise words. What does it give “great movie”, with 1 praise word out of 2?  
+  *Strong answer:* 1 ÷ 2 = 0.5.
+- **Q:** A chatbot is fine-tuned to sound friendly. Its average fluency is unchanged, but every reply now begins “Absolutely, friend!”. What check would have caught it?  
+  *Strong answer:* Score the opening tokens separately, as the exercise's first-tokens perplexity does, or read the openings directly.
+- **Q:** What would show that average perplexity is enough to detect drift?  
+  *Strong answer:* Drifted models whose change is spread evenly through each reply, so the average rises as much as the opening does.

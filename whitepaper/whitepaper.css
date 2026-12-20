@@ -318,6 +318,50 @@ a { color: var(--link); text-underline-offset: 3px; }
   font-weight: 600;
 }
 .wp-mono { font-family: var(--font-mono, monospace); font-size: 12.5px; }
+.wp-concept-card {
+  background: var(--page);
+  border: 1.5px solid var(--line);
+  border-top: 3px solid var(--rust);
+  border-radius: var(--radius-research, 6px);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wp-concept-h3 {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin: 4px 0 0;
+  color: var(--ink);
+}
+.wp-details {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-research, 6px);
+  padding: 10px 12px;
+}
+.wp-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.wp-details p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; }
+.wp-board-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: var(--radius-research, 6px);
+  border: 1.5px solid var(--rust);
+  background: var(--paper);
+  color: var(--rust-dark);
+  font-family: var(--font-label, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.wp-board-link:hover { background: var(--rust); color: var(--on-rust); }
 .wp-footer {
   max-width: 1240px;
   margin: 0 auto 48px;

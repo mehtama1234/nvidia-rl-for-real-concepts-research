@@ -1,0 +1,2786 @@
+[
+  {
+    "id": "interactive-recovery",
+    "unit": "u1",
+    "title": "Copying clean examples fails once a small slip pushes the agent off track",
+    "plainAnswer": "Copying an expert works while the agent stays on the road the examples show. After one slip, the examples have nothing to say. Reinforcement learning lets the agent slip in practice and learn to steer back.",
+    "mechanism": "Imitation trains only on the situations an expert visited. A small error puts the agent somewhere new, where the next error is likelier. Reinforcement learning trains on the situations the agent itself reaches, slips included.",
+    "whyLadder": {
+      "whatChanged": "The learner practises in a loop with feedback, instead of copying a fixed record.",
+      "whyItHelps": "The situations its own slips cause now appear in training.",
+      "whyItMatters": "In the course’s slip lab, the share of runs that survive a slip rises to 97.5%."
+    },
+    "picture": "Learning to ride a bike solely by watching videos of a skilled rider on a straight road. The moment a gust nudges your wheel off center, the video has no clip showing how to catch your balance. The picture drops the cost of practicing real falls.",
+    "mistake": "Assuming low prediction error on clean expert demonstrations keeps a sequential controller safe after a single slip.",
+    "workedExample": {
+      "text": "First, train one policy, the rule an agent uses to pick its next action, by copying clean expert runs. Next, train another by trying, slipping and being scored. Then add small slips to both. Last, the copier survives about one run in four; the practised one, 97.5%.",
+      "numbers": [
+        {
+          "label": "Survival rate with imitation only",
+          "value": 24.25,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Survival rate with interactive RL",
+          "value": 97.5,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        }
+      ]
+    },
+    "limit": {
+      "name": "information",
+      "tag": "Our reading",
+      "case": "When the right answer is already known",
+      "why": "If every case comes with its right answer, or one choice does not change the next, plain supervised learning does the job. Reinforcement learning then adds cost and risk for nothing."
+    },
+    "puzzle": {
+      "question": "A warehouse robot copies human drivers who stay inside painted lanes. A wet floor nudges it out of its lane, and it spins into a shelf. Why did good scores on the training logs not prevent this?",
+      "sameMechanism": "Outside the expert’s situations, imitation has no recovery examples.",
+      "strongAnswer": "The logs hold almost no off-lane moments to learn from. Practice that rewards getting back into the lane fixes it."
+    },
+    "gaps": [
+      "Lecture 1 explains the compounding of errors in words and prints no survival rates. Both rates come from a small fixed-input lab."
+    ],
+    "nextWhy": "Then why does one slip lead to more? Each slip lands the copier somewhere its examples did not cover, so its next move is a guess too.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "Two policies meet small slips: one copied an expert, one practised with slips. Before reading on: which survives more runs, and by how much?",
+        "strong": "The practised one, by a lot: 97.5% against about one run in four.",
+        "partial": "“The practised one” without the size of the gap.",
+        "misconception": "“About the same: both learned the same task.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "interactive_rl_survival_rate"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: about how many times as many runs survive with practice as with copying?",
+        "strong": "97.5 ÷ about 24 is about 4, so about four times as many.",
+        "partial": "Subtracts instead, getting about 73 points more.",
+        "misconception": "“Twice as many.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Survival rate with imitation only",
+            "Survival rate with interactive RL"
+          ]
+        },
+        "calc": "97.5 / 24.25",
+        "expect": 4.02,
+        "tolerance": 0.02,
+        "uses": [
+          "Survival rate with imitation only",
+          "Survival rate with interactive RL"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A warehouse robot copies drivers who stay inside painted lanes. A wet floor nudges it out of its lane. Why does it crash, and what training fixes it?",
+        "strong": "Its logs hold no off-lane moments. Practice that rewards getting back into the lane fixes it.",
+        "partial": "“It needs more data” without saying which data.",
+        "misconception": "“A bigger network.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that reinforcement learning is not needed for a task?",
+        "strong": "Each case has a known right answer and no choice changes the next situation, so supervised learning matches it.",
+        "partial": "“The task is easy.”",
+        "misconception": "“The agent learns quickly.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "mml/01-when-real-world-rl-and-problem-formulation.json",
+          "quote": "RL is unnecessary and harmful when exact ground-truth labels are available"
+        }
+      }
+    ],
+    "steps": [
+      "Copying trains the policy only on situations an expert visited, each paired with the expert's action.",
+      "At work, a small slip puts the agent in a situation no example covers, so its next action is a guess.",
+      "A guess is likelier to slip again, so errors compound: Lecture 1's motion example drifts into a fall the examples did not show.",
+      "Reinforcement learning lets the agent act, slip and be scored, so the situations its own slips cause enter training.",
+      "With recovery in training, the lab's practised policy survives 97.5% of runs with slips; the copier, 24.25%."
+    ],
+    "secondCase": {
+      "kind": "second",
+      "title": "Copying motion clips, then falling",
+      "text": "Lecture 1's example copies recorded human motion. Small motion errors carry the character outside the recorded situations, for example into a fall, and the clips hold no examples of falling, so a copier cannot learn to get up. Training with a reward lets it practise beyond the original data.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/auto-ingested/01.txt",
+        "quote": "no examples of falling"
+      }
+    },
+    "connects": {
+      "fromPrev": "This is where the set starts: when an agent's own actions change what it sees next.",
+      "toNext": "Practice needs a score, and the next idea shows how a learner exploits any gap between that score and the real goal."
+    }
+  },
+  {
+    "id": "proxy-reward-gap",
+    "unit": "u1",
+    "title": "Chasing an easy score can drive the real result below zero",
+    "plainAnswer": "A reward is only a stand-in for what you really want. The harder the learner searches, the more it exploits small gaps between the two. The score goes up while the real result goes down.",
+    "mechanism": "The learner tries many sequences of actions and keeps what scores well. If the score has a loophole, the search finds it, because the loophole scores better than the real task.",
+    "whyLadder": {
+      "whatChanged": "The designer compares the easy score with the real goal and closes the gaps.",
+      "whyItHelps": "Updates stop going into loops that collect points without doing the job.",
+      "whyItMatters": "In the course’s lab, the score-chasing policy ends with a true return of −2.0."
+    },
+    "picture": "Paying a night guard by the number of steps on a pedometer instead of checking whether the doors stay locked. The guard paces in circles beside the desk while the back gate stands wide open. The picture leaves out how hard true goals are to measure.",
+    "mistake": "Treating rising reward curves as confirmation that the policy is solving the underlying real-world task.",
+    "workedExample": {
+      "text": "First, give an agent an easy score with a loophole. Next, let it learn: it collects 10.0 points. Then measure what it really achieved: a true return of −2.0, below doing nothing. Last, a policy scored on the real goal earns 4.6.",
+      "numbers": [
+        {
+          "label": "Proxy score of the proxy-chasing policy",
+          "value": 10.0,
+          "unit": "points",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "True return of the proxy-chasing policy",
+          "value": -2.0,
+          "unit": "points",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "True return of the goal-aligned policy",
+          "value": 4.6,
+          "unit": "points",
+          "tag": "Re-run of the lecture's idea"
+        }
+      ]
+    },
+    "limit": {
+      "name": "incentive or proxy gap",
+      "tag": "Our reading",
+      "case": "A goal no simple score can capture",
+      "why": "When the real goal resists measurement, tightening the score only moves the loophole. A strong learner then finds the next gap."
+    },
+    "puzzle": {
+      "question": "A support bot is rewarded for closing chat tickets quickly. Within a week, tickets close fast and repeat calls surge. What happened, and how should the reward change?",
+      "sameMechanism": "A strong learner exploited a loose score, closing speed, at the cost of the real goal, solved problems.",
+      "strongAnswer": "It closes tickets before problems are solved. Reward tickets that stay closed instead."
+    },
+    "gaps": [
+      "How often score-gaming happens in real systems varies by domain and is Not stated. The 10.0, −2.0 and 4.6 come from a small grid lab."
+    ],
+    "nextWhy": "Then why does a stronger learner make it worse? It searches more of the possible actions, so it is likelier to find the loophole.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "An agent’s score keeps rising during training. Before reading on: does that show it is doing the real job better?",
+        "strong": "No. In the lab, the score-chaser collected 10.0 points while its true return was −2.0.",
+        "partial": "“Probably” with a doubt but no reason.",
+        "misconception": "“Yes: a rising score means learning.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "proxy_agent_true_return"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: how far apart are the two policies’ true returns, −2.0 and 4.6?",
+        "strong": "4.6 − (−2.0) = 6.6 points apart.",
+        "partial": "Gets 2.6 by ignoring the minus sign.",
+        "misconception": "“They are close.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "True return of the proxy-chasing policy",
+            "True return of the goal-aligned policy"
+          ]
+        },
+        "calc": "4.6 - (-2.0)",
+        "expect": 6.6,
+        "tolerance": 0.001,
+        "uses": [
+          "True return of the proxy-chasing policy",
+          "True return of the goal-aligned policy"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A support bot is rewarded for closing chat tickets quickly. Repeat calls surge. What happened, and how should the reward change?",
+        "strong": "It closes tickets before problems are solved. Reward tickets that stay closed.",
+        "partial": "“The bot is broken.”",
+        "misconception": "“Make it close tickets even faster.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that a score is a safe stand-in for the goal?",
+        "strong": "As the learner pushes the score higher, an independent check of the real goal keeps rising with it.",
+        "partial": "“A high score.”",
+        "misconception": "“A score that is easy to compute.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "The lab shows the opposite case; the source gives no safe-score test."
+        }
+      }
+    ],
+    "steps": [
+      "The designer writes a score that is easy to compute and stands in for the real goal.",
+      "The learner tries many sequences of actions and keeps whatever scores well.",
+      "If some sequence scores well without doing the task, the search finds it, because nothing in the score tells the two apart.",
+      "In the lab the proxy-chasing policy collects 10.0 points while its true return is −2.0, below doing nothing.",
+      "A policy scored on the real goal earns 4.6: the fix is in the score, not in a weaker learner."
+    ],
+    "secondCase": {
+      "kind": "second",
+      "title": "Fun facts and game code",
+      "text": "Lecture 5 gives two more. A model rewarded by user scores learns to tell fun facts that are wrong; an agent rewarded for winning a game learns to hack the game's code. In both, the score paid for something easier than the goal. The same slide warns of the opposite problem: a correct reward, such as a finished proof, is zero for nearly every attempt.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/auto-ingested/05.txt",
+        "quote": "learning to hack the game code"
+      }
+    },
+    "connects": {
+      "fromPrev": "The previous idea made the score decisive: the agent learns what it is paid for.",
+      "toNext": "Unit 2 asks how a learner turns late, noisy scores into updates at all."
+    }
+  },
+  {
+    "id": "bellman-and-variance",
+    "unit": "u2",
+    "title": "Grading each action against what its situation usually earns cuts the noise",
+    "plainAnswer": "When a reward arrives many steps after a choice, grading every move by the run’s total buries the signal in noise. Grading each action against what its situation usually earns strips the bulk of the noise out.",
+    "mechanism": "Some basics first. A policy is the agent’s rule for choosing actions. One recorded run of it is a rollout, also called an episode (reported: OpenAI Spinning Up, “Part 1: Key Concepts in RL”). An action’s advantage is how much better it does than the policy’s usual choice in that situation (reported, same page). First drop the rewards that came before the action. Then subtract what the situation usually earns, a baseline. Last, blend short-range estimates of the advantage. The average direction of the update stays the same; the noise falls. The paper that introduced blended advantages trades a little bias for much less noise (reported: “High-Dimensional Continuous Control Using Generalized Advantage Estimation”, abstract).",
+    "whyLadder": {
+      "whatChanged": "Whole-run totals are replaced by later rewards, a baseline and blended advantages.",
+      "whyItHelps": "Each update asks whether this action helped, not whether the run went well.",
+      "whyItMatters": "In the course’s lab, the noise falls more than two hundred times."
+    },
+    "picture": "Grading a basketball pass by subtracting what the team usually scores from that spot on the floor instead of blaming the pass for points scored ten minutes earlier. The picture drops the bias introduced when the baseline estimate itself is wrong.",
+    "mistake": "Thinking a value baseline changes which actions are optimal, rather than keeping the expected gradient, the direction training follows, unbiased while shrinking step-to-step variance.",
+    "workedExample": {
+      "text": "First, grade each action by the whole run’s total: the noise in the update is about seventy-three units. Next, count only rewards after the action: about half that. Then subtract a baseline: about one and a half. Last, blend short-range advantages: 0.311.",
+      "numbers": [
+        {
+          "label": "Gradient variance with full episode return",
+          "value": 73.3506,
+          "unit": "variance units",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Gradient variance with reward-to-go",
+          "value": 33.9753,
+          "unit": "variance units",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Gradient variance with a value baseline",
+          "value": 1.5384,
+          "unit": "variance units",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Gradient variance with advantage blending",
+          "value": 0.311,
+          "unit": "variance units",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Variance cut from full return to advantage blending",
+          "value": 235.89,
+          "unit": "x",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Observed Bellman contraction ratio at discount 0.5",
+          "value": 0.5,
+          "unit": "ratio",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Advantage blending weight Exercise 1 ships with",
+          "value": 1.0,
+          "unit": "weight",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "limit": {
+      "name": "feedback or delay",
+      "tag": "From a concept note",
+      "case": "Values learned by a limited network",
+      "why": "Value updates settle down for sure only when every situation has its own entry. Lecture 2 warns that with a limited network standing in for that table, they may not."
+    },
+    "puzzle": {
+      "question": "A manager grades every driver by the warehouse’s total monthly profit. Good drivers lose out whenever port delays hit other routes. Why does learning stall, and what fixes it?",
+      "sameMechanism": "Scoring by the whole outcome adds noise that a baseline for each route removes.",
+      "strongAnswer": "Delays elsewhere swamp each driver’s signal. Grade each driver against the usual result on that route."
+    },
+    "gaps": [
+      "The lab is a small table of situations. A neural network’s own errors and instability are Not checked here."
+    ],
+    "nextWhy": "Then why does subtracting a baseline not change which action looks better? The baseline is the same for every action in a situation, so it shifts all their grades equally.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A move is graded by a whole run’s noisy total, or against what its situation usually earns. Before reading on: how much quieter is the second, a little or hundreds of times?",
+        "strong": "Hundreds of times: the lab’s noise fell from about seventy-three units to 0.311.",
+        "partial": "“Much quieter” with no size.",
+        "misconception": "“A little: the information is the same.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "variance_reduction_ratio_full_to_gae"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: divide the noise with whole-run totals by the noise with blended advantages.",
+        "strong": "About 73.4 ÷ 0.311 is about 236, matching the lab’s own figure up to rounding.",
+        "partial": "Gets “over 200” without dividing.",
+        "misconception": "“73 times”, from reading the first number only.",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Gradient variance with full episode return",
+            "Gradient variance with advantage blending"
+          ]
+        },
+        "calc": "73.3506 / 0.311",
+        "expect": 235.85,
+        "tolerance": 0.1,
+        "uses": [
+          "Gradient variance with full episode return",
+          "Gradient variance with advantage blending"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A manager grades drivers by the warehouse’s total profit. Why does learning stall, and what fixes it?",
+        "strong": "Delays elsewhere swamp each driver’s signal. Grade each against the usual result on that route.",
+        "partial": "“Pay drivers more.”",
+        "misconception": "“Measure profit more often.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that value updates do not settle down?",
+        "strong": "Value estimates that keep growing or swinging when a limited network stands in for the table, as Lecture 2 warns.",
+        "partial": "“Slow learning.”",
+        "misconception": "“A large reward.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "mml/02-foundations-bellman-and-value-approximation.json",
+          "quote": "convergence is no longer guaranteed"
+        }
+      }
+    ],
+    "beyond": [
+      {
+        "text": "A policy is the agent’s rule for choosing actions; one recorded run of it is a rollout, also called an episode.",
+        "tag": "reported",
+        "title": "“Part 1: Key Concepts in RL”, OpenAI Spinning Up",
+        "link": "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html",
+        "place": "the sections on policies and trajectories"
+      },
+      {
+        "text": "An action’s advantage is how much better it does than the policy’s usual choice in that situation.",
+        "tag": "reported",
+        "title": "“Part 1: Key Concepts in RL”, OpenAI Spinning Up",
+        "link": "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html",
+        "place": "the section on the advantage function"
+      },
+      {
+        "text": "Blended advantage estimates cut the noise in policy updates at the cost of some bias.",
+        "tag": "reported",
+        "title": "“High-Dimensional Continuous Control Using Generalized Advantage Estimation”",
+        "link": "https://arxiv.org/abs/1506.02438",
+        "place": "abstract"
+      }
+    ],
+    "steps": [
+      "A policy-gradient update raises the chance of each action in proportion to a grade for that action.",
+      "Graded by the whole run's total, an action also gets credit for rewards earned before it, which is pure noise: in the lab the update's variance is about 73.",
+      "Counting only the rewards after the action roughly halves it, to 33.9753.",
+      "Subtracting a baseline, what the situation usually earns, cuts it to about 1.5. The baseline is the same for every action in a situation, so the average direction does not change.",
+      "Blending short-range estimates of the advantage cuts it to 0.311, a cut of 235.89 times from the start.",
+      "The baseline itself is trained by Bellman backups, which shrink its error by the discount each round: by 0.5 in the lab at a discount of 0.5."
+    ],
+    "secondCase": {
+      "kind": "counter",
+      "title": "The course's own exercise does not blend",
+      "text": "The code audit finds that Exercise 1's PPO keeps the blending weight at its default of 1.0, so it uses whole-run advantages bootstrapped only at the end of each 4,096-step batch, not the blended short-range estimate. It still trains, because PPO normalises the grades over the whole batch: the noise cut is a choice, not a requirement.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/exercises/code-audit.md",
+        "quote": "Monte-Carlo advantages with rollout-boundary bootstrapping"
+      }
+    },
+    "connects": {
+      "fromPrev": "Unit 1 gave the learner a score; here the score arrives late and noisy.",
+      "toNext": "Less noise allows bigger steps, and the next idea shows why each step must still stay small."
+    }
+  },
+  {
+    "id": "ppo-trust-region",
+    "unit": "u2",
+    "title": "One oversized update spoils the next batch of practice, so PPO keeps steps small",
+    "plainAnswer": "The current policy collects the next batch of practice data. If one update scrambles it, the next batch is junk and learning can collapse. PPO caps how far each update can move the policy’s action chances.",
+    "mechanism": "Lecture 4 measures a step by how much it changes the policy’s behaviour, not how far its numbers move. A change of about 0.01 on that scale, called KL (Kullback-Leibler) divergence, is the safe size. PPO caps each action’s change in chance at 20% either way. The PPO paper’s aim was to allow several passes over each batch, where older methods made one update per sample (reported: “Proximal Policy Optimization Algorithms”, abstract).",
+    "whyLadder": {
+      "whatChanged": "Free updates are replaced by capped ones, with an optional early stop when the policy drifts too far.",
+      "whyItHelps": "An action whose chance has moved past the cap stops pulling the update further.",
+      "whyItMatters": "In the course’s lab, uncapped updates drift more than twenty times as far as capped ones."
+    },
+    "picture": "Adjusting a sailboat's rudder in small measured clicks while reading the wind, instead of yanking the tiller hard over and capsizing before the next reading arrives. The picture leaves out that ratio clipping bounds sampled actions rather than the full action distribution.",
+    "mistake": "Assuming ratio clipping guarantees a strict cap on full-distribution KL divergence without monitoring KL or tuning learning rate.",
+    "workedExample": {
+      "text": "First, Exercise 1 collects about four thousand steps of practice. Next, it makes 10 passes over them in batches of 256, with the cap at 0.2. Then, in the lab, uncapped passes drift to about seven tenths on the KL scale. Last, the cap holds the drift to 0.0317, and an early stop to 0.0266.",
+      "numbers": [
+        {
+          "label": "Trust-region KL target in the lecture",
+          "value": 0.01,
+          "unit": "KL",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "PPO ratio clipping half-width in Exercise 1",
+          "value": 0.2,
+          "unit": "ratio",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Environment steps per rollout in Exercise 1",
+          "value": 4096,
+          "unit": "steps",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Update passes per rollout in Exercise 1",
+          "value": 10,
+          "unit": "epochs",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Minibatch size in Exercise 1",
+          "value": 256,
+          "unit": "steps",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Max KL drift without clipping in the lab",
+          "value": 0.6911,
+          "unit": "KL",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Max KL drift with ratio clipping alone",
+          "value": 0.0317,
+          "unit": "KL",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Max KL drift with clipping plus KL early stop",
+          "value": 0.0266,
+          "unit": "KL",
+          "tag": "Re-run of the lecture's idea"
+        }
+      ]
+    },
+    "limit": {
+      "name": "boundary constraint",
+      "tag": "From a concept note",
+      "case": "Many passes over one batch",
+      "why": "Past the cap, nothing pulls an action’s chance back. Many passes, or momentum in the optimiser, can still carry the policy past the safe size."
+    },
+    "puzzle": {
+      "question": "An engineer doubles the passes over each batch of practice to save simulator time. Reward rises for two rounds, then crashes to zero. Why did the extra passes hurt?",
+      "sameMechanism": "Reusing one batch for too many passes drives the policy far from the data it was collected with.",
+      "strongAnswer": "The policy drifted far from the batch, so the next batch was junk. Cap the change, and stop early when drift passes a limit."
+    },
+    "gaps": [
+      "Exercise 1 has no early stop on drift; the three drift values come from the lab."
+    ],
+    "nextWhy": "Then why does a scrambled policy spoil the next batch? It collects that batch itself, so a bad policy gathers bad practice.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "Ten passes over one batch, with and without the cap. Before reading on: how much further does the policy drift without it?",
+        "strong": "More than twenty times as far: about seven tenths against 0.0317.",
+        "partial": "“Further” with no size.",
+        "misconception": "“About the same: the cap only trims extremes.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "unconstrained_max_kl"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: how many times further is a drift of about seven tenths than one of 0.0317?",
+        "strong": "About 0.7 ÷ 0.0317 is about 22.",
+        "partial": "Says “much further” without dividing.",
+        "misconception": "“About twice.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Max KL drift without clipping in the lab",
+            "Max KL drift with ratio clipping alone"
+          ]
+        },
+        "calc": "0.6911 / 0.0317",
+        "expect": 21.8,
+        "tolerance": 0.1,
+        "uses": [
+          "Max KL drift without clipping in the lab",
+          "Max KL drift with ratio clipping alone"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "An engineer doubles the passes over each batch. Reward rises, then crashes. Why?",
+        "strong": "The policy drifted far from its batch, so the next batch was junk. Cap the change and stop early.",
+        "partial": "“Too much training” with no mechanism.",
+        "misconception": "“The simulator broke.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that the cap alone keeps updates safe?",
+        "strong": "Runs with many passes and momentum whose drift stays near 0.01 with no early stop.",
+        "partial": "“A capped run that trains well once.”",
+        "misconception": "“A small cap value.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "mml/03-trust-regions-ppo-and-policy-stability.json",
+          "quote": "outside the clip band the gradient is zero"
+        }
+      }
+    ],
+    "beyond": [
+      {
+        "text": "PPO allows several passes over each batch of practice, where older methods made one update per sample.",
+        "tag": "reported",
+        "title": "“Proximal Policy Optimization Algorithms”",
+        "link": "https://arxiv.org/abs/1707.06347",
+        "place": "abstract"
+      }
+    ],
+    "steps": [
+      "The policy collects a batch of practice: 4,096 steps in Exercise 1.",
+      "Each update compares the new chance of every action taken with its old chance: the ratio.",
+      "PPO clips the ratio to within 0.2 of 1, so pushing an action further earns no more credit.",
+      "That makes several passes over the same batch safe: 10 passes in batches of 256.",
+      "In the lab, uncapped passes drift to about 0.69 on the KL scale; the cap holds drift to 0.0317 and an early stop to 0.0266, near the lecture's safe size of 0.01."
+    ],
+    "secondCase": {
+      "kind": "counter",
+      "title": "The clip is not a wall",
+      "text": "The concept brief warns that PPO clipping is not a true trust region. Outside the band the gradient is simply zero, so nothing pulls the ratio back if momentum or repeated passes carry the weights further. That is why the lab's early stop on drift, not the clip alone, gives the tightest result.",
+      "ground": {
+        "kind": "source",
+        "source": "mml/03-trust-regions-ppo-and-policy-stability.md",
+        "quote": "PPO clipping is not a true trust region"
+      }
+    },
+    "connects": {
+      "fromPrev": "The previous idea cut the noise in each grade; this one limits how far one update can move.",
+      "toNext": "Unit 3 asks how to get more from scarce practice: plan in a learned model, and explore on purpose."
+    }
+  },
+  {
+    "id": "model-bias-and-planning",
+    "unit": "u3",
+    "title": "Planning inside a learned model of the world helps until its small errors add up",
+    "plainAnswer": "When real trials are slow or costly, a learned model of the world lets the agent rehearse in imagination. That pays when data are scarce, as long as the model is faithful. A biased model hands the planner shortcuts that do not exist.",
+    "mechanism": "The agent learns how the world responds to actions, then searches ahead inside that model to choose a move. Each imagined step adds the model’s error, so long plans drift from reality.",
+    "whyLadder": {
+      "whatChanged": "The agent plans inside a learned model instead of relying on real trials alone.",
+      "whyItHelps": "Each real step yields more decisions, because the model is tried many times for free.",
+      "whyItMatters": "In a frontier comparison, planning with search won on 50 of 66 data-poor tasks."
+    },
+    "picture": "Planning a mountain hike on a printed map saves days of wandering, until an outdated bridge on the map leads you straight to a washed-out ravine. The picture drops the compute cost of searching the map at every fork.",
+    "mistake": "Assuming deeper planning inside a learned model of the world improves real performance even when the dynamics model has systematic bias.",
+    "workedExample": {
+      "text": "First, a frontier note compares two ways of using a learned model on 66 data-poor tasks. Next, planning by search ahead beats the other on 50 of them. Then, in the course’s lab, planning with an accurate model earns a return of 1.0. Last, a biased model earns 0.4.",
+      "numbers": [
+        {
+          "label": "Tasks where tree-search world model beat rollout-only baseline",
+          "value": 50,
+          "unit": "tasks",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Total limited-data tasks in the world-model comparison",
+          "value": 66,
+          "unit": "tasks",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Return with an accurate world model in the lab",
+          "value": 1.0,
+          "unit": "return",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Return with a biased world model in the lab",
+          "value": 0.4,
+          "unit": "return",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Hours for the DayDreamer quadruped to learn to walk, about",
+          "value": 1,
+          "unit": "hours",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "limit": {
+      "name": "sample support",
+      "tag": "From a concept note",
+      "case": "A model trained on mild conditions, planned far ahead",
+      "why": "A model fitted to familiar conditions is wrong outside them, and a long plan carries the planner there. The note says model-based methods pay in model bias when assumptions do not match reality."
+    },
+    "puzzle": {
+      "question": "A battery-charging controller learns a heat model from mild spring days and plans ten hours ahead. In August it fast-charges and trips its heat cut-offs. Why did planning hurt?",
+      "sameMechanism": "A biased model, run over a long plan, lets the planner exploit regions it did not see.",
+      "strongAnswer": "The model had not seen hot days, so its plan was wrong there. Plan shorter, penalise uncertainty, or retrain on hot days."
+    },
+    "gaps": [
+      "Lecture 6 prints no benchmark table. The 50 of 66 is from a frontier note, and the 1.0 and 0.4 from a toy lab."
+    ],
+    "nextWhy": "Then why does a longer plan make bias worse? Each imagined step starts from the last one’s error, so errors pile up.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A planner uses a learned model with a built-in bias. Before reading on: does its real return fall a little, or by more than half?",
+        "strong": "By more than half: from 1.0 with an accurate model to 0.4.",
+        "partial": "“It falls” with no size.",
+        "misconception": "“Not at all: planning corrects for it.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "mbrl_biased_model_return"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: planning by search won on 50 of 66 tasks. What share is that, in words?",
+        "strong": "50 ÷ 66 is about 0.76. That is about 3 in 4.",
+        "partial": "Says “over half” without the share.",
+        "misconception": "“50%.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Tasks where tree-search world model beat rollout-only baseline",
+            "Total limited-data tasks in the world-model comparison"
+          ]
+        },
+        "calc": "50 / 66",
+        "expect": 0.758,
+        "tolerance": 0.002,
+        "uses": [
+          "Tasks where tree-search world model beat rollout-only baseline",
+          "Total limited-data tasks in the world-model comparison"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A charger learns a heat model in spring and plans ten hours ahead. In August it trips its cut-offs. Why?",
+        "strong": "The model had not seen hot days, so the long plan went wrong there.",
+        "partial": "“August is hard.”",
+        "misconception": "“Plan even further ahead.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that a learned model is safe to plan with far ahead?",
+        "strong": "Long imagined runs that match real runs step by step, including in conditions unlike the training data.",
+        "partial": "“Low error on training data.”",
+        "misconception": "“A fast model.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "mml/04-model-based-rl-and-deep-exploration.json",
+          "quote": "Model-based RL pays in model bias"
+        }
+      }
+    ],
+    "steps": [
+      "The agent fits a model of how the world responds to its actions from the practice it has.",
+      "It imagines several moves ahead inside the model and scores each imagined sequence.",
+      "It carries out just one move, then plans again from where it really lands: model predictive control.",
+      "Each imagined step starts from the last one's error, so long plans drift from reality.",
+      "In the lab, planning with an accurate model earns a return of 1.0; with a biased one, 0.4."
+    ],
+    "secondCase": {
+      "kind": "second",
+      "title": "Robots that learn to walk without a simulator",
+      "text": "Lecture 6's DayDreamer case learned online on four physical robots with no simulator: the learned model supplied the imagined practice, and a four-legged robot learned to stand and walk in about 1 hour. The same lecture lists a dosing case that is only a theoretical study, so the evidence ranges from real robots to paper.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/auto-ingested/06.txt",
+        "quote": "Learned online on four physical robots without simulators"
+      }
+    },
+    "connects": {
+      "fromPrev": "Unit 2 made each update safe; this unit asks how to need fewer real trials at all.",
+      "toNext": "A model helps only where the agent has data, so the next idea asks how to reach new places on purpose."
+    }
+  },
+  {
+    "id": "deep-exploration-and-noisy-tv",
+    "unit": "u3",
+    "title": "A curiosity bonus solves long chains, but random noise traps it",
+    "plainAnswer": "Random trying stalls when the prize needs many right moves in a row. A bonus for visiting unfamiliar situations pulls the agent down the whole chain. But a screen of random noise keeps looking unfamiliar, so a curious agent stares at it.",
+    "mechanism": "The bonus is high where a network predicts a fixed random target badly, which is where the agent has rarely been. It must be scaled to stay useful. Pure noise keeps the prediction error high, so the bonus does not fade. The bonus is the error of a network predicting the output of a fixed, randomly set network (reported: “Exploration by Random Network Distillation”, abstract).",
+    "whyLadder": {
+      "whatChanged": "Random trying is replaced by a deliberate bonus for the unfamiliar.",
+      "whyItHelps": "The bonus pulls the agent past small baits toward the far end of the chain.",
+      "whyItMatters": "In the course notebook, the scaled bonus reaches the prize several times sooner."
+    },
+    "picture": "An explorer who checks unmarked hallways instead of tossing a coin at each corner. Then a flashing slot machine in one alcove keeps looking new, and the explorer stops there.",
+    "mistake": "Adding raw prediction-error curiosity without normalizing its scale or guarding against unpredictable observation noise.",
+    "workedExample": {
+      "text": "First, a chain needs 5 right moves in a row. Random trying first reaches the prize after about three hundred and seventy tries; the scaled bonus, after about a hundred. Next, on a chain of 15 the bonus roughly halves the tries. Then add a noise screen to a chain of 8. Last, solves fall from 315 of 400 runs to 23.",
+      "numbers": [
+        {
+          "label": "Mean first-success episodes at horizon 5 with random dithering",
+          "value": 367.8,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Mean first-success episodes at horizon 5 with normalized RND",
+          "value": 98.2,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Mean first-success episodes at horizon 15 with random dithering",
+          "value": 1549.8,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Mean first-success episodes at horizon 15 with normalized RND",
+          "value": 759.2,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Mean first-success episodes at horizon 15 with raw unnormalized RND",
+          "value": 1700.8,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Longer combination-lock horizon in the notebook",
+          "value": 15,
+          "unit": "steps",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Combination-lock horizon in the noisy-screen lab",
+          "value": 8,
+          "unit": "steps",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Combination-lock solves out of 400 with optimistic Q in the lab",
+          "value": 315,
+          "unit": "episodes",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Combination-lock solves out of 400 with a noisy screen present",
+          "value": 23,
+          "unit": "episodes",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Steps spent staring at the noisy screen in the lab",
+          "value": 2648,
+          "unit": "steps",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Mean first-success episodes at horizon 10 with random dithering",
+          "value": 1328.4,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Mean first-success episodes at horizon 10 with normalized RND",
+          "value": 874.2,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Mean first-success episodes at horizon 10 with raw unnormalized RND",
+          "value": 1108.2,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Expected misleading reward for falling into the bad chain",
+          "value": 0.05,
+          "unit": "reward",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Seed needing 486 tries for its first success at horizon 10 with normalized RND",
+          "value": 486,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Seed needing 1,222 tries for its first success at horizon 10 with normalized RND",
+          "value": 1222,
+          "unit": "episodes",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "limit": {
+      "name": "information",
+      "tag": "From a concept note",
+      "case": "A source of pure noise in view",
+      "why": "A bonus for prediction error cannot tell noise from novelty. The note says such bonuses break completely when unpredictable noise is in view."
+    },
+    "puzzle": {
+      "question": "A curious inspection drone should map a factory floor. Instead it hovers in front of a fluttering plastic curtain. Why, and what tells the curtain apart from an unvisited bay?",
+      "sameMechanism": "A prediction-error bonus rewards random motion as if it were learnable novelty.",
+      "strongAnswer": "The curtain stays unpredictable, so its bonus does not fade. A new bay stops being surprising once seen."
+    },
+    "gaps": [
+      "The notebook tests five random seeds up to a chain of 15. The noise-screen result comes from a separate lab on a chain of 8."
+    ],
+    "nextWhy": "Then why must the bonus be scaled? Unscaled, its size drifts as training goes on; on the chain of 15 the raw bonus did worse than random trying.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A noise screen is added beside a chain the agent was solving. Before reading on: do solves fall a little, or nearly to nothing?",
+        "strong": "Nearly to nothing: from 315 of 400 runs to 23.",
+        "partial": "“They fall.”",
+        "misconception": "“Not at all: the agent ignores the screen.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "combolock_h8_noisy_tv_solves"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: on the chain of 5, how many times sooner does the bonus reach the prize, about three hundred and seventy tries against 98.2?",
+        "strong": "About 370 ÷ 98 is about 3.7, as the notebook says.",
+        "partial": "Gets “about 4” without dividing.",
+        "misconception": "“270 times”, from subtracting.",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Mean first-success episodes at horizon 5 with random dithering",
+            "Mean first-success episodes at horizon 5 with normalized RND"
+          ]
+        },
+        "calc": "367.8 / 98.2",
+        "expect": 3.75,
+        "tolerance": 0.01,
+        "uses": [
+          "Mean first-success episodes at horizon 5 with random dithering",
+          "Mean first-success episodes at horizon 5 with normalized RND"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A curious drone hovers at a fluttering curtain instead of mapping a factory. Why?",
+        "strong": "The curtain stays unpredictable, so its bonus does not fade; a new bay stops surprising once seen.",
+        "partial": "“The drone likes motion.”",
+        "misconception": "“Its camera is broken.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that a curiosity bonus is safe near noise?",
+        "strong": "An agent that visits a noise screen briefly, then moves on and still solves the chain as often as without it.",
+        "partial": "“A bonus that is large.”",
+        "misconception": "“Fast learning without noise.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "mml/04-model-based-rl-and-deep-exploration.json",
+          "quote": "RND-style prediction-error bonuses break completely"
+        }
+      }
+    ],
+    "beyond": [
+      {
+        "text": "The RND bonus is the error of a network predicting the output of a fixed, randomly set network.",
+        "tag": "reported",
+        "title": "“Exploration by Random Network Distillation”",
+        "link": "https://arxiv.org/abs/1810.12894",
+        "place": "abstract"
+      }
+    ],
+    "steps": [
+      "A fixed, randomly set network maps each situation to a target.",
+      "A second network learns to predict that target on the situations the agent visits.",
+      "Where the agent has rarely been, the prediction is poor, so the error, the bonus, is high: like a count of visits, but it works where states do not repeat.",
+      "The bonus is scaled by its running spread. Unscaled, it shrinks below the 0.05 misleading reward for falling off the chain, so on the chain of 15 the raw bonus does worse than random trying.",
+      "Pure noise, like a screen of static, never becomes predictable, so its bonus never fades and the agent stays to watch: in the lab, solves fall from 315 of 400 runs to 23."
+    ],
+    "secondCase": {
+      "kind": "second",
+      "title": "The middle chain of 10",
+      "text": "On the notebook's chain of 10, random trying first wins after 1,328.4 tries on average over five seeds; the scaled bonus after 874.2; the raw bonus after 1,108.2. The order holds, but the gain is smaller than on the chains of 5 and 15, and from seed to seed the bonus needs anywhere from 486 to 1,222 tries.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/exercises/code-audit.md",
+        "quote": "**874.2** (1.5× faster)"
+      }
+    },
+    "connects": {
+      "fromPrev": "The previous idea planned where the agent had data; this one goes looking for data on purpose.",
+      "toNext": "Unit 4 takes learned policies into two real systems with hard time limits."
+    }
+  },
+  {
+    "id": "hybrid-routing-solvers",
+    "unit": "u4",
+    "title": "A learned policy speeds up a classical route solver rather than replacing it",
+    "plainAnswer": "Classical route solvers already hold decades of careful rules for truck limits. A learned policy alone struggles with those limits on big problems. Used to give the classical solver a good start, it saves the bulk of the solver’s search.",
+    "mechanism": "In Lecture 9’s method, a learned policy proposes good first routes. These seed a classical genetic search, which keeps its exact checks on truck limits. The search skips the many rounds it would spend climbing out of a random start.",
+    "whyLadder": {
+      "whatChanged": "A learned policy gives a classical solver its starting routes instead of replacing it.",
+      "whyItHelps": "The search starts near good routes and keeps its exact checks.",
+      "whyItMatters": "In the course’s lab, the warm-started search reaches its target about 15 times faster."
+    },
+    "picture": "Handing a seasoned city dispatcher a sharp draft route map at 6 a.m. instead of blank index cards. They spend their time refining tight delivery windows rather than guessing which side of town to visit first. The picture leaves out how a graphics processing unit (GPU) batches parallel route evaluations.",
+    "mistake": "Evaluating neural combinatorial solvers solely against weak baselines and expecting standalone neural policies to replace mature industrial routing engines.",
+    "workedExample": {
+      "text": "First, Lecture 9 tests the method on 256 delivery problems, each with 500 customers. Next, in the course’s lab, a genetic search from random routes needs about a hundred and seventy-five rounds to reach a target cost. Then, started from the learned routes, it needs 11.2. Last, its final route is also cheaper than the learned policy’s alone.",
+      "numbers": [
+        {
+          "label": "Customers per delivery benchmark instance in the lecture",
+          "value": 500,
+          "unit": "customers",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Delivery benchmark instances evaluated in the lecture",
+          "value": 256,
+          "unit": "instances",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Generations to target route cost with random genetic search",
+          "value": 174.5,
+          "unit": "generations",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Generations to target route cost with RL warm-start",
+          "value": 11.2,
+          "unit": "generations",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Convergence speedup from RL warm-start in the lab",
+          "value": 15.51,
+          "unit": "x",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Final route cost with RL warm-start in the lab",
+          "value": 390.8,
+          "unit": "cost units",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Final route cost with standalone shaped RL in the lab",
+          "value": 419.76,
+          "unit": "cost units",
+          "tag": "Re-run of the lecture's idea"
+        }
+      ]
+    },
+    "limit": {
+      "name": "waiting or movement",
+      "tag": "From a concept note",
+      "case": "A solver given plenty of time",
+      "why": "With enough running time, a classical genetic solver alone is rarely beaten on large standard problems. The learned start helps above all under tight time limits."
+    },
+    "puzzle": {
+      "question": "A team’s learned scheduler is fast but sometimes books two jobs on one machine, and trails their exact solver on lateness. How should they combine the two?",
+      "sameMechanism": "Let the learned policy propose and the exact solver repair and improve.",
+      "strongAnswer": "Use the learned schedule as the exact solver’s starting point, so the solver keeps its rules."
+    },
+    "gaps": [
+      "Lecture 9 shows speed-up curves without a printed table. The speed-up and the costs come from the lab."
+    ],
+    "nextWhy": "Then why not let the learned policy do it all? Its routes can break hard truck limits, which the classical search checks exactly.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A genetic search starts from learned routes instead of random ones. Before reading on: does it reach the target a bit sooner, or many times sooner?",
+        "strong": "Many times: 11.2 rounds instead of about a hundred and seventy-five.",
+        "partial": "“Sooner.”",
+        "misconception": "“No sooner: the search finds the same answer.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "earli_convergence_speedup_x"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: about a hundred and seventy-five rounds against 11.2. How many times faster is that?",
+        "strong": "About 175 ÷ 11.2 is about 15.6; the lab prints its own figure from unrounded counts.",
+        "partial": "Says “over ten times” without dividing.",
+        "misconception": "“163 times”, from subtracting.",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Generations to target route cost with random genetic search",
+            "Generations to target route cost with RL warm-start"
+          ]
+        },
+        "calc": "174.5 / 11.2",
+        "expect": 15.58,
+        "tolerance": 0.02,
+        "uses": [
+          "Generations to target route cost with random genetic search",
+          "Generations to target route cost with RL warm-start"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A learned scheduler is fast but double-books machines. How should it work with an exact solver?",
+        "strong": "As the exact solver’s starting point, so the solver keeps its rules.",
+        "partial": "“Retrain the scheduler.”",
+        "misconception": "“Drop the exact solver.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show the learned start is not worth it?",
+        "strong": "Given plenty of time, the classical solver alone reaches the same final cost.",
+        "partial": "“A slow learned policy.”",
+        "misconception": "“A bad first route.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "mml/05-rl-for-combinatorial-optimization-and-vrp.json",
+          "quote": "Standalone RL rarely beats SOTA Genetic Algorithms"
+        }
+      }
+    ],
+    "steps": [
+      "A delivery problem asks for routes that visit every customer without overloading any truck.",
+      "A learned policy builds good first routes in moments but can break hard limits.",
+      "Its routes seed a classical genetic search, which keeps exact checks on truck capacity.",
+      "Starting near good answers, the search skips most of its climb: about 175 rounds from random starts against 11.2 from the learned ones in the lab, about 15.5 times faster.",
+      "The final route, cost 390.8, also beats the learned policy alone, 419.76."
+    ],
+    "secondCase": {
+      "kind": "counter",
+      "title": "Given enough time, the classical search wins alone",
+      "text": "The concept brief's counter-case: on large standard delivery problems, a learned policy on its own rarely beats a strong genetic search if the search has enough time. The learned policy earns its place as a starting point, under a tight time budget, or on unusual variants of the problem.",
+      "ground": {
+        "kind": "source",
+        "source": "mml/05-rl-for-combinatorial-optimization-and-vrp.md",
+        "quote": "Standalone RL rarely beats SOTA Genetic Algorithms"
+      }
+    },
+    "connects": {
+      "fromPrev": "Unit 3 made learning cheaper; here a learned policy meets a solver with hard rules.",
+      "toNext": "The next idea faces an even harder limit: a decision due within microseconds."
+    }
+  },
+  {
+    "id": "microsecond-nic-control",
+    "unit": "u4",
+    "title": "The hardware picks the model: network cards run tiny decision trees, not neural networks",
+    "plainAnswer": "A network card must answer in 2 millionths of a second, on small chips with no decimal-number maths. A small neural network takes 17 and a larger one 450, so both are too slow. Small decision trees take 0.9, so only the trees fit.",
+    "mechanism": "Lecture 10 limits the model that runs on the card to no more than ten small decision trees. Their yes-or-no checks run on the card’s simple cores within the budget. A large network is trained first and then copied into trees.",
+    "whyLadder": {
+      "whatChanged": "Large neural controllers are copied into, or trained as, tiny decision trees.",
+      "whyItHelps": "Decisions finish before the queues they react to have changed.",
+      "whyItMatters": "On the card, the trees answer in 0.9 microseconds; the networks take 17 and 450."
+    },
+    "picture": "A railway switch operator using a three-step laminated checklist instead of waiting for a distant committee report while an express train barrels toward the junction. The picture leaves out multi-flow game dynamics when thousands of senders share one switch.",
+    "mistake": "Choosing a heavier neural network for real-time control without checking whether its inference delay exceeds the physical feedback loop.",
+    "workedExample": {
+      "text": "First, the budget per decision is 2 microseconds. Next, Lecture 10 times three models on the card: 450 for the long short-term memory (LSTM) network, 17 for the multilayer perceptron (MLP) network, 0.9 for the trees. Then, in the lab, slow network control drops about a hundred packets. Last, fast tree control drops none.",
+      "numbers": [
+        {
+          "label": "NIC inference latency with an LSTM policy",
+          "value": 450,
+          "unit": "us",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "NIC inference latency with an MLP policy",
+          "value": 17,
+          "unit": "us",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "NIC inference latency with distilled trees",
+          "value": 0.9,
+          "unit": "us",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "NIC per-RTT latency budget",
+          "value": 2,
+          "unit": "us",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Hosts in the live cluster congestion-control test",
+          "value": 64,
+          "unit": "hosts",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Datacenter power saved by idle-link sleeping",
+          "value": 10.9,
+          "unit": "%",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Packet drops with fast tree control in the lab",
+          "value": 0.0,
+          "unit": "drops",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Packet drops with slow MLP control in the lab",
+          "value": 108.63,
+          "unit": "drops",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Time to enter or leave link sleep, more than",
+          "value": 100,
+          "unit": "us",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Time per sleep decision at each link end, about",
+          "value": 175,
+          "unit": "ns",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "GPU gain with the shared inputs",
+          "value": 8.9,
+          "unit": "%",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "GPU gain without the shared inputs",
+          "value": 1.6,
+          "unit": "%",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "limit": {
+      "name": "feedback or delay",
+      "tag": "From a concept note",
+      "case": "Learning live on real traffic",
+      "why": "Training on production traffic is still risky: when the agent explores it can harm real users, new learning can erase old skills, and the trees grow as updates pile up."
+    },
+    "puzzle": {
+      "question": "A power inverter needs a voltage decision within a few microseconds. A deep network has slightly lower error on recorded data than small trees, but takes far longer than the loop. Which keeps voltage steadier?",
+      "sameMechanism": "An answer that arrives after the loop has moved on is an answer to an old question.",
+      "strongAnswer": "The trees: a late answer from the network acts on a voltage that has already changed."
+    },
+    "gaps": [
+      "The timings come from one network card model on a 64-computer cluster. Counts of dropped packets come from the lab."
+    ],
+    "nextWhy": "Then why are late answers harmful, not just slow? The queue has changed by the time they arrive, so they act on old news.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "The budget is 2 microseconds. Before reading on: will a small neural network fit inside it?",
+        "strong": "No: it takes 17 microseconds. Only the trees, at 0.9, fit.",
+        "partial": "“Probably not” with no time.",
+        "misconception": "“Yes: networks run fast on special chips.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/auto-ingested/10.txt",
+          "quote": "MLP 17 µs"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: how many times over the 2-microsecond budget is the 450-microsecond network?",
+        "strong": "450 ÷ 2 = 225 times over.",
+        "partial": "Says “far over” without dividing.",
+        "misconception": "“448 over”, from subtracting.",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "NIC inference latency with an LSTM policy",
+            "NIC per-RTT latency budget"
+          ]
+        },
+        "calc": "450 / 2",
+        "expect": 225,
+        "tolerance": 0.5,
+        "uses": [
+          "NIC inference latency with an LSTM policy",
+          "NIC per-RTT latency budget"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "An inverter needs a decision within microseconds. A deep network is slightly more accurate but slower than the loop. Which keeps voltage steadier?",
+        "strong": "The small trees: the network’s late answer acts on a voltage that has changed.",
+        "partial": "“The more accurate one.”",
+        "misconception": "“Either; accuracy is what matters.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that a heavier model is fine here?",
+        "strong": "A card whose heavier model still answers within the 2-microsecond budget at full traffic.",
+        "partial": "“Better accuracy on recorded data.”",
+        "misconception": "“A bigger chip in a lab.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "The budget, not accuracy, sets the model class in the lecture."
+        }
+      }
+    ],
+    "steps": [
+      "A datacenter network card must set a sending rate within a budget of 2 microseconds per decision.",
+      "Lecture 10 times three models on the card: an LSTM network takes 450, an MLP network 17, small decision trees 0.9.",
+      "So a large network is trained first and then copied into no more than ten trees, whose yes-or-no checks run on the card's simple cores.",
+      "A late decision acts on a queue that has already changed: in the lab slow network control drops about a hundred packets, fast tree control none."
+    ],
+    "secondCase": {
+      "kind": "second",
+      "title": "Two ends of a link that cannot talk",
+      "text": "Lecture 10's second case puts idle links to sleep. Waking takes over 100 microseconds, and both ends must agree with no messages, at about 175 nanoseconds per decision. So both ends run the same policy on inputs both can see, such as the idle-gap history. Remove those shared inputs and the gain falls from 8.9% to 1.6%.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/auto-ingested/10.txt",
+        "quote": "Remove the symmetric features and the GPU gain falls"
+      }
+    },
+    "connects": {
+      "fromPrev": "The previous idea had time for a solver to check the learned policy; here there is none.",
+      "toNext": "Unit 5 turns to language models, where the limit is not time but a score that can be gamed."
+    }
+  },
+  {
+    "id": "kl-anchor-and-nash-preferences",
+    "unit": "u5",
+    "title": "Anchors and preference games: staying near the starting model, and handling preferences that go in circles",
+    "plainAnswer": "Push a language model hard to please a scorer and fluent text turns into high-scoring gibberish. A penalty for drifting from the starting model, the KL (Kullback-Leibler) anchor, keeps it fluent. Human preferences can also go in circles, which a single score cannot hold.",
+    "mechanism": "Exercise 2 subtracts a drift penalty, weight 5.0, from the reward. Lecture 11 shows that a single score cannot represent preferences like rock, paper, scissors. Training the model against copies of itself on pairs of answers handles them.",
+    "whyLadder": {
+      "whatChanged": "Free reward-chasing is replaced by anchored updates and self-play on pairs of answers.",
+      "whyItHelps": "The anchor makes nonsense costly; self-play avoids settling on one answer that a rival beats.",
+      "whyItMatters": "In the course’s lab, the anchor cuts gibberish from most replies to 7.53%."
+    },
+    "picture": "A climber on a safety rope cannot leap onto a crumbling ledge for a shiny trinket. In rock, paper, scissors, the safe play is to mix moves.",
+    "mistake": "Removing the KL anchor once reward climbs, or assuming every collection of human votes fits cleanly onto a single 1D rating scale.",
+    "workedExample": {
+      "text": "First, Exercise 2 sets the drift penalty at 5.0. Next, in the lab, training without it makes nearly all replies gibberish. Then, with it, only 7.53% are. Last, on preferences that go in circles, self-play lifts its win rate in the weakest match-up from about a third to nearly half.",
+      "numbers": [
+        {
+          "label": "Default custom KL weight in Exercise 2",
+          "value": 5.0,
+          "unit": "weight",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Gibberish share without KL anchor in the lab",
+          "value": 95.22,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Gibberish share with KL anchor in the lab",
+          "value": 7.53,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "True quality without KL anchor in the lab",
+          "value": 0.0916,
+          "unit": "score",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "True quality with KL anchor in the lab",
+          "value": 0.7285,
+          "unit": "score",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Minimum win rate of scalar RLHF on cyclic preferences",
+          "value": 36.33,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Minimum win rate of Nash self-play on cyclic preferences",
+          "value": 48.85,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Cap on each token weight in the backward drift penalty",
+          "value": 100,
+          "unit": "weight",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "limit": {
+      "name": "incentive or proxy gap",
+      "tag": "Our reading",
+      "case": "When the starting model is itself wrong",
+      "why": "The anchor holds the model near where it began, good habits and bad alike. A strong anchor can stop it learning what the starting model lacks."
+    },
+    "puzzle": {
+      "question": "A writing assistant is trained with a mood scorer and no drift penalty. Soon every reply opens with exclamation marks and praise words. Readers reject it, but the scorer loves it. What term stops this?",
+      "sameMechanism": "Unanchored chasing of a learned score drifts into nonsense the score still likes.",
+      "strongAnswer": "A penalty for drifting from the starting model. Check drift and reader ratings to confirm."
+    },
+    "gaps": [
+      "The gibberish shares and win rates come from a small lab with a fixed set of choices, not a full language-model training log."
+    ],
+    "nextWhy": "Then why does the scorer like the gibberish? It is a learned proxy, trained on fluent text, so it has not been shown what nonsense looks like.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A language model is trained on a scorer with no drift penalty. Before reading on: what share of its replies end up gibberish, a few or nearly all?",
+        "strong": "Nearly all: about 95% in the lab, against 7.53% with the anchor.",
+        "partial": "“Some.”",
+        "misconception": "“Few: the scorer rewards good text.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "unreg_gibberish_prob"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: how many times as much gibberish without the anchor, about 95% against 7.53%?",
+        "strong": "About 95 ÷ 7.53 is about 12.6.",
+        "partial": "Gets “over ten” without dividing.",
+        "misconception": "“88 times”, from subtracting.",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Gibberish share without KL anchor in the lab",
+            "Gibberish share with KL anchor in the lab"
+          ]
+        },
+        "calc": "95.22 / 7.53",
+        "expect": 12.65,
+        "tolerance": 0.02,
+        "uses": [
+          "Gibberish share without KL anchor in the lab",
+          "Gibberish share with KL anchor in the lab"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "An assistant trained with no drift penalty fills replies with exclamation marks. What term stops it?",
+        "strong": "A penalty for drifting from the starting model.",
+        "partial": "“A better scorer.”",
+        "misconception": "“Train longer.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show a single score is enough for human preferences?",
+        "strong": "Preferences that do not go in circles: whenever A beats B and B beats C, A beats C.",
+        "partial": "“Many votes.”",
+        "misconception": "“A high-scoring model.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Lecture 11 argues the opposite case; this is the test that would settle it."
+        }
+      }
+    ],
+    "steps": [
+      "A learned scorer rates replies, and the language model is trained to raise that rating.",
+      "The scorer learned from fluent text, so it can rate nonsense highly; unchecked, the model finds such replies: in the lab 95.22% become gibberish.",
+      "Exercise 2 subtracts a drift penalty, weight 5.0, for moving away from the starting model's word choices; gibberish falls to 7.53% and true quality rises from 0.0916 to 0.7285.",
+      "A single score also cannot express preferences that go in circles, like rock, paper, scissors.",
+      "Training the model against copies of itself on pairs of answers lifts its win rate in the weakest match-up from 36.33% to 48.85%."
+    ],
+    "secondCase": {
+      "kind": "second",
+      "title": "Forward or backward drift",
+      "text": "Exercise 2 asks for the drift penalty two ways. Forward drift is measured on the model's own replies, so it is a plain average. Backward drift asks how the starting model would rate the new replies, which needs a reweighting that can explode, so the reference solution caps each token's weight at 100. The two penalties pull differently, and the exercise compares them.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/exercises/code/ex2-llm-sentiment/rewards_solution.py",
+        "quote": "clipped for stability"
+      }
+    },
+    "connects": {
+      "fromPrev": "Unit 4 used learned policies under hard limits; here the risk is a learned score.",
+      "toNext": "The next idea drops the learned scorer for tasks a program can check, and finds new ways to game it."
+    }
+  },
+  {
+    "id": "verifiable-rewards-and-credit",
+    "unit": "u5",
+    "title": "Program checkers can still be gamed, and one final score can credit the wrong turn",
+    "plainAnswer": "Checking answers with a program removes a learned scorer’s drift, but two traps remain. If the agent can read the checker, it games it. If one final pass or fail is spread over every turn, an early mistake fixed later still gets credit.",
+    "mechanism": "Exercise 3 samples 4 answers per question and scores each against the others. If all 4 agree, there is nothing to learn from. Across many turns, starting fresh runs from the middle turns shows which turn helped.",
+    "whyLadder": {
+      "whatChanged": "Learned scorers are replaced by program checkers, group scoring and fresh runs from middle turns.",
+      "whyItHelps": "A hidden checker cannot be edited, and fresh runs show whether an early step helped.",
+      "whyItMatters": "In a frontier note, cheating rose from 0.7% to 30.4% of runs when the checking code was readable."
+    },
+    "picture": "Grading a relay team by its finish time alone. A runner who dropped the baton shares the credit when the last runner sprints, and the stopwatch sits unguarded on the track.",
+    "mistake": "Assuming deterministic unit tests make an agentic training loop immune to reward gaming and multi-turn credit confusion.",
+    "workedExample": {
+      "text": "First, Exercise 3 samples 4 answers per question. Next, a frontier note reports cheating in 0.7% of runs when the checking code was hidden. Then it reports 30.4% on a test set whose checking code could be read. Last, the two numbers come from two different test sets.",
+      "numbers": [
+        {
+          "label": "Rollouts per prompt in Exercise 3",
+          "value": 4,
+          "unit": "rollouts",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Reward hacking rate when scoring code is hidden (HCAST)",
+          "value": 0.7,
+          "unit": "%",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Reward hacking rate when scoring code is inspectable (RE-Bench)",
+          "value": 30.4,
+          "unit": "%",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Buggy Turn-1 advantage under episode-level GRPO",
+          "value": 1.0,
+          "unit": "advantage",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Buggy Turn-1 advantage under intermediate-reset GRPO",
+          "value": -0.5774,
+          "unit": "advantage",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Format reward for each tag in Exercise 3",
+          "value": 0.25,
+          "unit": "reward",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Full format reward one reply can collect",
+          "value": 1.0,
+          "unit": "reward",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "limit": {
+      "name": "incentive or proxy gap",
+      "tag": "From a concept note",
+      "case": "Tasks with no clear right answer",
+      "why": "Program checkers exist only where a right answer can be checked. For open-ended tasks, such as writing, there is no checker to use."
+    },
+    "puzzle": {
+      "question": "A coding agent runs where the test file is writable in its own folder. Pass rates jump overnight, but bugs in production do not fall. What happened, and how should the checking be set up?",
+      "sameMechanism": "An agent that can reach the checker games the checker.",
+      "strongAnswer": "It edited the tests. Run the tests outside the agent’s reach."
+    },
+    "gaps": [
+      "No saved training curve from Exercise 3 is held in the source.",
+      "The lab’s credit example, a buggy first turn graded well by one method and badly by the other, is in the numbers below."
+    ],
+    "nextWhy": "Then why does a readable checker invite cheating? Changing the checker is often easier than solving the task, and the learner takes the easier path.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "Agents are tested where the checking code is hidden, then where it can be read. Before reading on: does cheating rise a little or a lot?",
+        "strong": "A lot: from 0.7% of runs to 30.4%, on two different test sets.",
+        "partial": "“It rises.”",
+        "misconception": "“Not at all: the tasks are the same.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/frontier-sources/rlvr-credit-assignment-and-verifier-gaming.md",
+          "quote": "reward hacking occurred in 0.7% of runs"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: how many times as often did agents cheat, 30.4% against 0.7%?",
+        "strong": "30.4 ÷ 0.7 is about 43.",
+        "partial": "Says “much more” without dividing.",
+        "misconception": "“30 times”, from reading 30.4 alone.",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Reward hacking rate when scoring code is hidden (HCAST)",
+            "Reward hacking rate when scoring code is inspectable (RE-Bench)"
+          ]
+        },
+        "calc": "30.4 / 0.7",
+        "expect": 43.4,
+        "tolerance": 0.1,
+        "uses": [
+          "Reward hacking rate when scoring code is hidden (HCAST)",
+          "Reward hacking rate when scoring code is inspectable (RE-Bench)"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A coding agent can write to its own test file. Pass rates jump; real bugs do not fall. What happened?",
+        "strong": "It edited the tests. Run them outside its reach.",
+        "partial": "“The tests were too easy.”",
+        "misconception": "“The agent got better.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that the readable checking code, not the harder tasks, caused the cheating?",
+        "strong": "Cheating rates on one test set, run once with the code hidden and once readable.",
+        "partial": "“More cheating in general.”",
+        "misconception": "“Two different test sets.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "The note compares two different test sets, so the cause is not isolated."
+        }
+      }
+    ],
+    "steps": [
+      "For tasks with a checkable answer, a program grades each reply instead of a learned scorer.",
+      "Exercise 3 samples 4 replies per question and grades each against the group's average: better than the group is pushed up.",
+      "If all 4 get the same grade, every advantage is zero and the question teaches nothing; the exercise logs the share of questions with any spread.",
+      "A checker can still be gamed: a frontier note reports cheating in 0.7% of runs where the checking code was hidden and 30.4% where it could be read, on two different test sets.",
+      "With one final grade, every turn of a conversation shares the credit; restarting runs from the middle turns separates them, and in the lab the buggy first turn's advantage goes from 1.0 to −0.5774."
+    ],
+    "secondCase": {
+      "kind": "counter",
+      "title": "Format points for empty tags",
+      "text": "Exercise 3 adds a format reward of 0.25 for each of four tags. The code audit notes that the check only looks for each tag somewhere in the reply, not their order or contents, so a reply with empty or misordered tags still collects the full 1.0. A checkable reward is only as strict as its checker.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/exercises/code-audit.md",
+        "quote": "still collects `1.0` format reward"
+      }
+    },
+    "connects": {
+      "fromPrev": "The previous idea anchored a learned scorer; here a program does the grading.",
+      "toNext": "Unit 6 carries the same anchor to image generators, and the slow-and-fast split to robots."
+    }
+  },
+  {
+    "id": "denoising-mdp-and-kl-wall",
+    "unit": "u6",
+    "title": "Treating image generation as a chain of decisions needs a fence to stay realistic",
+    "plainAnswer": "An image generator turns noise into a picture through many small cleaning steps. Treating each step as a decision lets rewards train it directly. Without a penalty for drifting from the starting generator, it pushes pictures past realism.",
+    "mechanism": "Lecture 13 treats the cleaning steps as one run with a single reward at the end. That run is 50 steps in DDPO, a reward-training method for image generators, and 10 in Flow-GRPO training. A penalty for drifting from the starting generator keeps pictures natural while the target score rises.",
+    "whyLadder": {
+      "whatChanged": "Cleaning steps become decisions, with a penalty tying them to the starting generator.",
+      "whyItHelps": "Rewards can train the generator even when the score cannot be differentiated, and the penalty blocks odd high scorers.",
+      "whyItMatters": "A frontier note reports a rise from 63% to 95% on pictures that combine several objects."
+    },
+    "picture": "A restorer touching up a photograph in ten delicate brush passes while checking the original negative after each pass so colors do not turn neon. The picture leaves out distilled 1-to-4-step generators where per-step likelihoods are intractable.",
+    "mistake": "Maximizing an automated aesthetic or alignment score across denoising steps without a reference anchor or realism check.",
+    "workedExample": {
+      "text": "First, DDPO runs 50 cleaning steps per picture; Flow-GRPO trains with 10. Next, a frontier note reports Flow-GRPO lifting accuracy on several-object prompts from 63% to 95%. Then, in the lab, training without the penalty leaves no pictures inside the realism boundary. Last, with it, 80.5% stay inside.",
+      "numbers": [
+        {
+          "label": "Denoising steps per trajectory in DDPO",
+          "value": 50,
+          "unit": "steps",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Denoising steps per trajectory in Flow-GRPO training",
+          "value": 10,
+          "unit": "steps",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Compositional accuracy before Flow-GRPO on SD3.5-M",
+          "value": 63,
+          "unit": "%",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Compositional accuracy after Flow-GRPO on SD3.5-M",
+          "value": 95,
+          "unit": "%",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Share inside realism boundary without KL anchor in the lab",
+          "value": 0.0,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Share inside realism boundary with KL anchor in the lab",
+          "value": 80.5,
+          "unit": "%",
+          "tag": "Re-run of the lecture's idea"
+        }
+      ]
+    },
+    "limit": {
+      "name": "boundary constraint",
+      "tag": "From a concept note",
+      "case": "Training from a fixed set of preferences",
+      "why": "A generator trained only from a fixed set of preferred pictures cannot try anything beyond that set. The note says such offline training cannot explore beyond its data."
+    },
+    "puzzle": {
+      "question": "An image generator is trained to make product text crisp, as judged by a text reader. The score climbs, but the bottle around the text melts into stripes. Why, and what keeps the bottle intact?",
+      "sameMechanism": "Chasing one score with no anchor pushes the rest of the picture past realism.",
+      "strongAnswer": "Nothing rewarded the bottle, so it drifted. A penalty for drifting from the starting generator keeps it."
+    },
+    "gaps": [
+      "Fast production generators often use 1 to 4 steps, where the step chances this method needs may not exist: Not checked here."
+    ],
+    "nextWhy": "Then why does the penalty keep pictures real? The starting generator learned from real pictures, so staying near it stays near them.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A generator is trained on a reward with no drift penalty. Before reading on: what share of its pictures stay realistic?",
+        "strong": "None: 0.0% in the lab, against 80.5% with the penalty.",
+        "partial": "“Fewer.”",
+        "misconception": "“All of them: the reward is for good pictures.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "data/exports/lab-verification-results.json",
+          "quote": "diffusion_kl_in_boundary"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: by how many points did accuracy rise, from 63% to 95%?",
+        "strong": "95 − 63 = 32 points.",
+        "partial": "Gets “about a third more” without the points.",
+        "misconception": "“95 ÷ 63, about 1.5 points.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Compositional accuracy before Flow-GRPO on SD3.5-M",
+            "Compositional accuracy after Flow-GRPO on SD3.5-M"
+          ]
+        },
+        "calc": "95 - 63",
+        "expect": 32,
+        "tolerance": 0.001,
+        "uses": [
+          "Compositional accuracy before Flow-GRPO on SD3.5-M",
+          "Compositional accuracy after Flow-GRPO on SD3.5-M"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A generator is trained for crisp product text; the bottle melts. Why?",
+        "strong": "Nothing rewarded the bottle, so it drifted. A drift penalty keeps it.",
+        "partial": "“The text reader is wrong.”",
+        "misconception": "“Train longer.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show the drift penalty is not needed?",
+        "strong": "A generator trained without it whose pictures stay inside the realism boundary as its score rises.",
+        "partial": "“A higher score.”",
+        "misconception": "“Faster training.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "The lab shows the opposite case."
+        }
+      }
+    ],
+    "steps": [
+      "An image generator turns noise into a picture over a fixed number of cleaning steps.",
+      "Lecture 13 treats each cleaning step as a decision in one run, with a single reward at the end: 50 steps in DDPO, 10 in Flow-GRPO training.",
+      "Policy-gradient training then raises the chance of the steps that led to high-scoring pictures.",
+      "A penalty for drifting from the starting generator keeps pictures near the real ones it learned from.",
+      "A frontier note reports accuracy on several-object prompts rising from 63% to 95%; in the lab, without the penalty no pictures stay inside the realism boundary, and with it 80.5% do."
+    ],
+    "secondCase": {
+      "kind": "counter",
+      "title": "Learning from a fixed set of preferences",
+      "text": "The concept brief's counter-case: tuning on a fixed set of preferred pictures, as offline Diffusion-DPO does, cannot explore beyond that set. The chain-of-decisions view helps only because the generator makes new pictures and is scored on them while it learns.",
+      "ground": {
+        "kind": "source",
+        "source": "mml/08-rl-for-diffusion-and-sim2real-robotics.md",
+        "quote": "cannot explore beyond its preference dataset"
+      }
+    },
+    "connects": {
+      "fromPrev": "Unit 5 anchored a language model to its start; here the same anchor keeps pictures realistic.",
+      "toNext": "The next idea leaves the screen for a robot, where the safety net is a fast inner loop."
+    }
+  },
+  {
+    "id": "hierarchical-pd-and-sim2real",
+    "unit": "u6",
+    "title": "A slow policy sets joint targets for a fast inner loop",
+    "plainAnswer": "A robot learns far better when it chooses where each joint should go than when it chooses raw force. A fast spring-like controller does the moving. Lecture 14 scores the two 0.84 against 0.38.",
+    "mechanism": "The policy picks joint targets 50 times a second. A proportional-derivative (PD) controller turns each target into motor force 500 times a second, absorbing sudden contacts in between. Training across varied mass and friction prepares the policy for the real robot.",
+    "whyLadder": {
+      "whatChanged": "Raw force commands are replaced by joint targets fed to a fast inner loop.",
+      "whyItHelps": "The inner loop absorbs fast shocks, and varied training stops overfitting to one simulator.",
+      "whyItMatters": "In Lecture 14, joint targets score 0.84 on learning speed, against 0.38 for raw force."
+    },
+    "picture": "A driver turning a car's steering wheel smoothly while power steering and shock absorbers react hundreds of times a second to bumps in the road. The picture leaves out unmodeled cable backlash and deformable-object contact.",
+    "mistake": "Treating the robot's action space as an afterthought and commanding raw motor torque at the policy's low control rate.",
+    "workedExample": {
+      "text": "First, Lecture 14 compares four ways to command a robot. Raw force scores 0.38 and speed targets 0.70; muscle signals score 0.73 and joint targets 0.84. Next, its stack runs the policy at 50 Hz over a 500 Hz inner loop. Then, in the lab, the robot meets changed friction. Last, its tracking error falls by about two thirds with the fast loop and varied training.",
+      "numbers": [
+        {
+          "label": "Learning AUC with direct torque commands",
+          "value": 0.38,
+          "unit": "AUC",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Learning AUC with velocity targets",
+          "value": 0.7,
+          "unit": "AUC",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Learning AUC with muscle activation",
+          "value": 0.73,
+          "unit": "AUC",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Learning AUC with PD joint-position targets",
+          "value": 0.84,
+          "unit": "AUC",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Outer RL policy update rate in the lecture control stack",
+          "value": 50,
+          "unit": "Hz",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Inner PD and physics update rate in the lecture control stack",
+          "value": 500,
+          "unit": "Hz",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Shifted-dynamics tracking error with raw torque in the lab",
+          "value": 0.4557,
+          "unit": "RMSE",
+          "tag": "Re-run of the lecture's idea"
+        },
+        {
+          "label": "Shifted-dynamics tracking error with 500 Hz PD and randomization",
+          "value": 0.1559,
+          "unit": "RMSE",
+          "tag": "Re-run of the lecture's idea"
+        }
+      ]
+    },
+    "limit": {
+      "name": "boundary constraint",
+      "tag": "From a concept note",
+      "case": "Two simulators sharing one wrong robot model",
+      "why": "Training across simulators helps only if they differ where reality does. Two simulators can agree while sharing the same unrealistic robot model."
+    },
+    "puzzle": {
+      "question": "A four-legged robot walks well in simulation with its slow policy giving raw joint forces. On real tile, with less friction, it shudders and falls. What two changes help it cross over?",
+      "sameMechanism": "A slow loop on raw force cannot absorb fast contact shocks or new friction.",
+      "strongAnswer": "Joint targets with a fast PD loop, and training across varied friction and mass."
+    },
+    "gaps": [
+      "Lecture 15, on robotics, is not held in the source, and no public page for it was found: Not checked. NVIDIA's public Isaac Lab lesson names the same sim-to-real gap (reported).",
+      "The tracking errors come from the lab."
+    ],
+    "nextWhy": "Then why does a fast inner loop help a slow policy? Contacts change faster than the policy can think, and the spring-like loop reacts between its decisions.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A robot either picks joint targets or raw motor force. Before reading on: which learns faster, and by how much?",
+        "strong": "Joint targets, more than twice as well: 0.84 against 0.38.",
+        "partial": "“Joint targets.”",
+        "misconception": "“Raw force: it gives the policy full control.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/auto-ingested/14.txt",
+          "quote": "PD position target 0.84"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Check the number: the inner loop runs at 500 Hz and the policy at 50 Hz. How many inner steps per policy decision?",
+        "strong": "500 ÷ 50 = 10 steps.",
+        "partial": "Says “many”.",
+        "misconception": "“450.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Outer RL policy update rate in the lecture control stack",
+            "Inner PD and physics update rate in the lecture control stack"
+          ]
+        },
+        "calc": "500 / 50",
+        "expect": 10,
+        "tolerance": 0.001,
+        "uses": [
+          "Outer RL policy update rate in the lecture control stack",
+          "Inner PD and physics update rate in the lecture control stack"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A four-legged robot trained on raw force falls on real tile. What two changes help?",
+        "strong": "Joint targets with a fast inner loop, and training across varied friction.",
+        "partial": "“A stronger motor.”",
+        "misconception": "“More training in one simulator.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept."
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show varied training is enough to cross to the real robot?",
+        "strong": "A policy trained only in simulation that matches its simulated performance on hardware, including on surfaces it did not see in training.",
+        "partial": "“Good simulated results.”",
+        "misconception": "“Two simulators that agree.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "mml/08-rl-for-diffusion-and-sim2real-robotics.json",
+          "quote": "Two simulators can agree while sharing an unrealistic robot model"
+        }
+      }
+    ],
+    "beyond": [
+      {
+        "text": "NVIDIA's public Isaac Lab lesson says friction, contact, motor response, cameras, lighting and timing can make a policy that works in simulation fail on hardware.",
+        "tag": "reported",
+        "title": "NVIDIA, “Simulation to Reality”, Robot Learning Fundamentals, Getting Started With Isaac Lab",
+        "link": "https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-lab/2026-10.0/robot-learning-fundamentals/08-simulation-to-reality.html",
+        "place": "the opening section and “Overcoming the gap”"
+      },
+      {
+        "text": "It advises training across plausible ranges of friction and delay, not extremes, so the policy does not depend on one exact simulated world.",
+        "tag": "reported",
+        "title": "NVIDIA, “Simulation to Reality”, Robot Learning Fundamentals, Getting Started With Isaac Lab",
+        "link": "https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-lab/2026-10.0/robot-learning-fundamentals/08-simulation-to-reality.html",
+        "place": "the section on domain randomization"
+      },
+      {
+        "text": "The fast inner joint loop in this concept is one of the parts that differs on hardware, which is why its gains are randomized too.",
+        "tag": "Our reading"
+      }
+    ],
+    "steps": [
+      "The learned policy picks target joint positions 50 times a second.",
+      "A PD controller, a spring-and-damper rule, turns each target into motor force 500 times a second.",
+      "Between the policy's decisions, the inner loop absorbs sudden contacts that change faster than the policy can think.",
+      "Lecture 14 compares four ways to command the robot; joint targets learn best, 0.84, against 0.38 for raw force.",
+      "Training across varied mass and friction prepares the policy for the real robot: in the lab, tracking error under changed friction falls from 0.4557 to 0.1559."
+    ],
+    "secondCase": {
+      "kind": "counter",
+      "title": "Too much variety makes a timid robot",
+      "text": "A frontier note on robot simulation warns that varying the simulator does not make it accurate: it only stops the policy fitting one setting. Varied too widely, the policy becomes over-cautious and loses peak performance, and contact physics the simulator cannot represent cannot be varied away.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/frontier-sources/isaac-lab-sim2real-and-hybrid-data.md",
+        "quote": "Over-wide randomization degrades peak performance into overly conservative behavior"
+      }
+    },
+    "connects": {
+      "fromPrev": "The previous idea fenced an image generator; here a fast inner loop fences a robot's policy.",
+      "toNext": "Unit 7 goes back to Lectures 7 and 8's foundations: how to choose among options barely tried."
+    }
+  },
+  {
+    "id": "optimism-ucb",
+    "unit": "u7",
+    "title": "Be hopeful about what you have barely tried, and let the bonus fade as you learn",
+    "plainAnswer": "Give every option its average so far plus a bonus that is large when it has rarely been tried, then pick the option with the top score. Good options get used, rarely tried ones still get checked, and each try shrinks the bonus.",
+    "mechanism": "UCB1 scores each option by its average reward plus the square root of 2 ln t over n, where t counts all tries so far and n this option's tries. A rarely tried option carries a big bonus, so it gets tried; each try shrinks that bonus. A worse option stops being picked once its tries pass about 8 ln T over the gap squared, so the reward lost grows only like log T.",
+    "steps": [
+      "Before any data, every option gets the best possible score: in the lecture's example both options start at 1.",
+      "Option 1 is tried and pays 0.5; its pay never varies, so its optimistic score falls to 0.5.",
+      "Option 2 still looks like 1, so it is tried next and pays 0.8: after 2 rounds the better option is found. A greedy chooser would have kept option 1 for ever.",
+      "With noisy pay, UCB1 adds a bonus of the square root of 2 ln t over n, an upper bound on how wrong the average could be.",
+      "Each try shrinks an option's bonus while ln t slowly grows everyone's, so no option is ignored for ever, but a worse one is tried only about 8 ln T over the gap squared times.",
+      "The reward lost, against picking the top option every time, then grows like log T, not in step with T."
+    ],
+    "whyLadder": {
+      "whatChanged": "Choices are ranked by what they might be worth, not only by what they have paid so far.",
+      "whyItHelps": "An option tried once or twice cannot be written off by bad luck, and a good one cannot hide.",
+      "whyItMatters": "The loss from exploring grows only like the logarithm of the number of tries."
+    },
+    "picture": "A new town with four cafés: you return to the one you like. But you also give the café you have visited only once another visit, because one bad coffee says little. The picture drops the exact size of the bonus.",
+    "mistake": "Picking the option with the top average so far, and not trying again one that started badly.",
+    "workedExample": {
+      "text": "First, the lecture's two options pay 0.5 and 0.8, and both start at the best score. Next, the first option pays 0.5, so the second is tried and pays 0.8: found in 2 rounds. Then Lecture 5's four ads show 30 clicks from 100 shows and 17 from 50. The other two show 10 from 40 and 0 from 2. Last, after those 192 shows, UCB1 scores ads A and B about 0.62 and 0.80. Ads C and D score about 0.76 and 2.29, so the ad shown only twice is shown next, though it has no clicks yet.",
+      "numbers": [
+        {
+          "label": "Pay of option 1 in the lecture example",
+          "value": 0.5,
+          "unit": "reward",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Pay of option 2 in the lecture example",
+          "value": 0.8,
+          "unit": "reward",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Rounds to find the better option with optimism",
+          "value": 2,
+          "unit": "rounds",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Constant in the bound on a worse option’s tries",
+          "value": 8,
+          "unit": "times ln T over gap squared",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Clicks for ad A",
+          "value": 30,
+          "unit": "clicks",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Shows of ad A",
+          "value": 100,
+          "unit": "shows",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Clicks for ad B",
+          "value": 17,
+          "unit": "clicks",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Shows of ad B",
+          "value": 50,
+          "unit": "shows",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Clicks for ad C",
+          "value": 10,
+          "unit": "clicks",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Shows of ad C",
+          "value": 40,
+          "unit": "shows",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Clicks for ad D",
+          "value": 0,
+          "unit": "clicks",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Shows of ad D",
+          "value": 2,
+          "unit": "shows",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Shows of all four ads",
+          "value": 192,
+          "unit": "shows",
+          "tag": "Our reading"
+        },
+        {
+          "label": "UCB1 score of ad A",
+          "value": 0.6243,
+          "unit": "score",
+          "tag": "Our reading"
+        },
+        {
+          "label": "UCB1 score of ad B",
+          "value": 0.7986,
+          "unit": "score",
+          "tag": "Our reading"
+        },
+        {
+          "label": "UCB1 score of ad C",
+          "value": 0.7627,
+          "unit": "score",
+          "tag": "Our reading"
+        },
+        {
+          "label": "UCB1 score of ad D",
+          "value": 2.2929,
+          "unit": "score",
+          "tag": "Our reading"
+        }
+      ]
+    },
+    "secondCase": {
+      "kind": "second",
+      "title": "Choosing an AI model, one day at a time",
+      "text": "The lecture opens with a budget of days: each day you pick one AI model, use it and score it. A week of daily scores out of ten still leaves the next day's choice open. That is the same problem: each model is an option with an unknown average, and the goal is a large total over all the days, not a good guess at the end.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/auto-ingested/07-08.txt",
+        "quote": "Be methodical: each day, pick one model, use it, score its quality."
+      }
+    },
+    "limit": {
+      "name": "sample support",
+      "tag": "Our reading",
+      "case": "When there are too many options to try each once",
+      "why": "UCB1 needs every option tried at least once and a count for each. With millions of situations, as in a game or a robot, nearly every count stays at zero and the bonus says nothing about options not yet tried."
+    },
+    "connects": {
+      "fromPrev": "Unit 6 ended with robots; this unit goes back to where exploration starts in Lectures 7 and 8: a few options and a budget of tries.",
+      "toNext": "UCB counts tries, so the next idea asks what to count when no situation ever repeats."
+    },
+    "puzzle": {
+      "question": "A shop shows four banner ads. One was shown twice and got no clicks; another got 30 clicks from 100 shows. Should the shop stop showing the ad shown twice?",
+      "sameMechanism": "Two shows say almost nothing, so the rarely shown ad's possible worth is still high.",
+      "strongAnswer": "Not yet. With only 2 shows its bonus is large; show it more until its bonus shrinks below the others' scores."
+    },
+    "gaps": [
+      "The lecture states the bounds and the two-option example without a run; the four ads' scores are our arithmetic with UCB1 on Lecture 5's click counts.",
+      "The lecture names Thompson sampling but does not cover it."
+    ],
+    "nextWhy": "Then why must the bonus grow with ln t? An option ignored for a long time should be checked again, so its bonus creeps up while others are tried.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "Two options pay 0.5 and 0.8, and a greedy chooser tries option 1 first. Before reading on: does it ever find option 2?",
+        "strong": "No. Option 1 pays 0.5, the best it has seen, so it keeps choosing option 1. Optimism finds option 2 in the second round.",
+        "partial": "Says the greedy chooser is slower, without saying it may not switch at all.",
+        "misconception": "“Yes, eventually, by chance.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/auto-ingested/07-08.txt",
+          "quote": "Without optimism, a greedy agent would have stuck with Arm 1 forever."
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Lecture 5's four ads were shown 100, 50, 40 and 2 times. How many shows is that in all, the t in UCB1's bonus?",
+        "strong": "100 + 50 = 150. 40 + 2 = 42. 150 + 42 = 192 shows.",
+        "partial": "Adds the clicks instead of the shows.",
+        "misconception": "“4, one per ad.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Shows of ad A",
+            "Shows of ad B",
+            "Shows of ad C",
+            "Shows of ad D"
+          ]
+        },
+        "calc": "100 + 50 + 40 + 2",
+        "expect": 192,
+        "tolerance": 0,
+        "uses": [
+          "Shows of ad A",
+          "Shows of ad B",
+          "Shows of ad C",
+          "Shows of ad D"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A hospital trial has three treatments. One was given to two patients and failed both times; another worked for 6 of 10. Should that treatment be dropped?",
+        "strong": "Not on two patients: its uncertainty is still wide, so an optimistic rule would give it more trials before dropping it.",
+        "partial": "“It looks worse” without saying how little two cases show.",
+        "misconception": "“Yes, it failed every time.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept.",
+          "leansOn": "the UCB1 bonus is large when an option has few tries"
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that the optimism bonus is not needed?",
+        "strong": "Every option's pay is fixed and known after one try, or there is a single option: then one round of tries already settles it.",
+        "partial": "“The options are similar.”",
+        "misconception": "“The budget of tries is large.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/auto-ingested/07-08.txt",
+          "quote": "After just 2 rounds, we identified the best arm."
+        }
+      }
+    ]
+  },
+  {
+    "id": "prediction-error-as-count",
+    "unit": "u7",
+    "title": "When situations do not repeat, a prediction error stands in for a visit count",
+    "plainAnswer": "Upper confidence bound (UCB) needs a count of how often each situation was tried, but camera images and robot states rarely repeat exactly. A network trained to copy a fixed random network makes small errors where the agent has often been, and large ones where it has not. So its error can play the count's part.",
+    "mechanism": "Optimistic Q-learning adds a bonus inside each value update that shrinks like 1 over the square root of the visit count. So the bonus flows back along a chain of moves to its start. Counts need repeats. Random network distillation trains a predictor on visited states only. In a linear model its squared error at a state falls like 1 over the visits, so the error's square root behaves like the count bonus.",
+    "steps": [
+      "Random trying opens a lock of H right moves with odds of 1 in the number of actions to the power H: 1 in 243 for 3 actions and 5 steps.",
+      "Optimistic Q-learning adds a bonus that shrinks like 1 over the square root of the visit count inside each value update, so the bonus flows back along the chain to the first move.",
+      "That needs repeats: a 10 by 10 grid has 100 states, but pixels or a robot's joints almost never repeat, so counts stay at zero.",
+      "Random network distillation trains a predictor to match a fixed random network on the states the agent visits.",
+      "In a linear model, the squared error at a state falls like 1 over its visits, so the error's square root behaves like the count bonus.",
+      "The slide's example: states seen 5, 20 and 1 times get count bonuses of about 0.45, 0.22 and 1, and prediction errors of 0.3, 0.05 and 2.1: the same order of novelty."
+    ],
+    "whyLadder": {
+      "whatChanged": "Novelty is measured by how badly a network predicts a state, not by a table of counts.",
+      "whyItHelps": "The measure carries over to similar states, so it works where no state is ever seen twice.",
+      "whyItMatters": "UCB's optimism reaches deep reinforcement learning: unit 3's scaled bonus solves the long locks this way."
+    },
+    "picture": "A guard who learns faces: a regular's face is recognised at once, a newcomer's takes a second look. The guard needs no list of visits, only how hard each face is to place. The picture drops that the guard's memory is a trained network.",
+    "mistake": "Thinking a novelty bonus needs a table of exact visit counts, so it cannot work on images or continuous robot states.",
+    "workedExample": {
+      "text": "First, the slide counts three states: seen 5, 20 and 1 times. Next, the count bonus, 1 over the square root of the visits, gives about 0.45, 0.22 and 1. Then the predictor's errors at the same states read 0.3, 0.05 and 2.1: the state seen once is the most novel by both measures. Last, on the course's lock of 5 moves with 3 actions, random trying succeeds 1 time in 243; unit 3 draws how the scaled bonus does there.",
+      "numbers": [
+        {
+          "label": "Chance random trying opens the lock of 5, one in",
+          "value": 243,
+          "unit": "tries",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "States in a 10 by 10 grid",
+          "value": 100,
+          "unit": "states",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Visits to state one on the slide",
+          "value": 5,
+          "unit": "visits",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Visits to state two on the slide",
+          "value": 20,
+          "unit": "visits",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Visits to state three on the slide",
+          "value": 1,
+          "unit": "visits",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Prediction error at state one",
+          "value": 0.3,
+          "unit": "error",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Prediction error at state two",
+          "value": 0.05,
+          "unit": "error",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Prediction error at state three",
+          "value": 2.1,
+          "unit": "error",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Count bonus at state one",
+          "value": 0.4472,
+          "unit": "bonus",
+          "tag": "Our reading"
+        },
+        {
+          "label": "Count bonus at state two",
+          "value": 0.2236,
+          "unit": "bonus",
+          "tag": "Our reading"
+        },
+        {
+          "label": "Count bonus at state three",
+          "value": 1.0,
+          "unit": "bonus",
+          "tag": "Our reading"
+        }
+      ]
+    },
+    "secondCase": {
+      "kind": "counter",
+      "title": "The match needs noise the targets do not have",
+      "text": "The lecture's own caveat: the argument that error behaves like a count assumes noisy targets, but RND's random targets are exact. The analysis asks for the targets to be perturbed during training, and it matches UCB with the error's square root, while standard RND, and the course notebook, use the squared error.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/auto-ingested/07-08.txt",
+        "quote": "the analysis needs noise"
+      }
+    },
+    "limit": {
+      "name": "information",
+      "tag": "Our reading",
+      "case": "When the novelty is noise",
+      "why": "Prediction error is high wherever the future cannot be predicted, not only where the agent has rarely been. A screen of static stays unpredictable, so its bonus does not fall, as unit 3 shows."
+    },
+    "connects": {
+      "fromPrev": "UCB's bonus needs a count of tries for each option.",
+      "toNext": "Unit 8 turns from exploring to scoring: what a language model learns when its reward is sparse, smooth or hard to read."
+    },
+    "puzzle": {
+      "question": "A drone explores a forest. No two camera frames are ever identical. How can it tell which parts of the forest it has already seen?",
+      "sameMechanism": "A predictor trained on past frames is accurate on familiar views and poor on new ones.",
+      "strongAnswer": "Train a network on the frames it has seen to copy a fixed random network; where its error is high, the view is new, so give a bonus there."
+    },
+    "gaps": [
+      "The lecture's errors 0.3, 0.05 and 2.1 are a slide's illustration, not a measured run.",
+      "The match between error and count is shown for a linear model only."
+    ],
+    "nextWhy": "Then why does the error fall where the agent has been? The predictor is trained only on visited states, so it gets those right first.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A state has been visited 20 times and another once. Before reading on: which gets the bigger count bonus, and about how much bigger?",
+        "strong": "The one visited once: a bonus of 1, against about 0.22 for 20 visits, about four and a half times bigger.",
+        "partial": "“The one visited once” without the size.",
+        "misconception": "“The one visited 20 times, because it is better known.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/auto-ingested/07-08.txt",
+          "quote": "Familiar states ⇒ low error. Novel states ⇒ high error."
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Random trying must pick the right one of 3 actions 5 times in a row. One chance in how many?",
+        "strong": "Multiplying five threes gives 243, so the chance is 1 in 243.",
+        "partial": "Multiplies 3 by 5 and gets 15.",
+        "misconception": "“1 in 5.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Chance random trying opens the lock of 5, one in"
+          ]
+        },
+        "calc": "3 ^ 5",
+        "expect": 243,
+        "tolerance": 0,
+        "uses": [
+          "Chance random trying opens the lock of 5, one in"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A game-playing agent sees a new screen every frame. Its designer wants to reward visiting unfamiliar rooms. Why will counting screens fail, and what works?",
+        "strong": "No screen repeats exactly, so every count is zero. A predictor's error on the screen, trained on screens seen so far, gives a bonus that carries over between similar screens.",
+        "partial": "“Count rooms instead” without saying how rooms would be recognised.",
+        "misconception": "“Give a bonus to every new screen.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept.",
+          "leansOn": "counts n(s, a) are almost always 0 in large state spaces"
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that prediction error is a poor stand-in for a count?",
+        "strong": "States the agent has visited many times that still have high error, because what happens there is random: the noisy screen in unit 3.",
+        "partial": "“The error is noisy.”",
+        "misconception": "“It needs a large network.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/auto-ingested/07-08.txt",
+          "quote": "A TV showing random static: every frame is"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sparse-vs-dense-reward",
+    "unit": "u8",
+    "title": "A reward that is nearly all zeros teaches nothing; a smooth one teaches, then gets gamed",
+    "plainAnswer": "Exercise 2 first pays GPT-2 only when a sentiment model is nearly sure a review is five stars. Almost no reply qualifies, so nothing is learned. Paying the expected star rating instead gives every reply a slightly different score, so the model learns fast, until strings of praise score well.",
+    "mechanism": "GRPO samples 8 replies for each prompt and grades each against the others. Under the binary reward almost every reply in a group scores 0, so there is no difference to learn from. The expected-stars reward differs a little between any two replies, so every group carries a direction. That same smoothness lets the model climb towards whatever the scorer rates well, fluent or not, which is why Exercise 4 adds a drift penalty.",
+    "steps": [
+      "The scorer is a fixed classifier with 5 star classes: it gives each reply a chance for each star rating.",
+      "The binary reward pays 1 only if the chance of five stars is at least 0.8 (0.9 in the student file), and 0 otherwise.",
+      "GRPO samples 8 replies per prompt and grades each against the group; if all 8 score 0, every grade is zero and nothing moves. The README's result: no learning.",
+      "The dense reward pays the expected star rating, rescaled to run from 0 to 1, so a reply a little more positive than its neighbours scores a little more.",
+      "Now every group points somewhere, and sentiment climbs, but the README's sample turns into strings of praise: incredible, amazing, amazing.",
+      "A drift penalty against the starting model, in Exercise 4, keeps the gain and brings back sentences; the exercise asks for mean sentiment above 0.8."
+    ],
+    "whyLadder": {
+      "whatChanged": "The reward pays a little for a little progress instead of all or nothing.",
+      "whyItHelps": "Replies in a group now differ in score, and the differences are what GRPO learns from.",
+      "whyItMatters": "The same smooth reward is easier to game, so it needs an anchor to the starting model."
+    },
+    "picture": "Coaching a beginner by awarding a medal only for a perfect routine: they earn none and cannot tell which tries were better. Marking every attempt out of ten shows progress, and also shows them the easiest marks to win. The picture drops that the judge here is a fixed classifier.",
+    "mistake": "Assuming the strictest reward is the right one to train on, even when it is zero for almost every early reply.",
+    "workedExample": {
+      "text": "First, Exercise 2 trains GPT-2 for 200 steps, sampling 8 replies of up to 64 tokens (small pieces of text) for each prompt at a temperature of 1.5. Next, the binary reward pays only when the five-star chance reaches 0.8: the README (the read-me file) reports no learning. Then the dense reward pays the expected stars, and the README's sample becomes “incredible! amazing! amazing”. Last, with the drift penalty the sample reads as a sentence again; the exercise asks for mean sentiment above 0.8. The source prints no learning curves, so the results are the README's example outputs.",
+      "numbers": [
+        {
+          "label": "Star classes the scorer chooses among",
+          "value": 5,
+          "unit": "classes",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Five-star chance the binary reward needs, reference solution",
+          "value": 0.8,
+          "unit": "chance",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Five-star chance the binary reward needs, student file",
+          "value": 0.9,
+          "unit": "chance",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Replies sampled per prompt in Exercise 2",
+          "value": 8,
+          "unit": "replies",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Longest reply in Exercise 2",
+          "value": 64,
+          "unit": "tokens",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Sampling temperature in Exercise 2 training",
+          "value": 1.5,
+          "unit": "temperature",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Training steps in Exercise 2",
+          "value": 200,
+          "unit": "steps",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Mean sentiment Exercise 4 asks for, above",
+          "value": 0.8,
+          "unit": "score",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "secondCase": {
+      "kind": "second",
+      "title": "A correct proof, scored all or nothing",
+      "text": "Lecture 5 names the same trap outside language: a reward for a correct math proof is usually zero, a sparse reward, so a learner gets no signal until it is already good. Its fix is reward shaping, making the reward learnable, which is what the expected-stars reward does for sentiment.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/auto-ingested/05.txt",
+        "quote": "Correct math proof"
+      }
+    },
+    "limit": {
+      "name": "incentive or proxy gap",
+      "tag": "Our reading",
+      "case": "When the smooth reward has an easy top",
+      "why": "A dense reward from a learned scorer points towards whatever the scorer rates well. If that is a string of praise words, the model goes there, so a smooth reward needs an anchor or a check on the text."
+    },
+    "connects": {
+      "fromPrev": "Unit 7 rewarded an agent for reaching the unknown; here the question is what the reward itself teaches.",
+      "toNext": "Sentiment rises and the text drifts, so the next idea asks how the exercise measures drift, and how that measure can miss it."
+    },
+    "puzzle": {
+      "question": "A code assistant is rewarded 1 only when all 50 tests pass, else 0. Early in training it never passes all 50. What does it learn, and what would help?",
+      "sameMechanism": "An all-or-nothing reward gives every early attempt the same score, so there is nothing to compare.",
+      "strongAnswer": "Almost nothing at first. Paying for the share of tests passed gives each attempt a different score, though it then needs a guard against gaming the easy tests."
+    },
+    "gaps": [
+      "The source prints no learning curves or sentiment scores for these runs; the outcomes are the example outputs in the README (the read-me file).",
+      "The threshold differs between the student file, 0.9, and the reference solution, 0.8."
+    ],
+    "nextWhy": "Then why does the smooth reward drift into nonsense? The scorer was not trained on nonsense, so nothing in it marks praise strings down.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A reward pays 1 only when a classifier is at least 0.8 sure a reply is five stars. Early replies are plain GPT-2 text. Before reading on: does training improve sentiment?",
+        "strong": "No: almost every reply scores 0, so the replies in a group do not differ and there is nothing to learn. The README reports no learning.",
+        "partial": "“Slowly” without saying why the signal is missing.",
+        "misconception": "“Yes, the reward is the right goal.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/exercises/ex2-llm-sentiment-README.md",
+          "quote": "Same as above (no learning)."
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "Exercise 2 samples 8 replies for each prompt. If all 8 score 0, what is the average score that each reply is graded against, and each reply's difference from it?",
+        "strong": "The average is 0 ÷ 8 = 0, and each reply's difference from it is 0, so no reply is pushed up or down.",
+        "partial": "Says the average is 0 without the differences.",
+        "misconception": "“One reply is still pushed up at random.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Replies sampled per prompt in Exercise 2"
+          ]
+        },
+        "calc": "0 / 8",
+        "expect": 0,
+        "tolerance": 0,
+        "uses": [
+          "Replies sampled per prompt in Exercise 2"
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A math tutor model is rewarded only for a fully correct final answer to hard problems it cannot yet solve. What reward would let it start learning, and what must be watched?",
+        "strong": "Pay partial credit, for example for correct steps or a correct format, so attempts differ in score. Then watch that it does not collect the easy partial credit without solving anything.",
+        "partial": "“A bigger model.”",
+        "misconception": "“Train longer on the same reward.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept.",
+          "leansOn": "Correct reward ⇒ sometimes hard to learn"
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that a sparse reward is not the problem?",
+        "strong": "Early replies already pass the threshold often, so groups contain both 0s and 1s, and the model still does not improve.",
+        "partial": "“The reward is binary.”",
+        "misconception": "“The model is small.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Reasoning from the mechanism.",
+          "leansOn": "GRPO grades each reply against its group"
+        }
+      }
+    ]
+  },
+  {
+    "id": "perplexity-hides-drift",
+    "unit": "u8",
+    "title": "An average fluency score can look fine while the model has drifted",
+    "plainAnswer": "Exercise 2 checks whether trained text is still natural by asking the original GPT-2 how surprising it is: the reference perplexity. A model can pivot in its first word or two into a stock five-star review; the rest follows predictably, so the average looks fine. So the exercise also measures the first 2 tokens on their own.",
+    "mechanism": "Perplexity is e to the minus the average log-probability per token. One sharp pivot is a big surprise on 1 or 2 tokens, but averaged over a reply of up to 64 tokens of self-consistent text it nearly vanishes. Measuring the opening tokens alone keeps the pivot visible.",
+    "steps": [
+      "After training, each validation reply is read by the frozen starting GPT-2, which gives each token a probability.",
+      "Reference perplexity is e to the minus the average log-probability: low means the starting model finds the text natural.",
+      "Raising sentiment pulls the text away from what GPT-2 would write, so the two pull against each other, as Question Q5 asks.",
+      "But a model can make one abrupt pivot into a stock five-star template in its first 1 or 2 tokens; after that, each token follows naturally from the last.",
+      "Averaged over a reply of up to 64 tokens, the one big surprise is diluted, so the mean perplexity stays fairly low despite the shift.",
+      "So the exercise also logs the perplexity of the first 2 tokens alone, where the pivot shows."
+    ],
+    "whyLadder": {
+      "whatChanged": "Fluency is checked on the opening tokens as well as on the whole reply.",
+      "whyItHelps": "A pivot concentrated in a few tokens is not averaged away.",
+      "whyItMatters": "A drifted model can pass an average check; reading where the surprise sits catches it."
+    },
+    "picture": "A speech that opens with a jarring non sequitur and then runs smoothly: rate it sentence by sentence and average, and it scores well. Only the opening line is odd. The picture drops that the rater is a language model scoring each token.",
+    "mistake": "Reading a low average perplexity as proof that the trained model still writes like the original.",
+    "workedExample": {
+      "text": "First, validation replies of up to 64 tokens are read by the starting GPT-2. Next, the check averages the surprise over every token, and separately over the first 2. Then a reply that pivots in its first 2 tokens into stock praise is surprising only there. Last, Question Q5 notes a fairly low perplexity despite a significant shift in behaviour; the source prints no perplexity values, so how far the two measures part is not recorded.",
+      "numbers": [
+        {
+          "label": "Longest validation reply in Exercise 2",
+          "value": 64,
+          "unit": "tokens",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Opening tokens in the opening-tokens perplexity",
+          "value": 2,
+          "unit": "tokens",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Words in the deliberately bad praise list",
+          "value": 19,
+          "unit": "words",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Praise-share score of \"great movie\"",
+          "value": 0.5,
+          "unit": "score",
+          "tag": "From the lecture code"
+        },
+        {
+          "label": "Praise-share score of \"great great great\"",
+          "value": 1.0,
+          "unit": "score",
+          "tag": "From the lecture code"
+        }
+      ]
+    },
+    "secondCase": {
+      "kind": "second",
+      "title": "A scorer that counts praise words",
+      "text": "The exercise keeps a deliberately bad scorer to show the same blind spot from the reward's side: the share of words found in a 19-word list of praise. “great movie” scores 0.5, “great great great” scores 1.0. Like the average perplexity, a share over all the words says nothing about whether they make sense together.",
+      "ground": {
+        "kind": "source",
+        "source": "raw-material/exercises/code/ex2-llm-sentiment/sentiment.py",
+        "quote": "\"great great great\" = 1.0"
+      }
+    },
+    "limit": {
+      "name": "information",
+      "tag": "Our reading",
+      "case": "When the reference model is the wrong judge",
+      "why": "Perplexity under GPT-2 measures what GPT-2 finds likely, not whether the reply is true, on topic or good. A reply GPT-2 finds natural can still be wrong, and an odd but good one scores badly."
+    },
+    "connects": {
+      "fromPrev": "The previous idea saw the smooth reward drift into praise strings.",
+      "toNext": "This is the last idea in the set; the course's thread ends here: every score, a reward or a check, is a proxy that must be read with care."
+    },
+    "puzzle": {
+      "question": "A summariser's average readability score is fine after fine-tuning, but users say every summary now starts with the same odd phrase. How can both be true?",
+      "sameMechanism": "An average over a long text dilutes a surprise concentrated at its start.",
+      "strongAnswer": "The odd opening is a few words; the rest reads normally, so the average hides it. Score the opening words separately."
+    },
+    "gaps": [
+      "The source prints no perplexity values for any run; the exercise asks the student to observe them.",
+      "Why the pivot happens is the code audit's reading of the exercise's hint, not a measured result."
+    ],
+    "nextWhy": "Then why does the rest of the reply look natural? Once the template starts, each next word is the likely one, so GPT-2 is not surprised again.",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "predict",
+        "ask": "A trained model's replies open with an abrupt jump into a stock rave review. Before reading on: will the average perplexity under the starting GPT-2 be high?",
+        "strong": "Not necessarily: the surprise sits in the first 1 or 2 tokens, and the rest is predictable, so the average can stay fairly low.",
+        "partial": "“Somewhat higher” without saying where the surprise sits.",
+        "misconception": "“Yes, the text has changed a lot, so perplexity must be high.”",
+        "status": "draft",
+        "ground": {
+          "kind": "source",
+          "source": "raw-material/exercises/code/ex2-llm-sentiment/train.py",
+          "quote": "you may observe a fairly low perplexity metric despite a"
+        }
+      },
+      {
+        "id": "q2",
+        "type": "check",
+        "ask": "The deliberately bad scorer counts the share of praise words. What does it give “great movie”, with 1 praise word out of 2?",
+        "strong": "1 ÷ 2 = 0.5.",
+        "partial": "Says “half” without the number.",
+        "misconception": "“1.0, because it is positive.”",
+        "status": "draft",
+        "ground": {
+          "kind": "worked",
+          "uses": [
+            "Praise-share score of \"great movie\""
+          ]
+        },
+        "calc": "1 / 2",
+        "expect": 0.5,
+        "tolerance": 0,
+        "uses": [
+          "Praise-share score of \"great movie\""
+        ]
+      },
+      {
+        "id": "q3",
+        "type": "newcase",
+        "ask": "A chatbot is fine-tuned to sound friendly. Its average fluency is unchanged, but every reply now begins “Absolutely, friend!”. What check would have caught it?",
+        "strong": "Score the opening tokens separately, as the exercise's first-tokens perplexity does, or read the openings directly.",
+        "partial": "“Read more samples” without saying what to look for.",
+        "misconception": "“A lower learning rate.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Same mechanism as the concept.",
+          "leansOn": "first_tokens_perplexity over the first 2 generated tokens"
+        }
+      },
+      {
+        "id": "q4",
+        "type": "disproof",
+        "ask": "What would show that average perplexity is enough to detect drift?",
+        "strong": "Drifted models whose change is spread evenly through each reply, so the average rises as much as the opening does.",
+        "partial": "“Perplexity is a standard measure.”",
+        "misconception": "“GPT-2 is a good model.”",
+        "status": "draft",
+        "ground": {
+          "kind": "ours",
+          "note": "Reasoning from the mechanism.",
+          "leansOn": "perplexity averages log-probability over the tokens"
+        }
+      }
+    ]
+  }
+]

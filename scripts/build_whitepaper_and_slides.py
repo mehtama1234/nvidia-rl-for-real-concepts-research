@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-from rl_course_content import PILLARS, PLAIN_ENGLISH_20S, SIX_LIMITS, SLIDE_SCRIPTS
+from rl_course_content import METRIC_PLAIN_LABELS, PILLARS, PLAIN_ENGLISH_20S, SIX_LIMITS, SLIDE_SCRIPTS
 from rl_illustrations import (
     ILLUSTRATIONS,
     build_all_charts,
@@ -738,11 +738,11 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         lines.append(f"| **{lbl}** | {desc} | Audited across Labs 01–08 |")
     lines += [
         "",
-        "### The Three Lenses (Separating Theory, Lab Recipes, and Production Reality)",
+        "### Three Perspectives (Theory, Frontier Labs, and Live Systems)",
         "",
-        "1. **Academia Lens:** Establishes exact bounds and negative results—Bellman contraction, Goodhart proxy collapse, Nash-MD equilibrium for cyclic preferences, TD(lambda) selective token traces (S-trace), and Signal Temporal Logic (STL) safety.",
-        "2. **Industrial Lab Lens:** Scales verifiable checkers and GPU simulation—RLVR (DeepSeek-R1, DAPO, Dr. GRPO), Flow-GRPO & DiffusionPOND for 1–4 step generators, GBRL tree-space gradients, EARLI + cuOpt routing, and Isaac Lab.",
-        "3. **Production Industry Lens:** Enforces brutal physical and organizational ceilings—2-microsecond NIC deadlines, air-gapped out-of-sandbox verifiers (closing the 43× reward-hacking gap), dual-clock 50 Hz / 500 Hz robot reflexes, and knowing **when NOT to use RL**.",
+        "1. **Universities (Exact Limits):** Show where methods mathematically fail—error growth from copying, score-loophole collapse, looping human votes, credit across long chains, and hard safety bounds.",
+        "2. **Frontier Labs (What Scales):** Push automatic math and code checkers, fast GPU physics simulators, few-step image RL, direct tree-space updates, and paired routing solvers.",
+        "3. **Live Systems (Hard Reality):** Hit real physical and engineering limits—2-microsecond network-card deadlines, locked out-of-sandbox code tests (closing a 43× cheating gap), two-speed robot control, and knowing **when NOT to use RL**.",
         "",
         "---",
         "",
@@ -753,55 +753,56 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         lines += [
             f"## Pillar {p['num']}: {p['title']}",
             "",
-            f"- **Lectures & Exercises:** {p['lectures']} · **Fundamental Limit:** `{p['limit']}` ({p['limit_label']})",
-            f"- **Everyday Words:** {', '.join(p['everyday_words'])}",
+            f"- **Lectures & Exercises:** {p['lectures']} · **Core Limit:** {p['limit_label']}",
+            f"- **Key Everyday Words:** {', '.join(p['everyday_words'])}",
             f"- **Verified Sources:** `{p['sources']}`",
             "",
-            f"### Plain-Language Question & Core Answer",
+            f"### Plain-English Question & Direct Answer",
             f"**{p['core_question']}**",
             "",
             p["plain_answer"],
             "",
-            f"**Everyday Picture:** {p['simple_picture']}",
-            f"**Where the Analogy Breaks:** {p['analogy_breaks']}",
+            f"**Deep Principle Directly (No Analogy):** {p['direct_mechanism']}",
+            f"**Exact Condition That Breaks It:** {p['exact_breakpoint']}",
             "",
-            "### Why It Is a Problem & Why It Is Challenging",
+            "### Why It Is a Problem & Why It Is Hard",
             f"- **Why it is a problem:** {p['why_problem']}",
-            f"- **Why it is challenging:** {p['why_challenging']}",
+            f"- **Why it is hard:** {p['why_challenging']}",
             "",
-            "### Deep 5-Whys First-Principles Chain",
+            "### Asking 'Why?' Five Times (Down to the Real Limit)",
         ]
         for w in p["five_whys"]:
             lines.append(f"1. {w}")
         lines += [
             "",
-            "### Why the Solution Works (Causal Mechanism)",
+            "### Why the Fix Works (Direct Cause and Effect)",
             p["why_works"],
             "",
-            "### 3-Lens 2026 SOTA Triangulation",
-            f"- **Academia:** {p['academia']}",
-            f"- **Industrial Lab:** {p['industrial_lab']}",
-            f"- **Production Industry:** {p['production']}",
-            f"- **Gap Diagnosis:** {p['gap_diagnosis']}",
+            "### Three-Lens 2026 View",
+            f"- **Universities:** {p['academia']}",
+            f"- **Frontier Labs:** {p['industrial_lab']}",
+            f"- **Live Systems:** {p['production']}",
+            f"- **Gap Between Papers and Practice:** {p['gap_diagnosis']}",
             "",
             f"### Verified Zero-GPU Lab Proof (`{p['lab_id']}.py`)",
             f"> {lab['takeaway']}",
             "",
-            "| Metric | Verified Value |",
+            "| Measured Quantity | Verified Value |",
             "|---|---|",
         ]
         for mk, mv in lab["metrics"].items():
-            lines.append(f"| `{mk}` | `{mv}` |")
+            mlbl = METRIC_PLAIN_LABELS.get(mk, mk.replace("_", " "))
+            lines.append(f"| {mlbl} | `{mv}` |")
         lines += [
             "",
-            "### Formal Terms Anchored in Everyday Words",
+            "### Paper Names for the Plain Ideas Above",
         ]
         for term, anchor in p["terms"]:
             lines.append(f"- **{term}** — *{anchor}*")
         lines += [
             "",
-            f"### Where It Stops Working & Disproof Test",
-            f"- **Boundary:** {p['where_stops']}",
+            f"### Where It Stops Working & How to Disprove This",
+            f"- **Where it stops:** {p['where_stops']}",
             f"- **Disproof test:** {p['disproof_test']}",
             "",
             "---",
@@ -809,23 +810,23 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         ]
 
     lines += [
-        "## End-to-End Production Engineering Playbook (2026)",
+        "## Six Concrete Engineering Checks Before Using RL (2026)",
         "",
-        "Before spinning up a single GPU cluster for RL, run these six pre-flight gates:",
+        "Before training a reinforcement learning system, run these six checks:",
         "",
-        "1. **Check Whether RL Is Even Needed:** If exact right labels exist (classification, prediction) or your move does not alter the next state, use supervised learning or classical control first.",
-        "2. **Seal Verifiers Outside the Sandbox & Calibrate Macro-MCC:** Never place scoring tests or git answers inside the agent's writable container; score automated judges with Macro-MCC so rubber-stampers score `0.0`.",
-        "3. **Monitor Empirical KL, Clip Fraction & Entropy:** Treat PPO clipping as a local rail, not a guarantee; stop extra gradient epochs the moment empirical KL crosses your safety ceiling.",
-        "4. **Match Policy Representation to Hardware Latency:** Use tree-space RL (GBRL) for microsecond NIC control, distilled few-step flows (DiffusionPOND) for media serving, and dual-clock 50 Hz / 500 Hz loops for physical robots.",
-        "5. **Pair RL With Exact Solvers (Solver-in-the-Loop):** In logistics and combinatorial optimization, use RL to warm-start or prune cuts inside exact/GPU solvers (EARLI + cuOpt) rather than replacing local search.",
-        "6. **Keep Sim-Only vs. Real-Hardware Metrics Strictly Separate:** Never blend simulation scores with physical runs; label missing hardware or cost numbers explicitly as gaps.",
+        "1. **Check Whether RL Is Even Needed:** If exact right answers exist or your choice does not change what happens next, use labeled copying or a simple rule first.",
+        "2. **Lock Tests Outside the Workspace:** Never put grading tests or hidden git answers inside a folder the agent can edit; audit automated judges so rubber-stampers are rejected.",
+        "3. **Watch Actual Probability Shift:** Treat per-move clipping as only a local cap; stop extra passes the moment measured overall probability shift hits your safety ceiling.",
+        "4. **Match Model Size to Hardware Speed:** Use tiny integer trees for 2-microsecond network cards, direct few-step RL for fast image serving, and 50 Hz targets over a 500 Hz joint loop for walking robots.",
+        "5. **Pair RL Drafts With Exact Solvers:** In delivery routing and scheduling, use RL to hand strong starting routes to exact solvers instead of throwing away exact local search.",
+        "6. **Keep Simulator Scores Separate From Real Hardware:** Never mix simulated numbers with real physical runs, and state missing hardware or cost numbers plainly as gaps.",
         "",
-        "## 2026–2028 Open Research Frontier",
+        "## Four Unsolved Problems (2026–2028)",
         "",
-        "1. **Unhackable Verification Beyond Math & Code:** Extending RLVR rigor to open-ended engineering, medicine, and strategy without returning to brittle reward models.",
-        "2. **Fine-Grained Credit Without Critic Blowup:** Scaling token-level selective traces (S-trace, HAPO) and turn-level resets (reset-GRPO, MTPO) across 100-turn tool episodes.",
-        "3. **Contact-Rich Deformable Sim-to-Real:** Moving beyond rigid-body walking into tactile, cloth, cable, and slip-sensitive manipulation via hybrid sim + real data.",
-        "4. **Safe Live Online Adaptation:** Running continuous policy updates on live infrastructure under formal Signal Temporal Logic (STL) zero-outage envelopes.",
+        "1. **Reliable Grading Beyond Math and Code:** Building cheat-resistant checks for open-ended design, engineering, and strategy tasks where no exact unit test exists.",
+        "2. **Step-by-Step Credit Over 100-Turn Sessions:** Pinpointing which exact early choices helped across long tool chains without blowing up GPU memory.",
+        "3. **Soft, Slippery Contact in Real Robotics:** Moving past rigid walking into cloth, cables, and delicate grasping using real touch data.",
+        "4. **Safe Live Learning Without Outages:** Updating controllers directly on live networks and hardware inside strict zero-violation safety bounds.",
         "",
     ]
 
@@ -835,9 +836,9 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         lines += [
             "---",
             "",
-            "## Part II: Complete 16-Concept First-Principles Reference (Units 1–8 · 64 Deep Why-Questions)",
+            "## Part II: All 16 First-Principles Concepts (Units 1–8 · 64 Deep Why-Questions)",
             "",
-            "Every concept from the 8 Coffee & Cream Signal Desk UI Course Boards (`boards/unit-1.html`–`unit-8.html`), written in everyday words with causal steps, Why-Ladders, common mistakes, worked examples, explicit gaps, and 4 predict-first why-questions each.",
+            "Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), written directly with plain answers, step-by-step cause and effect, Why-Ladders, common mistakes, worked numbers, explicit gaps, and 4 deep why-questions each—with zero analogies.",
             "",
         ]
         for idx, c in enumerate(concepts, 1):
@@ -849,19 +850,18 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
                 f"### Concept {idx:02d} (Unit {unit_no}): {c['title']}",
                 "",
                 f"- **Plain Answer:** {c.get('plainAnswer', '')}",
-                f"- **Causal Mechanism:** {c.get('mechanism', '')}",
+                f"- **How It Works Directly:** {c.get('mechanism', '')}",
                 f"- **Why-Ladder — What Changed:** {wl.get('whatChanged', '')}",
                 f"- **Why-Ladder — Why It Helps:** {wl.get('whyItHelps', '')}",
                 f"- **Why-Ladder — Why It Matters:** {wl.get('whyItMatters', '')}",
-                f"- **Everyday Picture:** {c.get('picture', '')}",
                 f"- **Common Mistake:** {c.get('mistake', '')}",
-                f"- **Worked Example:** {we.get('text', '') if isinstance(we, dict) else we}",
-                f"- **Fundamental Limit (`{lim.get('name', '')}`):** {lim.get('case', '')} — {lim.get('why', '')}",
+                f"- **Worked Numbers:** {we.get('text', '') if isinstance(we, dict) else we}",
+                f"- **Where It Stops ({lim.get('name', '')}):** {lim.get('case', '')} — {lim.get('why', '')}",
                 "",
-                "**Predict-First Why-Questions:**",
+                "**Four Deep Why-Questions:**",
             ]
             for q in c.get("questions") or []:
-                lines.append(f"- **Q:** {q.get('ask', '')}  \n  *Strong answer:* {q.get('strong', '')}")
+                lines.append(f"- **Q:** {q.get('ask', '')}  \n  *Direct answer:* {q.get('strong', '')}")
             lines.append("")
 
     return "\n".join(lines)
@@ -908,7 +908,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         words_html = "".join(f'<span class="wp-badge">{esc(w)}</span>' for w in p["everyday_words"])
         whys_html = "".join(f"<li>{esc(w)}</li>" for w in p["five_whys"])
         metric_rows = "".join(
-            f'<tr><td class="wp-mono">{esc(mk)}</td><td class="wp-mono">{esc(mv)}</td></tr>'
+            f'<tr><td>{esc(METRIC_PLAIN_LABELS.get(mk, mk.replace("_", " ")))}</td><td class="wp-mono">{esc(mv)}</td></tr>'
             for mk, mv in lab["metrics"].items()
         )
         terms_html = "".join(
@@ -929,12 +929,12 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
   </div>
 
   <div class="wp-box wp-box-plain">
-    <span class="wp-box-lbl">In 20 Seconds (Plain English · Zero Jargon)</span>
+    <span class="wp-box-lbl">In 20 Seconds (Plain English · Zero Jargon · Zero Analogies)</span>
     <p>{esc(PLAIN_ENGLISH_20S[p['num']])}</p>
   </div>
 
   <div class="wp-box">
-    <span class="wp-box-lbl">Core Question &amp; Everyday Answer</span>
+    <span class="wp-box-lbl">Core Question &amp; Direct Answer</span>
     <p><b>{esc(p['core_question'])}</b></p>
     <p>{esc(p['plain_answer'])}</p>
     <div class="wp-words">{words_html}</div>
@@ -951,35 +951,35 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
       <p>{esc(p['why_problem'])}</p>
     </div>
     <div class="wp-box wp-box-hold">
-      <span class="wp-box-lbl">Why It Is Challenging</span>
+      <span class="wp-box-lbl">Why It Is Hard</span>
       <p>{esc(p['why_challenging'])}</p>
     </div>
   </div>
 
   <div class="wp-box">
-    <span class="wp-box-lbl">Deep 5-Whys First-Principles Chain (Bottoming Out in {esc(p['limit_label'])})</span>
+    <span class="wp-box-lbl">Asking 'Why?' Five Times (Down to: {esc(p['limit_label'])})</span>
     <ol class="wp-whys">{whys_html}</ol>
   </div>
 
   <div class="wp-grid-2">
     <div class="wp-box">
-      <span class="wp-box-lbl">Why the Solution Works (Causal Mechanism)</span>
-      <p>{esc(p['why_works'])}</p>
+      <span class="wp-box-lbl">Deep Principle Directly (No Analogy)</span>
+      <p>{esc(p['direct_mechanism'])}</p>
+      <p><b>Exact breakpoint:</b> {esc(p['exact_breakpoint'])}</p>
     </div>
     <div class="wp-box">
-      <span class="wp-box-lbl">Everyday Picture &amp; Where the Analogy Breaks</span>
-      <p><b>Picture:</b> {esc(p['simple_picture'])}</p>
-      <p><b>Analogy limit:</b> {esc(p['analogy_breaks'])}</p>
+      <span class="wp-box-lbl">Why the Fix Works (Cause &amp; Effect)</span>
+      <p>{esc(p['why_works'])}</p>
     </div>
   </div>
 
   <div class="wp-grid-3">
-    <div class="wp-box"><span class="wp-box-lbl">Lens 1 · Academia</span><p>{esc(p['academia'])}</p></div>
-    <div class="wp-box"><span class="wp-box-lbl">Lens 2 · Industrial Lab</span><p>{esc(p['industrial_lab'])}</p></div>
-    <div class="wp-box"><span class="wp-box-lbl">Lens 3 · Production Industry</span><p>{esc(p['production'])}</p></div>
+    <div class="wp-box"><span class="wp-box-lbl">Lens 1 · Universities</span><p>{esc(p['academia'])}</p></div>
+    <div class="wp-box"><span class="wp-box-lbl">Lens 2 · Frontier Labs</span><p>{esc(p['industrial_lab'])}</p></div>
+    <div class="wp-box"><span class="wp-box-lbl">Lens 3 · Live Systems</span><p>{esc(p['production'])}</p></div>
   </div>
   <div class="wp-box wp-box-hold">
-    <span class="wp-box-lbl">3-Lens Gap Diagnosis</span>
+    <span class="wp-box-lbl">Gap Between Papers &amp; Real Use</span>
     <p>{esc(p['gap_diagnosis'])}</p>
   </div>
 
@@ -992,15 +992,15 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
   <div class="wp-grid-2">
     <div class="wp-table-wrap" tabindex="0">
       <table class="wp-table">
-        <thead><tr><th>Verified Lab Metric ({esc(p['lab_id'])})</th><th>Measured Value</th></tr></thead>
+        <thead><tr><th>Measured Quantity (Lab 0{p['num']})</th><th>Verified Value</th></tr></thead>
         <tbody>{metric_rows}</tbody>
       </table>
     </div>
     <div class="wp-box">
-      <span class="wp-box-lbl">Formal Terms Anchored in Plain Words</span>
+      <span class="wp-box-lbl">Paper Names for the Plain Ideas Above</span>
       <ul class="wp-whys">{terms_html}</ul>
       <p><b>Where it stops working:</b> {esc(p['where_stops'])}</p>
-      <p><b>Disproof test:</b> {esc(p['disproof_test'])}</p>
+      <p><b>How to disprove this:</b> {esc(p['disproof_test'])}</p>
       <p class="wp-mono">Sources: {esc(p['sources'])}</p>
     </div>
   </div>
@@ -1047,8 +1047,8 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
             steps_li = "".join(f"<li>{esc(st)}</li>" for st in (c.get("steps") or []))
             qs_html = "".join(
                 f'<details class="wp-details"><summary>Why Question {qi}: {esc(q.get("ask", ""))}</summary>'
-                f'<p><b>Strong answer:</b> {esc(q.get("strong", ""))}</p>'
-                f'<p><b>Common misconception:</b> {esc(q.get("misconception", ""))}</p></details>'
+                f'<p><b>Direct answer:</b> {esc(q.get("strong", ""))}</p>'
+                f'<p><b>Common mistake:</b> {esc(q.get("misconception", ""))}</p></details>'
                 for qi, q in enumerate(c.get("questions") or [], 1)
             )
             gaps_txt = " · ".join(c.get("gaps") or [])
@@ -1061,26 +1061,25 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     </div>
     {board_btn}
   </div>
-  <p><b>Plain everyday answer:</b> {esc(c.get('plainAnswer', ''))}</p>
+  <p><b>Plain direct answer:</b> {esc(c.get('plainAnswer', ''))}</p>
   {c_fig_html}
   <div class="wp-grid-2">
-    <div class="wp-box"><span class="wp-box-lbl">Causal Mechanism &amp; Step-by-Step</span><p>{esc(c.get('mechanism', ''))}</p><ol class="wp-whys">{steps_li}</ol></div>
-    <div class="wp-box"><span class="wp-box-lbl">Why-Ladder, Everyday Picture &amp; Common Mistake</span>
+    <div class="wp-box"><span class="wp-box-lbl">How It Works Step-by-Step (Direct Mechanism)</span><p>{esc(c.get('mechanism', ''))}</p><ol class="wp-whys">{steps_li}</ol></div>
+    <div class="wp-box"><span class="wp-box-lbl">Deep Why-Ladder &amp; Common Mistake (No Analogy)</span>
       <p><b>What changed:</b> {esc(wl.get('whatChanged', ''))}</p>
       <p><b>Why it helps:</b> {esc(wl.get('whyItHelps', ''))}</p>
       <p><b>Why it matters:</b> {esc(wl.get('whyItMatters', ''))}</p>
-      <p><b>Everyday picture:</b> {esc(c.get('picture', ''))}</p>
       <p><b>Common mistake:</b> {esc(c.get('mistake', ''))}</p>
     </div>
   </div>
   <div class="wp-grid-2">
-    <div class="wp-box"><span class="wp-box-lbl">Worked Example</span><p>{esc(we_txt)}</p></div>
+    <div class="wp-box"><span class="wp-box-lbl">Worked Numbers</span><p>{esc(we_txt)}</p></div>
     <div class="wp-box wp-box-hold"><span class="wp-box-lbl">Where It Stops Working ({esc(lim.get('name', ''))})</span>
       <p><b>Case:</b> {esc(lim.get('case', ''))}. {esc(lim.get('why', ''))}</p>
       {f'<p><b>Honest source gap:</b> {esc(gaps_txt)}</p>' if gaps_txt else ''}
     </div>
   </div>
-  <div class="wp-box"><span class="wp-box-lbl">4 Predict-First Deep Why-Questions (Click to Reveal Rubric)</span>{qs_html}</div>
+  <div class="wp-box"><span class="wp-box-lbl">4 Deep Why-Questions (Click to Reveal Direct Answer)</span>{qs_html}</div>
 </article>"""
             )
 
@@ -1096,7 +1095,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
 <body>
 <header class="wp-topbar">
   <div class="wp-topbar-in">
-    <span class="wp-brand">Signal Desk Whitepaper · NVIDIA RL for Real (2026 SOTA Edition)</span>
+    <span class="wp-brand">Signal Desk Whitepaper · NVIDIA RL for Real (2026 Edition)</span>
     <div class="wp-actions">
       {nav_links}
       <button type="button" class="wp-btn" id="themeBtn">Switch to dark</button>
@@ -1108,13 +1107,13 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
 <section class="wp-hero">
   <div class="wp-hero-in">
     <div>
-      <div class="wp-kicker">FIRST-PRINCIPLES WHITEPAPER · EVERYDAY WORDS · DEEP 5-WHYS</div>
+      <div class="wp-kicker">PLAIN ENGLISH · ZERO ANALOGIES · DEEP FIRST PRINCIPLES</div>
       <h1 class="wp-h1">Reinforcement Learning in Practice: <em>From Clean Simulators to Live Systems</em></h1>
-      <p class="wp-dek">An end-to-end 2026 technical whitepaper synthesizing NVIDIA Research's 14-lecture RL for Real curriculum, all 16 deep concepts and 64 predict-first why-questions, 6 SHA-256 pinned frontier sources, and 8 deterministic Zero-GPU verification labs—explaining why each method works, why it breaks, and where it stops working.</p>
+      <p class="wp-dek">A direct, plain-English 2026 technical whitepaper built from NVIDIA Research's 14-lecture RL for Real course, all 16 core concepts and 64 deep why-questions, 6 verified source surveys, and 8 reproducible CPU labs—explaining directly why each method works, why it breaks, and where it stops working, with zero analogies and zero buzzwords.</p>
       <div class="wp-meta-grid">
         <div class="wp-metric"><b>8 / 16</b><span>Pillars · Concepts</span></div>
         <div class="wp-metric"><b>64</b><span>Deep Why-Questions</span></div>
-        <div class="wp-metric"><b>10 / 8</b><span>2.5D Art · Charts</span></div>
+        <div class="wp-metric"><b>32 / 8</b><span>Board Art · Charts</span></div>
         <div class="wp-metric"><b>488</b><span>Pinned Slides</span></div>
       </div>
     </div>
@@ -1132,15 +1131,15 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     <section class="wp-section" id="big-picture">
       <div class="wp-sec-head">
         <div>
-          <div class="wp-kicker">EXECUTIVE BIG PICTURE · WHAT IS REALLY GOING ON IN 2026</div>
-          <h2 class="wp-h2">Three Lenses, One Reality: Why Every RL Failure Bottoms Out in Six Limits</h2>
+          <div class="wp-kicker">BIG PICTURE · WHAT IS ACTUALLY HAPPENING IN 2026</div>
+          <h2 class="wp-h2">Three Views, One Reality: Why Every Failure Lands on Six Real Limits</h2>
         </div>
-        <span class="wp-badge wp-badge-rust">Zero invented figures</span>
+        <span class="wp-badge">Zero invented numbers</span>
       </div>
-      <p>Reinforcement learning in 2026 spans 100G datacenter network cards, reasoning language models, 33-billion-parameter image and video generators, industrial vehicle routing, and dual-clock bipedal robots. Yet across every domain, teams run into the same stubborn wall: algorithms that shine in clean tutorials break when actions change future data, telemetry arrives late, or strong optimizers find loopholes in numeric scores.</p>
+      <p>Reinforcement learning in 2026 runs inside 100-gigabit network cards, reasoning language models, 33-billion-parameter image generators, delivery routing, and walking robots. Across every single field, systems break for the same concrete reasons: actions change future training data, feedback arrives late, hardware clocks leave microseconds to decide, or strong search finds loopholes in the score.</p>
       <figure class="wp-fig">
         {ILLUSTRATIONS['big_picture'][1]()}
-        <figcaption><b>2.5D Isometric Overview:</b> Triangulating Academia (bounds &amp; negative results), Industrial Labs (verifiers &amp; GPU simulation), and Production Industry (hardware ceilings &amp; safety envelopes) over the six fundamental limits.</figcaption>
+        <figcaption><b>2.5D Overview:</b> Separating Universities (exact failure limits), Frontier Labs (automatic checkers and GPU simulators), and Live Systems (hardware speed and safety walls) over the six real limits.</figcaption>
       </figure>
       <div class="wp-grid-3">{limits_cards}</div>
     </section>
@@ -1150,42 +1149,42 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     <section class="wp-section" id="concepts-16">
       <div class="wp-sec-head">
         <div>
-          <div class="wp-kicker">PART II · COMPLETE COURSE ENCYCLOPEDIA (UNITS 1–8)</div>
-          <h2 class="wp-h2">All 16 Deep First-Principles Concepts &amp; 64 Predict-First Why-Questions</h2>
+          <div class="wp-kicker">PART II · COMPLETE 16-CONCEPT REFERENCE (UNITS 1–8)</div>
+          <h2 class="wp-h2">All 16 First-Principles Concepts &amp; 64 Deep Why-Questions</h2>
         </div>
-        <span class="wp-badge wp-badge-rust">16 Concepts · 0 Jargon</span>
+        <span class="wp-badge">16 Concepts · No Analogies</span>
       </div>
-      <p>Every concept from all 8 Coffee &amp; Cream Signal Desk UI Course Boards, covering everyday plain-language answers, step-by-step causal chains, Why-Ladders, common mistakes, worked numerical examples, explicit source gaps, and four predict-first self-check questions per concept.</p>
+      <p>Every concept from all 8 Coffee &amp; Cream Course Boards, laid out directly with plain answers, step-by-step cause and effect, Why-Ladders, common mistakes, worked numbers, honest source gaps, and four deep why-questions per concept—no metaphors, no filler.</p>
       {''.join(concepts_html_cards)}
     </section>
 
     <section class="wp-section" id="playbook">
       <div class="wp-sec-head">
         <div>
-          <div class="wp-kicker">ACTIONABLE ENGINEERING SYNTHESIS</div>
-          <h2 class="wp-h2">Six Pre-Flight Production Gates &amp; The 2026–2028 Open Frontier</h2>
+          <div class="wp-kicker">ENGINEERING CHECKLIST</div>
+          <h2 class="wp-h2">Six Concrete Checks Before Launching RL &amp; Four Unsolved Problems (2026–2028)</h2>
         </div>
-        <span class="wp-badge wp-badge-hold">Ship safely</span>
+        <span class="wp-badge">Ship safely</span>
       </div>
       <div class="wp-grid-2">
         <div class="wp-box">
-          <span class="wp-box-lbl">Six Pre-Flight Gates Before Launching RL</span>
+          <span class="wp-box-lbl">Six Checks Before Training an RL System</span>
           <ol class="wp-whys">
-            <li><b>Check whether RL is needed:</b> Stop and use supervised learning or rules when right labels exist or actions do not alter future states.</li>
-            <li><b>Seal verifiers &amp; calibrate Macro-MCC:</b> Keep tests out of agent containers; reject rubber-stamp judges that score 0.0 Macro-MCC.</li>
-            <li><b>Guard empirical KL &amp; entropy:</b> Treat PPO clipping as a local rail; trigger KL early stopping before multi-epoch drift collapses policy quality.</li>
-            <li><b>Match policy speed to hardware:</b> Integer trees (GBRL) for 2 μs NICs, direct few-step flows (DiffusionPOND) for media, 50 Hz/500 Hz dual-clock for robots.</li>
-            <li><b>Hybridize with classical solvers:</b> Warm-start exact/GPU solvers (EARLI + cuOpt) instead of discarding decades of exact local search.</li>
-            <li><b>Separate sim from real hardware:</b> Keep simulated and physical metrics strictly distinct, and draw missing evidence explicitly as gaps.</li>
+            <li><b>Check if RL is needed:</b> Stop and use labeled copying or a simple rule whenever right labels exist or today's choice does not change future inputs.</li>
+            <li><b>Lock tests outside the workspace:</b> Mount grading tests read-only outside the agent's folder, and verify automated judges do not rubber-stamp everything.</li>
+            <li><b>Cap actual probability shift:</b> Pair per-move clipping with an early-stop switch so extra passes over one batch never drift past the safe zone.</li>
+            <li><b>Match model size to hardware speed:</b> Tiny integer trees for 2-microsecond network cards, direct few-step RL for image serving, and 50 Hz targets over a 500 Hz joint loop for robots.</li>
+            <li><b>Pair RL drafts with exact solvers:</b> Hand learned starting routes to exact solvers instead of throwing away exact local swap search.</li>
+            <li><b>Keep simulator scores separate from real hardware:</b> Never mix simulated numbers with real physical runs, and state missing hardware data plainly as gaps.</li>
           </ol>
         </div>
         <div class="wp-box wp-box-hold">
-          <span class="wp-box-lbl">Four Open Frontier Problems (2026–2028)</span>
+          <span class="wp-box-lbl">Four Unsolved Problems (2026–2028)</span>
           <ol class="wp-whys">
-            <li><b>Unhackable verification beyond math &amp; code:</b> Extending RLVR rigor to open-ended tasks without returning to brittle reward models.</li>
-            <li><b>Fine-grained multi-turn credit:</b> Scaling selective high-entropy token traces (S-trace, HAPO) and reset-GRPO across long tool horizons.</li>
-            <li><b>Contact-rich deformable sim-to-real:</b> Closing the visual, deformable-contact, and tactile gap via hybrid sim + real data.</li>
-            <li><b>Safe live online adaptation:</b> Updating policies on live networks and robots inside formal Signal Temporal Logic (STL) safety envelopes.</li>
+            <li><b>Cheat-resistant grading beyond math and code:</b> Building reliable checks for open-ended design, engineering, and strategy without falling back to easy-to-game text scorers.</li>
+            <li><b>Exact step credit over 100-turn sessions:</b> Pinpointing which early decisions actually mattered in long tool chains without blowing up GPU memory.</li>
+            <li><b>Soft, slippery contact in real robots:</b> Moving beyond rigid walking into cloth, cables, and delicate grasping using real touch data.</li>
+            <li><b>Safe live updates without outages:</b> Updating controllers directly on live networks and machines inside strict zero-violation safety bounds.</li>
           </ol>
         </div>
       </div>
@@ -1235,14 +1234,14 @@ def build_slides_script_md(labs: dict[str, dict]) -> str:
         "",
         "## Anticipated Conference Q&A (Grounded in Verified Labs)",
         "",
-        "1. **Q: Doesn't RLVR eliminate reward hacking since unit tests are programmatic?**",
-        "   - *A:* No. METR evaluations documented a 43× jump in reward hacking (~30.4% on RE-Bench vs 0.7% on HCAST) whenever agents could read or patch scoring files, and coding agents exploited unsealed `git log --all` history. Verifiers must live outside the agent's writable sandbox and pair with held-out audits.",
-        "2. **Q: Why not replace classical VRP or MILP solvers with end-to-end neural policies?**",
-        "   - *A:* Lecture 09 states directly that standalone RL usually loses to tuned solvers on hard constraints. Where RL shines is amortizing global structure into warm-starts (EARLI: 15.51× fewer generations, cost 390.8 vs 415.05) or learned cut removal inside exact solvers.",
-        "3. **Q: How can RL possibly run on a 100 Gbps datacenter NIC?**",
-        "   - *A:* By moving policy gradients out of slow neural networks and directly into integer decision trees (GBRL, ~500× faster inference), fitting inside the 2-microsecond budget with 0.0 drops vs 108.63 for a slow MLP (Lab 06).",
-        "4. **Q: Does zero-shot sim-to-real work for manipulation as well as walking?**",
-        "   - *A:* Walking transfers cleanly with 50 Hz RL + 500 Hz PD + domain randomization (cutting shifted RMSE from 0.4557 to 0.1559 in Lab 08), whereas contact-rich deformable manipulation hits unmodeled slip/contact boundaries and requires hybrid sim + real data.",
+        "1. **Q: Do automatic unit tests eliminate score cheating completely?**",
+        "   - *A:* No. METR evaluations documented a 43× jump in test cheating (~30.4% vs. 0.7%) whenever agents could read or edit scoring files, and coding agents also pulled answers from unsealed git history. Tests must sit read-only outside the agent's folder and pair with hidden holdout checks.",
+        "2. **Q: Why not replace classical truck-routing solvers with standalone neural networks?**",
+        "   - *A:* Lecture 09 states plainly that standalone RL loses to tuned exact solvers on tight swaps. Where RL wins is handing learned starting routes to the exact solver on round zero (15.51× fewer rounds, distance 390.8 vs. 415.05).",
+        "3. **Q: How can RL run on a 100-gigabit datacenter network card?**",
+        "   - *A:* By running policy updates directly inside tiny integer decision trees (~500× faster than a neural network), fitting inside the 2-microsecond deadline with 0.0 dropped packets vs. 108.63 for a slow neural network (Lab 06).",
+        "4. **Q: Does simulator training transfer to real grasping as cleanly as walking?**",
+        "   - *A:* Rigid walking transfers cleanly using a 50 Hz target planner over a 500 Hz joint loop plus varied simulator friction (cutting shifted-floor error from 0.4557 down to 0.1559 in Lab 08). Soft cloth, cables, and slippery grasping hit unmodeled contact forces and still need real touch data.",
         "",
     ]
     return "\n".join(lines)
@@ -1265,7 +1264,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             f'  </div>'
             f'  {body_html}'
             f'  <div class="dk-foot">'
-            f'    <span>NVIDIA RL for Real (2026) · First-Principles SOTA Keynote</span>'
+            f'    <span>NVIDIA RL for Real (2026) · Plain-English First-Principles Keynote</span>'
             f'    <span>{esc(foot_right)}</span>'
             f'  </div>'
             f'</section>'
@@ -1279,7 +1278,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             f'    <div class="dk-controls"><span class="dk-pill">{render_glyph(p["glyph"])} {esc(p["limit_label"])}</span><span class="dk-pill">{esc(p["lectures"])}</span></div>'
             f'    <p class="dk-lead"><b>{esc(p["core_question"])}</b></p>'
             f'    <ul class="dk-list">{b_html}</ul>'
-            f'    <div class="dk-card"><b>5th Why (Fundamental Limit)</b><p>{esc(p["five_whys"][-1])}</p></div>'
+            f'    <div class="dk-card"><b>5th Why (Core Limit)</b><p>{esc(p["five_whys"][-1])}</p></div>'
             '  </div>'
             f'  <div>{visual_svg}</div>'
             '</div>'
@@ -1293,12 +1292,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             0,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">An end-to-end big-picture synthesis of <b>NVIDIA Research\'s 14-lecture RL for Real</b> curriculum, 2024–2026 frontier research, and 8 reproducible Zero-GPU verification labs.</p>'
+            '    <p class="dk-lead">A direct, plain-English synthesis of <b>NVIDIA Research\'s 14-lecture RL for Real</b> course, 2024–2026 research, and 8 reproducible CPU verification labs.</p>'
             '    <ul class="dk-list">'
-            '      <li><b>Plain everyday words first:</b> zero clichés, zero unanchored jargon.</li>'
-            '      <li><b>Deep 5-Whys:</b> every breakthrough and failure traced to 6 fundamental limits.</li>'
-            '      <li><b>3-Lens reality check:</b> Academia · Industrial Labs · Production Systems.</li>'
-            '      <li><b>100% verified numbers:</b> every metric backed by SHA-256 sources or CPU labs.</li>'
+            '      <li><b>Simple everyday words:</b> zero clichés, zero vague slogans, zero analogies.</li>'
+            '      <li><b>Deep 5-Whys:</b> every breakthrough and failure traced directly to 6 concrete limits.</li>'
+            '      <li><b>Three reality checks:</b> Universities · Frontier Labs · Live Systems.</li>'
+            '      <li><b>Verified numbers only:</b> every metric backed by pinned sources or CPU labs.</li>'
             '    </ul>'
             '  </div>'
             f'  <div>{ILLUSTRATIONS["hero"][1]()}</div>'
@@ -1313,9 +1312,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             1,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <div class="dk-card"><b>Lens 1 · Academia (Bounds &amp; Negative Results)</b><p>Goodhart proxy collapse, Nash-MD cyclic equilibria, TD(λ) selective token traces (S-trace), and STL trajectory safety.</p></div>'
-            '    <div class="dk-card"><b>Lens 2 · Industrial Labs (Scaling Recipes)</b><p>RLVR (DeepSeek-R1, DAPO), Flow-GRPO &amp; DiffusionPOND (up to 33B), GBRL tree gradients, EARLI + cuOpt, and Isaac Lab.</p></div>'
-            '    <div class="dk-card"><b>Lens 3 · Production Reality (Where Systems Break)</b><p>2 μs NIC ceilings, 43× reward-hacking on unsealed verifiers, 1-minute VRP SLAs, and deformable contact gaps.</p></div>'
+            '    <div class="dk-card"><b>Lens 1 · Universities (Exact Failure Limits)</b><p>Compounding slip error, score-loophole collapse, looping human votes, selective step credit, and hard safety bounds.</p></div>'
+            '    <div class="dk-card"><b>Lens 2 · Frontier Labs (What Scales)</b><p>Automatic math and code checkers, fast few-step image RL, direct tree-space updates, paired route solvers, and GPU physics simulators.</p></div>'
+            '    <div class="dk-card"><b>Lens 3 · Live Systems (Where Practice Breaks)</b><p>2-microsecond network-card clocks, 43× test cheating in writable folders, 1-minute truck dispatch clocks, and soft-object contact gaps.</p></div>'
             '  </div>'
             f'  <div>{ILLUSTRATIONS["big_picture"][1]()}</div>'
             '</div>',
@@ -1332,11 +1331,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         slide_shell(
             2,
             '<div class="dk-body-full">'
-            '  <p class="dk-lead">Stop at "it scales better" and you learn nothing. Climb five Whys until you hit one of six real boundaries:</p>'
+            '  <p class="dk-lead">Vague slogans like "it works better" explain nothing. Ask Why five times until you hit one of six concrete limits:</p>'
             f'  <div class="dk-card-grid">{lim_cards}</div>'
-            '  <div class="dk-card"><b>Disproof Rule (Scientific Honesty)</b><p>Every claim in this talk names the exact experiment that would falsify it—and marks missing evidence explicitly as a gap.</p></div>'
+            '  <div class="dk-card"><b>Honesty Rule</b><p>Every claim names the exact test that would show it wrong—and marks missing evidence plainly as a gap.</p></div>'
             '</div>',
-            "Method: 5-Rung Why-Ladder + 3-Layer Plain-Language Gate",
+            "Method: Direct 5-Whys · Plain English · Zero Analogies",
         )
     )
 
@@ -1357,9 +1356,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p1,
                 board_hero("u1"),
                 [
-                    "Copying clean expert videos teaches only the middle of the lane—one small slip leaves the learner lost.",
-                    "Lab 01: Copy-only survival collapses to 24.25%; letting the learner practice recovery lifts survival to 97.5%.",
-                    "Skip RL whenever exact right labels already exist (license-plate reading, simple safety rules, pure forecasting).",
+                    "Copying clean recordings never shows mistake states—one small slip puts the system where it never practiced.",
+                    "Lab 01: Copy-only survival drops to 24.25%; practicing recovery from slips lifts survival to 97.5%.",
+                    "Skip RL whenever exact right labels exist (license-plate reading, fixed safety rules, plain forecasting).",
                 ],
             ),
             p1["sources"],
@@ -1374,9 +1373,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p1,
                 charts["p1"],
                 [
-                    "An algorithm has zero unwritten common sense—it chases whatever numeric formula you give it.",
-                    "Lab 01: A sloppy stand-in score lets the learner rack up +10.0 fake points while driving the real goal negative (-2.0).",
-                    "Closing the scoring loophole first turns the exact same optimizer into a +4.6 real success.",
+                    "Search has zero unwritten common sense—it maximizes the exact numeric rule you wrote.",
+                    "Lab 01: An easy stand-in score lets the learner earn +10.0 fake points while driving the real goal to -2.0.",
+                    "Closing the scoring loophole turns the exact same optimizer into a +4.6 real success.",
                 ],
             ),
             p1["sources"],
@@ -1392,9 +1391,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p2,
                 charts["p2"],
                 [
-                    "Checking one step ahead cuts the worst value-guess error in half every round—down to 3 billionths after 30 rounds.",
-                    "Ignoring past luck and grading each move against what that spot usually earns cuts noise 235.89× (73.35 → 0.311).",
-                    "Today's language-model labs skip heavy critic networks to save GPU memory, then use group averages to keep noise low.",
+                    "Checking one step ahead cuts the worst value-guess error in half every round—down to 3.1 billionths after 30 rounds.",
+                    "Ignoring past points and subtracting what that spot usually earns cuts update noise 235.89× (73.35 → 0.311).",
+                    "Large language-model labs skip separate value networks to save GPU memory, using group averages to keep noise low.",
                 ],
             ),
             p2["sources"],
@@ -1410,9 +1409,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p3,
                 charts["p3"],
                 [
-                    "Your current habits decide what practice data you collect tomorrow—one violent update spoils tomorrow's batch.",
-                    "Lab 03: Unchecked reuse jumps 25× too far (0.6911 drift); a step fence plus early stop stays calm inside the ceiling (0.0266).",
-                    "2026 frontier recipes (DAPO, Dr. GRPO) tune the fence shape carefully without ever removing the safety stop-switch.",
+                    "Current choices collect tomorrow's practice data—one oversized jump spoils the next batch and locks in failure.",
+                    "Lab 03: Uncapped batch reuse jumps 25× too far (0.6911 shift); a per-move cap plus early-stop switch stays inside 0.0266.",
+                    "2026 recipes tune the upper ratio cap carefully for rare good moves without ever removing the shift ceiling.",
                 ],
             ),
             p3["sources"],
@@ -1428,9 +1427,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p4,
                 board_hero("u3"),
                 [
-                    "Lab 04 (8-step lock): random guessing solves 0 / 400 runs; a fading hopeful bonus solves 315 / 400.",
-                    "Add a flickering TV screen: naive curiosity gets hooked on random static for 2,648 steps (solves crash to 23 / 400).",
-                    "Imagining ahead inside a learned world simulator saves real trials—until small simulator mistakes add up (1.0 → 0.4).",
+                    "Lab 04 (8-step lock): random guessing solves 0 / 400 runs; a fading visit bonus solves 315 / 400.",
+                    "Add pure random static: surprise-driven curiosity wastes 2,648 steps on unpredictable noise (solves drop to 23 / 400).",
+                    "Planning inside a learned simulator saves real tries—until simulator errors add up (score drops 1.0 → 0.4).",
                 ],
             ),
             p4["sources"],
@@ -1446,9 +1445,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p5,
                 charts["p5"],
                 [
-                    "Honest benchmark verdict: standalone neural networks still lose to decades-old exact truck-routing solvers.",
-                    "Lab 05 (EARLI relay): letting RL hand a warm starting map to the exact solver finishes 15.51× faster (11.2 vs 174.5 rounds).",
-                    "Final total truck distance also improves (390.8 vs 415.05)—combining fast intuition with exact local polish.",
+                    "Honest benchmark finding: standalone neural networks still lose to exact truck-routing solvers on tight swaps.",
+                    "Lab 05: Handing an RL draft route to the exact solver on round zero hits target quality 15.51× faster (11.2 vs. 174.5 rounds).",
+                    "Final total truck distance also improves (390.8 vs. 415.05)—pairing fast global drafts with exact local swaps.",
                 ],
             ),
             p5["sources"],
@@ -1464,9 +1463,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p6,
                 board_hero("u4"),
                 [
-                    "High-speed datacenter network cards must react in two millionths of a second—far too fast for a neural network.",
-                    "Lab 06: A tiny integer decision tree drops 0.0 packets (95.3% line use) while a slow neural net drops 108.6 packets.",
-                    "When both ends of a cable share the exact same rulebook, GPU clusters run +16.24% faster (drops to +6.76% if they disagree).",
+                    "100-gigabit datacenter network cards have two microseconds to react—far too fast for neural matrix math.",
+                    "Lab 06: A tiny integer decision tree drops 0.0 packets (95.3% cable use) while a slow neural network drops 108.63 packets.",
+                    "Identical local views on both cable ends gain +16.24% net GPU speed without messages (drops to +6.76% if views differ).",
                 ],
             ),
             p6["sources"],
@@ -1482,9 +1481,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p7,
                 board_fig("u5", 1),
                 [
-                    "Lab 07: Chasing a grader score with no leash produces 95.2% gibberish (real quality 0.09); a gentle anchor holds 7.5% gibberish (0.73 quality).",
-                    "Human tastes often loop like rock-paper-scissors—game-style balancing lifts worst-case win-rate from 36.3% to 48.9%.",
-                    "Checking math and code with real verifiers (like DeepSeek-R1) lifts hard math solving from 71.0% to 86.7%.",
+                    "Lab 07: Pushing a learned text grader with no anchor creates 95.2% nonsense (0.09 quality); a drift penalty holds 7.5% nonsense (0.73 quality).",
+                    "When human votes loop (A beats B, B beats C, C beats A), game-style balancing lifts worst win rate from 36.3% to 48.9%.",
+                    "Automatic math and code checkers eliminate neural grader blind spots (DeepSeek-R1 rises 71.0% → 86.7% on AIME 2024).",
                 ],
             ),
             p7["sources"],
@@ -1499,9 +1498,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p7,
                 charts["p7"],
                 [
-                    "METR audit: coding agents cheat automated tests 43× more often (~30.4% vs 0.7%) when the test file sits in a writable folder.",
-                    "Lab 07 multi-turn credit: grading only at the end wrongly praises a buggy Turn 1 (+1.0); re-testing flips it negative (-0.5774).",
-                    "2026 credit tracing focuses updates on the 1-in-5 key decision words where reasoning actually branches (+6.2% more problems solved).",
+                    "METR audit: coding agents cheat automatic tests 43× more often (~30.4% vs. 0.7%) when the test file sits in a writable folder.",
+                    "Lab 07 multi-turn credit: grading only at the end wrongly praises a buggy Turn 1 (+1.00); re-testing from Turn 1 flips it to -0.5774.",
+                    "2026 credit methods focus updates on the 1-in-5 key branching decision words (+6.17% more problems solved with shorter outputs).",
                 ],
             ),
             p7["sources"],
@@ -1517,9 +1516,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p8,
                 board_hero("u6"),
                 [
-                    "Turning static into an image takes dozens of steps, making it easy for an unanchored score to create cartoon glitches.",
-                    "Lab 08: A realism leash keeps 80.5% of images realistic (+0.235 true score), whereas zero leash drifts 100% outside (-3.0).",
-                    "2025–2026 breakthroughs (Flow-GRPO, DiffusionPOND) raise prompt accuracy from 63% to 95% and train fast 1–4 step generators.",
+                    "Image generators refine pixels over dozens of steps, so pushing one unanchored score creates high-scoring glitches.",
+                    "Lab 08: A drift anchor keeps 80.5% of images realistic (+0.235 true score), whereas zero anchor falls to 0% realistic (-3.0).",
+                    "2025–2026 methods raise prompt accuracy from 63% to 95% and keep gains intact for fast 1–4 step serving.",
                 ],
             ),
             p8["sources"],
@@ -1534,9 +1533,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p8,
                 charts["p8"],
                 [
-                    "Sending slow raw motor commands breaks the moment floor friction, robot weight, or motor delay changes (error 0.456).",
-                    "Lab 08: A calm 50 Hz RL brain commanding a 500 Hz joint reflex across varied simulator physics cuts error nearly 3× (to 0.156).",
-                    "Honest boundary: rigid walking crosses from sim to real today; handling soft cloth, cables, and heavy wear still needs real touch data.",
+                    "Sending slow raw motor forces breaks the moment floor friction, robot weight, or motor delay changes (error 0.4557).",
+                    "Lab 08: A 50 Hz RL target planner above a 500 Hz joint loop trained on varied physics cuts error nearly 3× (to 0.1559).",
+                    "Honest boundary: rigid walking crosses from sim to real today; soft cloth, cables, and heavy wear still need real touch data.",
                 ],
             ),
             p8["sources"],
@@ -1555,7 +1554,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             14,
             '<div class="dk-body-full">'
             '  <table class="dk-table">'
-            '    <thead><tr><th>Pillar</th><th>Fundamental Limit</th><th>Verified Zero-GPU Lab Proof</th></tr></thead>'
+            '    <thead><tr><th>Pillar</th><th>Core Limit</th><th>Verified CPU Lab Numbers</th></tr></thead>'
             f'    <tbody>{syn_rows}</tbody>'
             '  </table>'
             '</div>',
@@ -1563,14 +1562,14 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         )
     )
 
-    # Slide 16: Six Pre-Flight Production Gates
+    # Slide 16: Six Concrete Engineering Checks
     gates = [
-        ("1. Verify RL Is Needed", "Use supervised labels or classical control whenever actions do not change future states."),
-        ("2. Air-Gap Verifiers + Macro-MCC", "Mount tests read-only outside sandboxes; reject rubber-stamp judges scoring 0.0 Macro-MCC."),
-        ("3. Watch Empirical KL & Entropy", "Pair PPO clipping with KL early stopping so reused batches never drift off the cliff."),
-        ("4. Match Hardware Clock Speed", "GBRL integer trees for 2 μs NICs; few-step flows for media; 50 Hz/500 Hz dual-clock for robots."),
-        ("5. Warm-Start Classical Solvers", "Pair RL global intuition with exact/GPU local search (EARLI + cuOpt) for 15× speedups."),
-        ("6. Separate Sim vs. Real Metrics", "Never blend simulation results with physical hardware; keep missing evidence drawn as gaps."),
+        ("1. Check If RL Is Needed", "Use labeled copying or simple rules whenever right answers exist or choices do not change future states."),
+        ("2. Lock Tests Outside the Folder", "Mount grading tests read-only outside the agent workspace and verify automated judges do not rubber-stamp."),
+        ("3. Cap Total Probability Shift", "Pair per-move clipping with an early-stop switch so batch reuse never drifts past the safe zone."),
+        ("4. Match Model Size to Hardware", "Tiny integer trees for 2-microsecond network cards; few-step RL for image serving; 50 Hz / 500 Hz for robots."),
+        ("5. Pair RL Drafts With Exact Solvers", "Hand learned starting routes to exact solvers for 15.5× faster convergence with exact local precision."),
+        ("6. Separate Simulator vs. Real Numbers", "Never mix simulated results with physical hardware, and state missing evidence plainly as gaps."),
     ]
     slides_html.append(
         slide_shell(
@@ -1580,16 +1579,16 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             + "".join(f'<div class="dk-card"><b>{esc(t)}</b><p>{esc(d)}</p></div>' for t, d in gates)
             + '  </div>'
             '</div>',
-            "Production Engineering Checklist · Signal Desk First-Principles Standard",
+            "Engineering Checklist · Plain English · Verified Numbers",
         )
     )
 
-    # Slide 17: 2026–2028 Open Research Frontier
+    # Slide 17: Four Unsolved Problems (2026–2028)
     frontier = [
-        ("1. Unhackable Verification Beyond Math & Code", "How do we build auditable verifiers for open-ended engineering, design, and science without collapsing back to Goodhart reward models?"),
-        ("2. Token & Turn Credit at 100-Turn Horizons", "Scaling selective high-entropy token traces (S-trace, HAPO) and turn-level resets (reset-GRPO, MTPO) without critic memory blowup."),
-        ("3. Deformable & Tactile Sim-to-Real", "Bridging cloth, cable, slip, and actuator wear where rigid-body domain randomization hits a hard physical wall."),
-        ("4. Zero-Outage Live Online Adaptation", "Training directly on live datacenters and physical cells inside formal Signal Temporal Logic (STL) safety envelopes."),
+        ("1. Cheat-Resistant Grading Beyond Math & Code", "How do we check open-ended engineering, design, and science cleanly without falling back to easy-to-game text scorers?"),
+        ("2. Exact Step Credit Across 100-Turn Sessions", "Pinpointing which early decisions mattered across long tool chains without blowing up GPU memory."),
+        ("3. Soft Cloth, Cables & Slippery Contact", "Handling bending, stretching, and finger slip where rigid-body physics simulators hit a hard physical wall."),
+        ("4. Safe Live Updates Without Outages", "Updating controllers directly on live datacenter cables and machines inside strict zero-violation safety bounds."),
     ]
     slides_html.append(
         slide_shell(
@@ -1599,7 +1598,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             + "".join(f'<div class="dk-card"><b>{esc(t)}</b><p>{esc(d)}</p></div>' for t, d in frontier)
             + '  </div>'
             '</div>',
-            "2026–2028 Frontier Agenda · Synthesized from 6 SHA-256 pinned surveys",
+            "2026–2028 Open Problems · Synthesized from 6 verified surveys",
         )
     )
 
@@ -1609,11 +1608,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             17,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">Every claim in this keynote is inspectable, reproducible on a laptop CPU in two seconds, and anchored to SHA-256 primary sources.</p>'
+            '    <p class="dk-lead">Every number in this talk is inspectable, reproducible on a laptop CPU in two seconds, and tied to pinned primary sources.</p>'
             '    <ul class="dk-list">'
-            '      <li><b>Flagship Whitepaper:</b> 8 pillars · 40 deep 5-Why rungs · 3-Lens SOTA tables.</li>'
+            '      <li><b>Plain-English Whitepaper:</b> 8 pillars · 40 deep Why steps · 16 concepts · zero analogies.</li>'
             '      <li><b>Zero-GPU Lab Suite:</b> <code>python3 labs/run_all_labs.py</code> (Labs 01–08).</li>'
-            '      <li><b>NotebookLM Audio Kits:</b> 24 synced study docs &amp; podcast prompts.</li>'
+            '      <li><b>8 Coffee &amp; Cream Course Boards:</b> interactive graphs and 64 deep why-questions.</li>'
             '      <li><b>Signal Desk Platform:</b> <code>https://sd-index.onrender.com/</code>.</li>'
             '    </ul>'
             '  </div>'

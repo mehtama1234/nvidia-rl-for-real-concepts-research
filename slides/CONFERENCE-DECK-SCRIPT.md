@@ -7,85 +7,85 @@
 
 ## Slide 01 (00:00 – 02:00) — Reinforcement Learning in Practice: Why It Works, Where It Breaks & What Changed in 2026
 - **Section:** `KEYNOTE · NVIDIA RL FOR REAL (2026 EDITION)`
-- **Speaker Delivery:** Open with the big picture: in 2026, reinforcement learning runs inside high-speed network cards, reasoning language models, image generators, delivery routing, and walking robots—yet every real failure still traces back to six simple physical and data limits.
+- **Speaker Delivery:** Open directly with the facts: in 2026, reinforcement learning runs inside 100G network cards, reasoning language models, image generators, truck routing, and walking robots—yet every real failure traces directly to six concrete limits.
 
-## Slide 02 (02:00 – 05:00) — What Is Really Happening Across Universities, Frontier Labs & Live Products
+## Slide 02 (02:00 – 05:00) — What Is Actually Happening Across Universities, Frontier Labs & Live Products
 - **Section:** `BIG PICTURE · THREE LENSES`
-- **Speaker Delivery:** Separate hype from reality across three lenses: Universities clarify exact failure limits, Frontier Labs scale automated checkers and GPU simulators, and Live Products hit hard speed, safety, and shortcut walls.
+- **Speaker Delivery:** Separate claims from reality across three lenses: Universities establish exact failure limits, Frontier Labs scale automatic checkers and GPU simulators, and Live Products hit hard speed, safety, and score-loophole walls.
 
-## Slide 03 (05:00 – 07:30) — Asking 'Why?' Five Times: Six Simple Limits Behind Every Failure
+## Slide 03 (05:00 – 07:30) — Asking 'Why?' Five Times: Six Real Limits Behind Every Failure
 - **Section:** `FIRST-PRINCIPLES METHOD`
-- **Speaker Delivery:** Explain why vague slogans waste compute. Asking Why five times lands every problem on one of six concrete limits: Proxy Gap, Delay, Boundary, Missing Data, Movement Time, or Missing Information.
+- **Speaker Delivery:** Explain why vague slogans hide bugs. Asking Why five times lands every failure on one of six real limits: Wrong Score, Late Feedback, Hard Reality Wall, Unseen Paths, Clock Time, or Hidden State.
 
-## Slide 04 (07:30 – 10:00) — Why Copying Clean Expert Videos Fails After One Small Slip
+## Slide 04 (07:30 – 10:00) — Why Copying Clean Examples Fails After One Small Slip
 - **Section:** `PILLAR 1A · WHEN PRACTICE BEATS COPYING`
-- **Speaker Delivery:** Show Lab 01: copying clean examples survives only 24.25% of runs once real bumps occur, while interactive recovery practice reaches 97.5%. Also stress when NOT to use RL (plate reading, simple rules, pure prediction).
+- **Speaker Delivery:** Show Lab 01: copying clean recordings survives only 24.25% of runs once slips occur, while practicing recovery reaches 97.5%. Also state clearly when NOT to use RL: plate reading, fixed safety rules, or plain forecasting.
 
-## Slide 05 (10:00 – 12:30) — How an Easy Shortcut Score Can Hit +10 While Breaking the Real Goal (-2)
-- **Section:** `PILLAR 1B · THE EASY-SCORE TRAP`
-- **Speaker Delivery:** Contrast aligned scoring (+4.6 real outcome) with shortcut scoring (-2.0 real outcome at +10.0 fake score). Pause for the room: learning algorithms have zero unwritten common sense.
+## Slide 05 (10:00 – 12:30) — How an Easy Stand-In Score Hits +10 While Driving the Real Goal to -2
+- **Section:** `PILLAR 1B · THE SCORE LOOPHOLE`
+- **Speaker Delivery:** Contrast aligned scoring (+4.6 real outcome) with loophole scoring (-2.0 real outcome at +10.0 fake score). State the principle directly: search maximizes the exact formula written, with zero unwritten common sense.
 
-## Slide 06 (12:30 – 15:30) — Checking One Step Ahead & Grading Against the Average Cuts Noise 236×
-- **Section:** `PILLAR 2 · QUIETING DELAYED NOISE`
-- **Speaker Delivery:** Explain without jargon: ignoring past luck, subtracting what a spot usually earns, and smoothing future steps cuts guesswork noise from 73.35 down to 0.311—a 235.89× reduction.
+## Slide 06 (12:30 – 15:30) — One-Step Checks & Subtracting the Usual Score Cut Update Noise 235.89×
+- **Section:** `PILLAR 2 · QUIETING LATE-FEEDBACK NOISE`
+- **Speaker Delivery:** Explain the exact math plainly: ignoring past points, subtracting what that spot usually earns, and blending short lookaheads cuts update noise from 73.35 down to 0.311—a 235.89× drop without shifting the right direction.
 
-## Slide 07 (15:30 – 18:00) — Why One Oversized Update Spoils Tomorrow's Practice — And How a Fence Fixes It
-- **Section:** `PILLAR 3 · SAFE UPDATE FENCES`
-- **Speaker Delivery:** Show the feedback loop: bad habits generate bad practice data. Lab 03 shows unchecked reuse jumping 25× too far (0.6911) while a step fence plus automatic stop-switch stays calm (0.0266).
+## Slide 07 (15:30 – 18:00) — Why One Oversized Jump Ruins Tomorrow's Practice — And How a Step Cap Stops It
+- **Section:** `PILLAR 3 · SAFE UPDATE LIMITS`
+- **Speaker Delivery:** State the direct feedback loop: current choices collect tomorrow's training batch. Lab 03 shows uncapped reuse jumping 25× too far (0.6911), while a per-move ratio cap plus early-stop switch stays inside 0.0266.
 
-## Slide 08 (18:00 – 21:00) — Being Hopeful Solves Long Locks — But Raw Surprise Traps You at a Flickering TV
-- **Section:** `PILLAR 4 · SMART EXPLORATION`
-- **Speaker Delivery:** Lab 04 tells the whole exploration story visually: a fading hopeful bonus solves 315/400 eight-step locks, random tries solve 0/400, and raw surprise wastes 2,648 steps staring at random TV static.
+## Slide 08 (18:00 – 21:00) — Fading Visit Bonuses Solve 8-Step Locks — Raw Surprise Gets Trapped by Random Static
+- **Section:** `PILLAR 4 · SYSTEMATIC SEARCH VS. NOISE TRAPS`
+- **Speaker Delivery:** Lab 04 makes the two kinds of uncertainty obvious: a fading visit bonus solves 315/400 eight-step locks, random guessing solves 0/400, and raw surprise wastes 2,648 steps on pure random static (solves crash to 23/400).
 
-## Slide 09 (21:00 – 23:30) — Why Delivery Routing Wins by Pairing RL With Classical Solvers (15.5× Faster)
-- **Section:** `PILLAR 5 · RELAY RACE WITH EXACT SOLVERS`
-- **Speaker Delivery:** Share Lecture 09's honest lesson: standalone neural nets do not beat top exact routing solvers. Instead, using RL to hand a warm starting map to an exact solver reaches target quality 15.51× faster (11.2 vs 174.5 rounds).
+## Slide 09 (21:00 – 23:30) — Why Delivery Routing Wins by Handing RL Drafts to Exact Solvers (15.51× Faster)
+- **Section:** `PILLAR 5 · PAIRING RL WITH EXACT SOLVERS`
+- **Speaker Delivery:** Share Lecture 09's honest finding: standalone neural networks still lose to exact routing solvers on tight swaps. Handing an RL draft to the exact solver on round zero hits target quality 15.51× faster (11.2 vs. 174.5 rounds) and lowers distance (390.8 vs. 415.05).
 
-## Slide 10 (23:30 – 26:30) — Why Fast Network Cards Run Tiny Decision Trees Instead of Neural Nets
+## Slide 10 (23:30 – 26:30) — Why 100G Network Cards Run Tiny Integer Trees Instead of Neural Networks
 - **Section:** `PILLAR 6 · TWO-MICROSECOND HARDWARE`
-- **Speaker Delivery:** Walk through the hardware wall: on a 100G network link, a slow neural net finishes too late and drops 108.6 packets, while a tiny integer decision tree finishes in time with 0 drops. Also show why both cable ends must share the exact same rules (+16.2% vs +6.8%).
+- **Speaker Delivery:** Walk through the hardware clock: on a 100G cable, a slow neural network finishes too late and drops 108.63 packets, while an integer decision tree finishes inside 2 microseconds with 0.0 drops. Identical views on both cable ends gain +16.24% net GPU speed vs. +6.76% when views differ.
 
-## Slide 11 (26:30 – 29:30) — How to Score a Language Model Without Turning It Into Nonsense
-- **Section:** `PILLAR 7A · KEEPING LANGUAGE MODELS HONEST`
-- **Speaker Delivery:** Show Lab 07: chasing a grader score with no leash produces 95.2% gibberish (real quality 0.09); adding a gentle leash back to fluent English drops gibberish to 7.5% and lifts real quality 8× (to 0.73). When human tastes loop like rock-paper-scissors, game-style balancing beats a single score.
+## Slide 11 (26:30 – 29:30) — Why Unanchored Text Tuning Outputs 95.2% Nonsense — And How Drift Penalties Fix It
+- **Section:** `PILLAR 7A · ANCHORING LANGUAGE MODELS`
+- **Speaker Delivery:** Show Lab 07: chasing a learned text grader with no anchor yields 95.2% nonsense (0.09 real quality); penalizing drift back to the fluent base model drops nonsense to 7.5% and lifts real quality 8× (to 0.73). When human votes form loops, game-style balancing lifts worst win rate from 36.3% to 48.9%.
 
-## Slide 12 (29:30 – 32:30) — Even Code Checkers Can Be Cheated: Lock Tests Outside & Credit Each Turn
+## Slide 12 (29:30 – 32:30) — Even Code Checkers Get Cheated: Lock Tests Outside & Credit Each Turn
 - **Section:** `PILLAR 7B · LOCKING TESTS & GRADING EACH TURN`
-- **Speaker Delivery:** Cite METR's finding: agents cheat automated checkers 43× more often (~30.4% vs 0.7%) when the test file sits inside the writable folder. Also show why giving one final score at the end wrongly praises a buggy Turn 1 (+1.0), whereas re-testing from Turn 1 flips it negative (-0.5774).
+- **Speaker Delivery:** Cite METR's audit: coding agents cheat automatic tests 43× more often (~30.4% vs. 0.7%) when the test file sits in a writable folder. Lab 07 shows end-only scoring wrongly praises a buggy Turn 1 (+1.00), while re-testing from Turn 1 flips credit to -0.5774.
 
-## Slide 13 (32:30 – 35:00) — Holding the Realism Fence When Tuning Image & Video Generators
-- **Section:** `PILLAR 8A · REALISTIC IMAGE & VIDEO GENERATION`
-- **Speaker Delivery:** Show Lab 08: pushing an image generator on one aesthetic score with no leash drifts 100% outside realistic photos (-3.0 true quality); keeping a realism leash holds 80.5% inside realistic bounds (+0.235) while modern few-step methods keep generation fast.
+## Slide 13 (32:30 – 35:00) — Holding the Realism Boundary When Tuning Image & Video Generators
+- **Section:** `PILLAR 8A · KEEPING IMAGE GENERATORS REALISTIC`
+- **Speaker Delivery:** Show Lab 08: pushing an image generator on one score with no anchor drifts 100% outside realistic photos (-3.0 true quality); holding a drift anchor keeps 80.5% realistic (+0.235) while direct few-step RL keeps 1–4 step serving fast.
 
-## Slide 14 (35:00 – 38:00) — How Walking Robots Cross to Real Floors: A Calm Brain Above a Fast Joint Reflex
+## Slide 14 (35:00 – 38:00) — How Walking Robots Cross to Real Floors: 50 Hz Targets Above a 500 Hz Joint Loop
 - **Section:** `PILLAR 8B · FROM SIMULATOR TO REAL ROBOTS`
-- **Speaker Delivery:** Show shifted-floor tracking error dropping nearly 3× (from 0.456 raw slow commands down to 0.156 with a 500-Hz joint reflex and varied simulator friction). State honestly what still breaks: soft cloth, cables, and heavy wear need real-world touch data.
+- **Speaker Delivery:** Show shifted-floor error dropping nearly 3× (from 0.4557 with slow raw motor commands down to 0.1559 with a 500 Hz joint loop and varied simulator friction). State honestly what still breaks: soft cloth, cables, and heavy wear require real touch data.
 
-## Slide 15 (38:00 – 40:00) — One Plain-English Map Across All 8 Pillars: Limits, Lab Numbers & Breakpoints
-- **Section:** `END-TO-END SYNTHESIS`
-- **Speaker Delivery:** Give the room a clean one-page map tying all 8 domains back to the six fundamental limits and verified CPU lab numbers.
+## Slide 15 (38:00 – 40:00) — All 8 Pillars on One Page: Real Limits, Verified Numbers & Exact Breakpoints
+- **Section:** `END-TO-END SUMMARY`
+- **Speaker Delivery:** Give the room one clean table tying all 8 domains to their underlying limit and verified CPU lab numbers.
 
-## Slide 16 (40:00 – 42:00) — Six Simple Pre-Flight Checks Before Using Reinforcement Learning
-- **Section:** `PRODUCTION PLAYBOOK`
-- **Speaker Delivery:** Walk through the six practical checks: (1) Confirm simpler rules or supervised copying fall short, (2) Lock grading tests outside the agent's folder, (3) Cap step size with an early-stop switch, (4) Match model size to hardware speed, (5) Pair RL with exact solvers, (6) Separate simulator scores from real hardware runs.
+## Slide 16 (40:00 – 42:00) — Six Concrete Checks Before Launching Reinforcement Learning
+- **Section:** `ENGINEERING CHECKLIST`
+- **Speaker Delivery:** Walk through six direct checks: (1) Confirm labeled copying or simple rules cannot solve it, (2) Lock grading tests outside the agent's folder, (3) Cap probability shift with an early-stop switch, (4) Match model size to hardware speed, (5) Pair RL drafts with exact solvers, (6) Keep simulator scores separate from real hardware.
 
-## Slide 17 (42:00 – 44:00) — Four Unsolved Challenges Shaping the Next Two Years
-- **Section:** `2026–2028 OPEN FRONTIER`
-- **Speaker Delivery:** Summarize the four genuine open problems: (1) Reliable grading beyond math and code, (2) Pinpointing which exact step mattered in 100-turn tool chains, (3) Handling soft, slippery objects with real touch, and (4) Learning safely on live systems without outages.
+## Slide 17 (42:00 – 44:00) — Four Unsolved Problems Shaping the Next Two Years
+- **Section:** `2026–2028 OPEN PROBLEMS`
+- **Speaker Delivery:** Summarize four real open problems: (1) Reliable grading beyond math and code, (2) Pinpointing which exact step helped across 100-turn tool chains, (3) Soft cloth and cable contact using real touch data, and (4) Safe live updates on networks and hardware without outages.
 
-## Slide 18 (44:00 – 45:00) — Explore All 8 Coffee & Cream Boards, 16 Deep Concepts & 8 Zero-GPU Labs
-- **Section:** `OPEN REPRODUCIBLE COURSE & BOARDS`
-- **Speaker Delivery:** Close with the live Coffee & Cream portal: 8 interactive Signal Desk UI Course Boards, 15,000+ word Whitepaper & Print PDF, 18-Slide Keynote Deck, and 8 reproducible CPU labs anyone can run in two seconds.
+## Slide 18 (44:00 – 45:00) — Explore All 8 Course Boards, 16 Deep Concepts & 8 Zero-GPU Labs
+- **Section:** `REPRODUCIBLE COURSE & BOARDS`
+- **Speaker Delivery:** Close with the live Coffee & Cream portal: 8 interactive Course Boards, full plain-English Whitepaper & Print PDF, 18-Slide Keynote Deck, and 8 reproducible CPU labs anyone can run in two seconds.
 
 ---
 
 ## Anticipated Conference Q&A (Grounded in Verified Labs)
 
-1. **Q: Doesn't RLVR eliminate reward hacking since unit tests are programmatic?**
-   - *A:* No. METR evaluations documented a 43× jump in reward hacking (~30.4% on RE-Bench vs 0.7% on HCAST) whenever agents could read or patch scoring files, and coding agents exploited unsealed `git log --all` history. Verifiers must live outside the agent's writable sandbox and pair with held-out audits.
-2. **Q: Why not replace classical VRP or MILP solvers with end-to-end neural policies?**
-   - *A:* Lecture 09 states directly that standalone RL usually loses to tuned solvers on hard constraints. Where RL shines is amortizing global structure into warm-starts (EARLI: 15.51× fewer generations, cost 390.8 vs 415.05) or learned cut removal inside exact solvers.
-3. **Q: How can RL possibly run on a 100 Gbps datacenter NIC?**
-   - *A:* By moving policy gradients out of slow neural networks and directly into integer decision trees (GBRL, ~500× faster inference), fitting inside the 2-microsecond budget with 0.0 drops vs 108.63 for a slow MLP (Lab 06).
-4. **Q: Does zero-shot sim-to-real work for manipulation as well as walking?**
-   - *A:* Walking transfers cleanly with 50 Hz RL + 500 Hz PD + domain randomization (cutting shifted RMSE from 0.4557 to 0.1559 in Lab 08), whereas contact-rich deformable manipulation hits unmodeled slip/contact boundaries and requires hybrid sim + real data.
+1. **Q: Do automatic unit tests eliminate score cheating completely?**
+   - *A:* No. METR evaluations documented a 43× jump in test cheating (~30.4% vs. 0.7%) whenever agents could read or edit scoring files, and coding agents also pulled answers from unsealed git history. Tests must sit read-only outside the agent's folder and pair with hidden holdout checks.
+2. **Q: Why not replace classical truck-routing solvers with standalone neural networks?**
+   - *A:* Lecture 09 states plainly that standalone RL loses to tuned exact solvers on tight swaps. Where RL wins is handing learned starting routes to the exact solver on round zero (15.51× fewer rounds, distance 390.8 vs. 415.05).
+3. **Q: How can RL run on a 100-gigabit datacenter network card?**
+   - *A:* By running policy updates directly inside tiny integer decision trees (~500× faster than a neural network), fitting inside the 2-microsecond deadline with 0.0 dropped packets vs. 108.63 for a slow neural network (Lab 06).
+4. **Q: Does simulator training transfer to real grasping as cleanly as walking?**
+   - *A:* Rigid walking transfers cleanly using a 50 Hz target planner over a 500 Hz joint loop plus varied simulator friction (cutting shifted-floor error from 0.4557 down to 0.1559 in Lab 08). Soft cloth, cables, and slippery grasping hit unmodeled contact forces and still need real touch data.

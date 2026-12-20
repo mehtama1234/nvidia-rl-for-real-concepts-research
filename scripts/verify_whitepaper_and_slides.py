@@ -16,6 +16,15 @@ BANNED = [
     "prove", "proven", "deployed", "journey", "transform", "unlock", "leverage",
     "harness", "cutting-edge", "world-class", "seamless", "synergy", "paradigm",
     "robust", "empower", "revolutionary", "game-changer", "holistic", "state-of-the-art",
+    # No analogies / cute stories
+    "tightrope", "mountain hiker", "dark house", "master surveyor", "hot shower",
+    "peeking", "pedometer", "night guard", "basketball", "sailboat", "café",
+    "railway switch", "rock-paper-scissors", "relay team", "baton",
+    # No dense insider jargon in main prose
+    "epistemic", "aleatoric", "non-transitive", "minimax-optimal", "amortizing",
+    "metaheuristics", "exogenous", "observability", "surrogate gradient",
+    "deadly triad", "bootstrapping", "natural-image manifold", "business slas",
+    "inference latency", "reward fidelity", "training distribution",
 ]
 BANNED_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(w) for w in BANNED) + r")(?![\w-])", re.I)
 INLINE_STYLE_RE = re.compile(r"<[^>]+\sstyle\s*=\s*[\"'][^\"']*[\"']", re.I)

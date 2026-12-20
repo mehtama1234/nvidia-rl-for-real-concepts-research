@@ -138,25 +138,25 @@ def svg_hero_bridge() -> str:
 
 
 def svg_big_picture_3lens() -> str:
-    """Coffee & Cream 2.5D Three-Lens Triangulation Prism over the Six Fundamental Limits."""
-    ox, oy = 340, 178
+    """Coffee & Cream 2.5D Three-Lens Prism over the Six Real Limits."""
+    ox, oy = 340, 214
     parts = [
         iso_box(-195, -52, 0, 390, 108, 22, ox, oy, "sand"),
         iso_box(-162, -24, 22, 86, 52, 74, ox, oy, "paper"),
-        # Single surgical rust focal pillar (Industrial Lab Frontier)
+        # Single surgical rust focal pillar (Frontier Labs)
         iso_box(-44, -24, 22, 86, 52, 92, ox, oy, "rust"),
         iso_box(74, -24, 22, 86, 52, 62, ox, oy, "ink"),
-        '<text class="svg-kicker" x="155" y="28" text-anchor="middle">LENS 1 · ACADEMIA</text>',
-        '<text class="svg-sub" x="155" y="46" text-anchor="middle">Exact bounds &amp; honest warnings</text>',
-        '<text class="svg-kicker-rust" x="340" y="28" text-anchor="middle">LENS 2 · RESEARCH LABS</text>',
-        '<text class="svg-sub" x="340" y="46" text-anchor="middle">Checkers, GPU sims &amp; fast flows</text>',
-        '<text class="svg-kicker" x="525" y="28" text-anchor="middle">LENS 3 · LIVE INDUSTRY</text>',
-        '<text class="svg-sub" x="525" y="46" text-anchor="middle">Microsecond NICs, sealed tests, robots</text>',
-        '<text class="svg-lbl" x="340" y="256" text-anchor="middle">Base Plinth: 6 Fundamental Limits (Information · Movement · Delay · Support · Boundary · Proxy Gap)</text>',
+        '<text class="svg-kicker" x="118" y="26" text-anchor="middle">LENS 1 · UNIVERSITIES</text>',
+        '<text class="svg-sub" x="118" y="44" text-anchor="middle">Exact failure limits</text>',
+        '<text class="svg-kicker-rust" x="340" y="26" text-anchor="middle">LENS 2 · FRONTIER LABS</text>',
+        '<text class="svg-sub" x="340" y="44" text-anchor="middle">Checkers &amp; GPU sims</text>',
+        '<text class="svg-kicker" x="562" y="26" text-anchor="middle">LENS 3 · LIVE SYSTEMS</text>',
+        '<text class="svg-sub" x="562" y="44" text-anchor="middle">Hardware &amp; safety walls</text>',
+        '<text class="svg-foot" x="340" y="336" text-anchor="middle">Base: 6 Real Limits (Wrong Score · Late Feedback · Reality Wall · Unseen Paths · Clock Time · Hidden State)</text>',
     ]
     return (
-        '<svg class="sd-art" viewBox="0 0 680 268" role="img" '
-        'aria-label="Coffee and cream 2.5D three-pillar triangulation resting on the six fundamental limits">'
+        '<svg class="sd-art" viewBox="0 0 680 350" role="img" '
+        'aria-label="Coffee and cream 2.5D three-pillar overview resting on the six real limits">'
         + "".join(parts)
         + "</svg>"
     )

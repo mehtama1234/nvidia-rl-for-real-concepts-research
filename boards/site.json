@@ -1,8 +1,8 @@
 {
   "kit": "signal-desk-ui",
-  "kitCommit": "27fbf03fee962491580862346d940ddd1be53405",
+  "kitCommit": "11545a1e5837f00e7d16663dc229a341daf45a0d",
   "set": "courses/nvidia-rl-for-real",
-  "exported": "2026-12-20",
+  "exported": "2026-12-21",
   "pages": [
     "index.html",
     "unit-1.html",

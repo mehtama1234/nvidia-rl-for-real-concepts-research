@@ -1380,7 +1380,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Skip trial-and-score learning whenever exact right labels exist (license-plate reading, fixed safety rules, plain forecasting).",
                 ],
             ),
-            p1["sources"],
+            "Sources: Lectures 01 & 05, Exercise 2, labs/lab01",
         )
     )
 
@@ -1397,7 +1397,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Closing the scoring loophole turns the exact same optimizer into a +4.6 real success.",
                 ],
             ),
-            p1["sources"],
+            "Sources: Lectures 01 & 05, Exercise 2, labs/lab01",
         )
     )
 
@@ -1415,7 +1415,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Large language-model labs skip separate value networks to save GPU memory, using group averages to keep noise low.",
                 ],
             ),
-            p2["sources"],
+            "Sources: Lectures 02 & 03, Exercise 1, labs/lab02",
         )
     )
 
@@ -1433,7 +1433,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "2026 recipes tune the upper ratio cap carefully for rare good moves without ever removing the shift ceiling.",
                 ],
             ),
-            p3["sources"],
+            "Sources: Lecture 04, Exercise 1, labs/lab03",
         )
     )
 
@@ -1451,7 +1451,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Planning inside a learned simulator saves real tries—until simulator errors add up (score drops 1.0 → 0.4).",
                 ],
             ),
-            p4["sources"],
+            "Sources: Lectures 06–08, world-model survey, labs/lab04",
         )
     )
 
@@ -1469,7 +1469,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Final total truck distance also improves (390.8 vs. 415.05)—pairing fast global drafts with exact local swaps.",
                 ],
             ),
-            p5["sources"],
+            "Sources: Lecture 09, routing survey, labs/lab05",
         )
     )
 
@@ -1487,7 +1487,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Identical local views on both cable ends gain +16.24% net GPU speed without messages (drops to +6.76% if views differ).",
                 ],
             ),
-            p6["sources"],
+            "Sources: Lecture 10, networking survey, labs/lab06",
         )
     )
 
@@ -1505,7 +1505,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Automatic math and code checkers eliminate neural grader blind spots (hard math-contest accuracy rises from 71.0% to 86.7%).",
                 ],
             ),
-            p7["sources"],
+            "Sources: Lectures 11–12, Exercises 2 & 3, labs/lab07",
         )
     )
 
@@ -1522,7 +1522,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "2026 credit methods focus updates on the 1-in-5 key branching decision words (+6.17% more problems solved with shorter outputs).",
                 ],
             ),
-            p7["sources"],
+            "Sources: Lectures 11–12, Exercises 2 & 3, labs/lab07",
         )
     )
 
@@ -1540,7 +1540,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "2025–2026 methods raise prompt accuracy from 63% to 95% and keep gains intact for fast 1–4 step serving.",
                 ],
             ),
-            p8["sources"],
+            "Sources: Lectures 13–14, image & robotics surveys, labs/lab08",
         )
     )
 
@@ -1557,7 +1557,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Honest boundary: rigid walking crosses from sim to real today; soft cloth, cables, and heavy wear still need real touch data.",
                 ],
             ),
-            p8["sources"],
+            "Sources: Lectures 13–14, image & robotics surveys, labs/lab08",
         )
     )
 

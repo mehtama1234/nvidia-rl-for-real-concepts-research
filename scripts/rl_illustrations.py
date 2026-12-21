@@ -125,12 +125,12 @@ def svg_hero_bridge() -> str:
         '<text class="svg-sub" x="350" y="46" text-anchor="middle">Delay · Unseen Paths · Walls · Wrong Scores</text>',
         '<text class="svg-kicker" x="678" y="28" text-anchor="end">LIVE PRODUCTION WORLD</text>',
         '<text class="svg-sub" x="678" y="46" text-anchor="end">Cables · Text · Routes · Robots</text>',
-        '<text class="svg-lbl" x="135" y="302" text-anchor="middle">1–2: Formulate &amp; Quiet Noise</text>',
-        '<text class="svg-lbl" x="350" y="320" text-anchor="middle">3–5: Safe Steps · Explore · Hybrid</text>',
-        '<text class="svg-lbl" x="565" y="302" text-anchor="middle">6–8: Fast Hardware · Text · Robots</text>',
+        '<text class="svg-lbl" x="135" y="312" text-anchor="middle">1–2: Formulate &amp; Quiet Noise</text>',
+        '<text class="svg-lbl" x="350" y="332" text-anchor="middle">3–5: Safe Steps · Explore · Hybrid</text>',
+        '<text class="svg-lbl" x="576" y="318" text-anchor="middle">6–8: Fast Hardware · Text · Robots</text>',
     ]
     return (
-        '<svg class="sd-art" viewBox="0 0 700 336" role="img" '
+        '<svg class="sd-art" viewBox="0 0 700 346" role="img" '
         'aria-label="Coffee and cream 2.5D isometric bridge spanning from a clean lab simulator across six fundamental limits to live production systems">'
         + "".join(parts)
         + "</svg>"
@@ -152,10 +152,10 @@ def svg_big_picture_3lens() -> str:
         '<text class="svg-sub" x="340" y="44" text-anchor="middle">Checkers &amp; fast simulators</text>',
         '<text class="svg-kicker" x="562" y="26" text-anchor="middle">LENS 3 · LIVE SYSTEMS</text>',
         '<text class="svg-sub" x="562" y="44" text-anchor="middle">Hardware &amp; safety walls</text>',
-        '<text class="svg-foot" x="340" y="336" text-anchor="middle">Base: 6 Real Limits (Wrong Score · Late Feedback · Reality Wall · Unseen Paths · Clock Time · Hidden State)</text>',
+        '<text class="svg-foot" x="340" y="356" text-anchor="middle">Base: 6 Real Limits (Wrong Score · Late Feedback · Reality Wall · Unseen Paths · Clock Time · Hidden State)</text>',
     ]
     return (
-        '<svg class="sd-art" viewBox="0 0 680 350" role="img" '
+        '<svg class="sd-art" viewBox="0 0 680 370" role="img" '
         'aria-label="Coffee and cream 2.5D three-pillar overview resting on the six real limits">'
         + "".join(parts)
         + "</svg>"
@@ -242,7 +242,7 @@ def chart_p2_decay_and_waterfall(m2: dict) -> str:
         '<svg class="sd-chart" viewBox="0 0 680 258" role="img" '
         'aria-label="Left: exponential curve showing guess error halving every round down to 3.1 billionths. Right: four stepped columns cutting score noise 235.89 times from 73.4 down to 0.31">'
         '<text class="svg-kicker" x="18" y="24">LAB 02 · A: GUESS ERROR HALVES EVERY ROUND</text>'
-        '<text class="svg-sub" x="18" y="42">Checking one step ahead shrinks error to 3.1 billionths</text>'
+        '<text class="svg-sub" x="18" y="42">One-step checks cut error to 3.1 billionths</text>'
         '<line class="ch-grid" x1="48" y1="72" x2="300" y2="72" />'
         '<line class="ch-grid" x1="48" y1="132" x2="300" y2="132" />'
         '<line class="ch-axis" x1="48" y1="192" x2="300" y2="192" />'
@@ -343,12 +343,12 @@ def chart_p4_exploration_matrix(m4: dict) -> str:
         '<svg class="sd-chart" viewBox="0 0 680 258" role="img" '
         'aria-label="Left: 8-step lock solves out of 400 episodes — hopeful bonus solves 315, curiosity with a noisy TV solves only 23, random tries solve 0. Right: wasted tries regret drops from 976 to 45">'
         '<text class="svg-kicker" x="18" y="24">LAB 04 · A: 8-STEP LOCK SOLVES (OUT OF 400)</text>'
-        '<text class="svg-sub" x="18" y="42">Random guesses fail every time; TV static traps naive curiosity</text>'
+        '<text class="svg-sub" x="18" y="42">Random fails; static traps curiosity</text>'
         '<line class="ch-axis" x1="38" y1="192" x2="314" y2="192" />'
         + "".join(left_cols) +
         '<line class="svg-divider" x1="336" y1="18" x2="336" y2="218" />'
         '<text class="svg-kicker" x="356" y="24">B: WASTED TRIES (LOWER IS BETTER)</text>'
-        '<text class="svg-sub" x="356" y="42">Plus 2,648 steps lost staring at random TV static</text>'
+        '<text class="svg-sub" x="356" y="42">2,648 steps lost on random static</text>'
         + "".join(right_rows) +
         f'<rect class="ch-callout-box" x="356" y="190" width="302" height="26" rx="4" />'
         f'<text class="svg-lbl-rust" x="507" y="207" text-anchor="middle">Noisy TV trap: {m4["combolock_h8_noisy_tv_stare_steps"]:,} steps staring at static</text>'
@@ -387,7 +387,7 @@ def chart_p5_convergence_curve(m5: dict) -> str:
         '<line class="ch-axis" x1="64" y1="192" x2="620" y2="192" />'
         '<line class="ch-axis" x1="64" y1="68" x2="64" y2="192" />'
         f'<line class="ch-dash-ink" x1="64" y1="{y_tgt:.1f}" x2="620" y2="{y_tgt:.1f}" />'
-        f'<text class="svg-foot" x="616" y="{y_tgt - 5:.1f}" text-anchor="end">Target route quality</text>'
+        f'<text class="svg-foot" x="72" y="{y_tgt - 5:.1f}" text-anchor="start">Target route quality</text>'
         '<text class="svg-foot" x="58" y="72" text-anchor="end">450</text>'
         '<text class="svg-foot" x="58" y="134" text-anchor="end">418</text>'
         '<text class="svg-foot" x="58" y="195" text-anchor="end">385</text>'
@@ -396,7 +396,7 @@ def chart_p5_convergence_curve(m5: dict) -> str:
         f'<circle class="ch-dot-rust" cx="{x_e:.1f}" cy="{y_tgt + 17:.1f}" r="5" />'
         f'<circle class="ch-dot-sand" cx="{x_r:.1f}" cy="{y_tgt:.1f}" r="5" />'
         f'<text class="svg-lbl-rust" x="{x_e + 12:.1f}" y="{y_tgt + 24:.1f}">Learned draft: {m5["earli_ga_gens_to_target"]:.1f} rounds → cost {m5["earli_ga_final_cost"]:.1f}</text>'
-        f'<text class="svg-lbl" x="{x_r - 8:.1f}" y="{y_tgt - 14:.1f}" text-anchor="end">Random start: {m5["random_ga_gens_to_target"]:.1f} rounds → cost {m5["random_ga_final_cost"]:.1f}</text>'
+        f'<text class="svg-lbl" x="{x_r - 8:.1f}" y="{y_tgt - 20:.1f}" text-anchor="end">Random start: {m5["random_ga_gens_to_target"]:.1f} rounds → cost {m5["random_ga_final_cost"]:.1f}</text>'
         '<text class="svg-foot" x="342" y="214" text-anchor="middle">Search generations (0 → 200) · Lower cost is shorter total truck distance</text>'
         '<text class="svg-foot" x="18" y="242">Source: labs/lab05 (verified) · Scope limit: does not show GPU wall-clock on 500 stops.</text>'
         '</svg>'
@@ -409,13 +409,13 @@ def chart_p6_deadline_and_symmetry(m6: dict) -> str:
         '<svg class="sd-chart" viewBox="0 0 680 258" role="img" '
         'aria-label="Left: hardware speed budget showing tiny integer tree inside the 2-microsecond deadline with 0 packet drops versus slow neural net past the deadline with 108.63 drops. Right: symmetric cable control gains 16.24 percent versus 6.76 percent when mismatched">'
         '<text class="svg-kicker" x="18" y="24">LAB 06 · A: THE 2-MICROSECOND DEADLINE WALL</text>'
-        '<text class="svg-sub" x="18" y="42">Decisions must finish before packets arrive</text>'
+        '<text class="svg-sub" x="18" y="40">Decisions must finish before packets arrive</text>'
         '<line class="ch-axis" x1="36" y1="192" x2="318" y2="192" />'
-        '<line class="ch-dash-rust" x1="176" y1="62" x2="176" y2="192" />'
-        '<text class="svg-lbl-rust" x="176" y="58" text-anchor="middle">2 μs wire-speed wall</text>'
+        '<line class="ch-dash-rust" x1="176" y1="70" x2="176" y2="192" />'
+        '<text class="svg-lbl-rust" x="176" y="64" text-anchor="middle">2 μs wire-speed wall</text>'
         '<circle class="ch-dot-ink" cx="98" cy="184" r="7" />'
         '<text class="svg-lbl" x="98" y="166" text-anchor="middle">Tiny Tree</text>'
-        f'<text class="svg-foot" x="98" y="152" text-anchor="middle">{m6["tree_cc_packet_drops"]:.1f} drops · 95.3% full</text>'
+        f'<text class="svg-foot" x="98" y="144" text-anchor="middle">{m6["tree_cc_packet_drops"]:.1f} drops · 95.3% full</text>'
         '<circle class="ch-dot-rust" cx="262" cy="96" r="8" />'
         '<text class="svg-lbl-rust" x="262" y="80" text-anchor="middle">Slow Math Model</text>'
         f'<text class="svg-foot" x="262" y="120" text-anchor="middle">{m6["slow_mlp_cc_packet_drops"]:.1f} packet drops</text>'
@@ -448,18 +448,18 @@ def chart_p7_tether_and_turns(m7: dict) -> str:
         '<text class="svg-sub" x="18" y="42">Without a tether, optimizing a score creates nonsense</text>'
         '<line class="ch-axis" x1="42" y1="192" x2="314" y2="192" />'
         # Pair 1: Unanchored (nonsense 95% rust, quality 9% ink)
-        f'<rect class="chart-bar-rust" x="66" y="{192 - g_un * 1.15:.1f}" width="34" height="{g_un * 1.15:.1f}" rx="3" />'
-        f'<rect class="chart-bar-ink" x="104" y="{192 - q_un * 1.15:.1f}" width="34" height="{q_un * 1.15:.1f}" rx="3" />'
-        f'<text class="svg-lbl-rust" x="83" y="{186 - g_un * 1.15:.1f}" text-anchor="middle">{g_un:.0f}%</text>'
-        f'<text class="svg-lbl" x="121" y="{186 - q_un * 1.15:.1f}" text-anchor="middle">{q_un:.0f}%</text>'
+        f'<rect class="chart-bar-rust" x="66" y="{192 - g_un * 0.96:.1f}" width="34" height="{g_un * 0.96:.1f}" rx="3" />'
+        f'<rect class="chart-bar-ink" x="104" y="{192 - q_un * 0.96:.1f}" width="34" height="{q_un * 0.96:.1f}" rx="3" />'
+        f'<text class="svg-lbl-rust" x="83" y="{186 - g_un * 0.96:.1f}" text-anchor="middle">{g_un:.0f}%</text>'
+        f'<text class="svg-lbl" x="121" y="{186 - q_un * 0.96:.1f}" text-anchor="middle">{q_un:.0f}%</text>'
         '<text class="svg-foot" x="102" y="210" text-anchor="middle">Unanchored</text>'
         # Pair 2: Anchored (nonsense 7.5% sand, quality 73% ink)
-        f'<rect class="chart-bar-sand" x="196" y="{192 - g_kl * 1.15:.1f}" width="34" height="{max(6, g_kl * 1.15):.1f}" rx="3" />'
-        f'<rect class="chart-bar-ink" x="234" y="{192 - q_kl * 1.15:.1f}" width="34" height="{q_kl * 1.15:.1f}" rx="3" />'
-        f'<text class="svg-foot" x="213" y="{186 - g_kl * 1.15:.1f}" text-anchor="middle">{g_kl:.1f}%</text>'
-        f'<text class="svg-lbl" x="251" y="{186 - q_kl * 1.15:.1f}" text-anchor="middle">{q_kl:.0f}%</text>'
+        f'<rect class="chart-bar-sand" x="196" y="{192 - g_kl * 0.96:.1f}" width="34" height="{max(6, g_kl * 0.96):.1f}" rx="3" />'
+        f'<rect class="chart-bar-ink" x="234" y="{192 - q_kl * 0.96:.1f}" width="34" height="{q_kl * 0.96:.1f}" rx="3" />'
+        f'<text class="svg-foot" x="213" y="{186 - g_kl * 0.96:.1f}" text-anchor="middle">{g_kl:.1f}%</text>'
+        f'<text class="svg-lbl" x="251" y="{186 - q_kl * 0.96:.1f}" text-anchor="middle">{q_kl:.0f}%</text>'
         '<text class="svg-foot" x="232" y="210" text-anchor="middle">Anchored to English</text>'
-        '<text class="svg-foot" x="178" y="64" text-anchor="middle">Left bar = nonsense · Right dark bar = real quality</text>'
+        '<text class="svg-foot" x="176" y="60" text-anchor="middle">Rust = nonsense · Dark = real quality</text>'
         '<line class="svg-divider" x1="338" y1="18" x2="338" y2="218" />'
         '<text class="svg-kicker" x="358" y="24">B: MULTI-TURN CREDIT ON BUGGY TURN 1</text>'
         '<text class="svg-sub" x="358" y="42">Turn 1 writes a bug, Turn 2 fixes it and passes tests</text>'
@@ -485,22 +485,22 @@ def chart_p8_boundary_and_waveform(m8: dict) -> str:
         'aria-label="Left: diffusion realism boundary keeping 80.5 percent inside realistic images versus 0 percent without an anchor. Right: dual-clock 50 Hz targets over 500 Hz joint reflexes cutting shifted-physics tracking error from 0.4557 down to 0.1559">'
         '<text class="svg-kicker" x="18" y="24">LAB 08 · A: IMAGE REALISM FENCE</text>'
         '<text class="svg-sub" x="18" y="42">Unanchored scoring drifts outside realistic photos</text>'
-        '<ellipse class="ch-safe-ring" cx="152" cy="134" rx="82" ry="56" />'
-        '<text class="svg-foot" x="152" y="92" text-anchor="middle">Realistic photo zone</text>'
-        '<circle class="ch-dot-ink" cx="144" cy="132" r="7" />'
-        f'<text class="svg-lbl" x="152" y="158" text-anchor="middle">Anchored: {m8["diffusion_kl_in_boundary"]*100:.1f}% inside</text>'
-        f'<text class="svg-foot" x="152" y="174" text-anchor="middle">true score +{m8["diffusion_kl_true_utility"]:.3f}</text>'
-        '<circle class="ch-dot-rust" cx="274" cy="126" r="7" />'
-        '<line class="ch-dash-rust" x1="154" y1="132" x2="264" y2="126" />'
-        '<text class="svg-lbl-rust" x="274" y="108" text-anchor="middle">No anchor</text>'
-        f'<text class="svg-foot" x="274" y="148" text-anchor="middle">0% inside ({m8["diffusion_unreg_true_utility"]:.1f})</text>'
+        '<ellipse class="ch-safe-ring" cx="124" cy="134" rx="72" ry="54" />'
+        '<text class="svg-foot" x="124" y="96" text-anchor="middle">Realistic photo zone</text>'
+        '<circle class="ch-dot-ink" cx="116" cy="132" r="7" />'
+        f'<text class="svg-lbl" x="124" y="158" text-anchor="middle">Anchored: {m8["diffusion_kl_in_boundary"]*100:.1f}% inside</text>'
+        f'<text class="svg-foot" x="124" y="174" text-anchor="middle">true score +{m8["diffusion_kl_true_utility"]:.3f}</text>'
+        '<circle class="ch-dot-rust" cx="264" cy="126" r="7" />'
+        '<line class="ch-dash-rust" x1="126" y1="132" x2="254" y2="126" />'
+        '<text class="svg-lbl-rust" x="264" y="108" text-anchor="middle">No anchor</text>'
+        f'<text class="svg-foot" x="264" y="148" text-anchor="middle">0% inside ({m8["diffusion_unreg_true_utility"]:.1f})</text>'
         '<line class="svg-divider" x1="338" y1="18" x2="338" y2="218" />'
         '<text class="svg-kicker" x="358" y="24">B: DUAL-CLOCK ROBOT TRACKING ERROR</text>'
         '<text class="svg-sub" x="358" y="42">50/sec planner + 500/sec loop cuts floor error 2.9×</text>'
         # Dual-clock schematic wave
         '<path class="ch-line-muted" d="M 366 96 L 420 96 L 420 74 L 490 74 L 490 102 L 560 102 L 560 80 L 642 80" />'
         '<path class="ch-line-ink" d="M 366 96 Q 394 94 420 76 Q 455 72 490 100 Q 525 103 560 82 Q 600 78 642 80" />'
-        '<text class="svg-foot" x="366" y="66">Steps = 50/sec target · Smooth curve = 500/sec loop</text>'
+        '<text class="svg-foot" x="358" y="66">Steps = 50/sec goal · Curve = 500/sec loop</text>'
         # 3 error comparison bars
         '<text class="svg-foot" x="366" y="138">Raw slow torque</text>'
         '<rect class="chart-bar-rust" x="488" y="126" width="118" height="16" rx="3" />'

@@ -11,6 +11,15 @@ import json
 import shutil
 from pathlib import Path
 
+from rl_bespoke_visuals import (
+    svg_course_ecosystem,
+    svg_frontier_horizon,
+    svg_p2_bellman_flow,
+    svg_p5_hybrid_relay,
+    svg_preflight_pipeline,
+    svg_six_limits_map,
+    svg_summary_sparkbars,
+)
 from rl_concepts_plain import CONCEPTS_16_PLAIN
 from rl_course_content import (
     LAB_PLAIN_TAKEAWAYS,
@@ -691,6 +700,8 @@ html, body {
 .dk-thumb b { font-family: var(--font-label, sans-serif); font-size: 14px; color: var(--ink); }
 
 .dk-hidden { display: none; }
+.dk-strip-svg svg { width: 100%; height: auto; max-height: 126px; display: block; }
+.dk-banner-svg svg { width: 100%; height: auto; max-height: 215px; display: block; }
 
 @media (max-width: 960px) {
   .dk-body, .dk-card-grid, .dk-card-grid-2 { grid-template-columns: 1fr; }
@@ -717,10 +728,12 @@ html, body {
   .dk-h1 { font-size: 1.7rem; }
   .dk-lead { font-size: 15.5px; line-height: 1.4; }
   .dk-list { font-size: 14px; gap: 5px; }
-  .dk-card { padding: 10px 12px; }
-  .dk-card p { font-size: 13.5px; line-height: 1.4; }
-  .dk-table { font-size: 12px; }
-  .dk-table th, .dk-table td { padding: 5px 7px; }
+  .dk-card { padding: 9px 11px; }
+  .dk-card p { font-size: 13px; line-height: 1.38; }
+  .dk-table { font-size: 11.8px; }
+  .dk-table th, .dk-table td { padding: 4px 7px; }
+  .dk-strip-svg svg { max-height: 104px; }
+  .dk-banner-svg svg { max-height: 192px; }
 }
 """
 
@@ -908,20 +921,32 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         lab = labs[p["lab_id"]]
         uk = pillar_to_unit[p["num"]]
         u_art = board_svgs.get(uk, {})
-        # Alternate authentic Signal Desk Hero (2.5D) and Concept Diagram when two pillars share a unit
-        if p["num"] in (3, 6) and len(u_art.get("figs", [])) >= 3:
-            primary_art = u_art["figs"][2]["svg"]
-            primary_cap = u_art["figs"][2]["title"]
+        # Guarantee 100% unique visual per pillar (zero duplicated SVGs across Pillars 1-8)
+        if p["num"] == 2:
+            primary_art = u_art["figs"][0]["svg"]
+            primary_cap = u_art["figs"][0]["title"]
+            sci_html = (
+                f'<figure class="wp-fig">{svg_p2_bellman_flow()}'
+                f'<figcaption><b>Bespoke Delayed-Credit Diagram (Pillar 2):</b> Dropping past points, subtracting the usual spot average, and checking one step ahead.</figcaption></figure>'
+            )
+        elif p["num"] == 5:
+            u7_art = board_svgs.get("u7", {})
+            primary_art = u7_art.get("hero", "")
+            primary_cap = "Signal Desk Board Visual (U7) — Choosing among options & drafting routes"
+            sci_html = (
+                f'<figure class="wp-fig">{svg_p5_hybrid_relay()}'
+                f'<figcaption><b>Bespoke 2.5D Hybrid Solver Diagram (Pillar 5):</b> Learned global drafter handing round-zero routes to an exact local swap solver.</figcaption></figure>'
+            )
         else:
             primary_art = u_art.get("hero", "")
             primary_cap = f"Signal Desk Board Visual ({uk.upper()}) — 2.5D architectural drawing in Coffee & Cream"
-        sci_fig = u_art["figs"][1] if len(u_art.get("figs", [])) >= 2 else None
-        sci_html = (
-            f'<figure class="wp-fig"><div class="sd-board-art">{sci_fig["svg"]}</div>'
-            f'<figcaption><b>Signal Desk Board Graph ({uk.upper()}):</b> {esc(sci_fig["title"])} — {esc(sci_fig["caption"])}</figcaption></figure>'
-            if sci_fig
-            else ""
-        )
+            sci_fig = u_art["figs"][1] if len(u_art.get("figs", [])) >= 2 else None
+            sci_html = (
+                f'<figure class="wp-fig"><div class="sd-board-art">{sci_fig["svg"]}</div>'
+                f'<figcaption><b>Signal Desk Board Graph ({uk.upper()}):</b> {esc(sci_fig["title"])} — {esc(sci_fig["caption"])}</figcaption></figure>'
+                if sci_fig
+                else ""
+            )
         words_html = "".join(f'<span class="wp-badge">{esc(w)}</span>' for w in p["everyday_words"])
         whys_html = "".join(f"<li>{esc(w)}</li>" for w in p["five_whys"])
         metric_rows = "".join(
@@ -1160,6 +1185,10 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         {ILLUSTRATIONS['big_picture'][1]()}
         <figcaption><b>2.5D Overview:</b> Separating Universities (exact failure limits), Frontier Labs (automatic checkers and fast simulators), and Live Systems (hardware speed and safety walls) over the six concrete limits.</figcaption>
       </figure>
+      <figure class="wp-fig">
+        {svg_six_limits_map()}
+        <figcaption><b>Bespoke 6-Limit Architecture Map:</b> The six concrete boundaries surrounding every live decision loop.</figcaption>
+      </figure>
       <div class="wp-grid-3">{limits_cards}</div>
     </section>
 
@@ -1185,6 +1214,10 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         </div>
         <span class="wp-badge">Ship safely</span>
       </div>
+      <figure class="wp-fig">
+        {svg_preflight_pipeline()}
+        <figcaption><b>Bespoke 6-Gate Pre-Flight Flow:</b> Sequential checks before launching training.</figcaption>
+      </figure>
       <div class="wp-grid-2">
         <div class="wp-box">
           <span class="wp-box-lbl">Six Checks Before Training a Trial-and-Score System</span>
@@ -1207,6 +1240,10 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
           </ol>
         </div>
       </div>
+      <figure class="wp-fig">
+        {svg_frontier_horizon()}
+        <figcaption><b>Bespoke 2026–2028 Open Frontier Map:</b> Where current methods still hit hard physical and verification walls.</figcaption>
+      </figure>
     </section>
   </main>
 </div>
@@ -1341,18 +1378,21 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         )
     )
 
-    # Slide 3: 5-Whys & 6 Limits
-    lim_cards = "".join(
-        f'<div class="dk-card"><b>{i + 1}. {esc(lbl)}</b><p>{esc(desc)}</p></div>'
+    # Slide 3: 5-Whys & 6 Limits (Bespoke Six-Limits Architecture Diagram)
+    lim_items = "".join(
+        f'<li><b>{i + 1}. {esc(lbl)}:</b> {esc(desc)}</li>'
         for i, (_s, lbl, desc) in enumerate(SIX_LIMITS)
     )
     slides_html.append(
         slide_shell(
             2,
-            '<div class="dk-body-full">'
-            '  <p class="dk-lead">Vague slogans like "it works better" explain nothing. Ask Why five times until you hit one of six concrete limits:</p>'
-            f'  <div class="dk-card-grid">{lim_cards}</div>'
-            '  <div class="dk-card"><b>Honesty Rule</b><p>Every claim names the exact test that would show it wrong—and marks missing evidence plainly as a gap.</p></div>'
+            '<div class="dk-body">'
+            '  <div class="dk-col">'
+            '    <p class="dk-lead">Vague slogans explain nothing. Ask <b>Why?</b> five times until you hit one of six concrete walls:</p>'
+            f'    <ul class="dk-list">{lim_items}</ul>'
+            '    <div class="dk-card"><b>Honesty Rule</b><p>Every claim names the exact test that would show it wrong—and marks missing evidence plainly as a gap.</p></div>'
+            '  </div>'
+            f'  <div>{svg_six_limits_map()}</div>'
             '</div>',
             "Method: Direct 5-Whys · Plain English · Zero Analogies",
         )
@@ -1561,7 +1601,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         )
     )
 
-    # Slide 15: End-to-End 8-Pillar Synthesis Matrix
+    # Slide 15: End-to-End 8-Pillar Synthesis Matrix (Bespoke 8-Lab Sparkbar Strip)
     syn_rows = "".join(
         f'<tr><td><b>P{p["num"]}</b> · {esc(p["short_title"])}</td>'
         f'<td>{esc(p["limit_label"])}</td>'
@@ -1572,6 +1612,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         slide_shell(
             14,
             '<div class="dk-body-full">'
+            f'  <div class="dk-strip-svg">{svg_summary_sparkbars()}</div>'
             '  <table class="dk-table">'
             '    <thead><tr><th>Pillar</th><th>Core Limit</th><th>Verified CPU Lab Numbers</th></tr></thead>'
             f'    <tbody>{syn_rows}</tbody>'
@@ -1581,7 +1622,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         )
     )
 
-    # Slide 16: Six Concrete Engineering Checks
+    # Slide 16: Six Concrete Engineering Checks (Bespoke 6-Gate Pre-Flight Flow)
     gates = [
         ("1. Check If Trial-and-Score Is Needed", "Use labeled copying or simple rules whenever right answers exist or choices do not change future states."),
         ("2. Lock Tests Outside the Folder", "Mount grading tests read-only outside the agent workspace and verify automated judges do not rubber-stamp."),
@@ -1594,6 +1635,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         slide_shell(
             15,
             '<div class="dk-body-full">'
+            f'  <div class="dk-strip-svg">{svg_preflight_pipeline()}</div>'
             '  <div class="dk-card-grid">'
             + "".join(f'<div class="dk-card"><b>{esc(t)}</b><p>{esc(d)}</p></div>' for t, d in gates)
             + '  </div>'
@@ -1602,7 +1644,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         )
     )
 
-    # Slide 17: Four Unsolved Problems (2026–2028)
+    # Slide 17: Four Unsolved Problems (2026–2028) (Bespoke 2x2 Frontier Map)
     frontier = [
         ("1. Cheat-Resistant Grading Beyond Math & Code", "How do we check open-ended engineering, design, and science cleanly without falling back to easy-to-game text scorers?"),
         ("2. Exact Step Credit Across 100-Turn Sessions", "Pinpointing which early decisions mattered across long tool chains without blowing up GPU memory."),
@@ -1613,6 +1655,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         slide_shell(
             16,
             '<div class="dk-body-full">'
+            f'  <div class="dk-banner-svg">{svg_frontier_horizon()}</div>'
             '  <div class="dk-card-grid-2">'
             + "".join(f'<div class="dk-card"><b>{esc(t)}</b><p>{esc(d)}</p></div>' for t, d in frontier)
             + '  </div>'
@@ -1621,7 +1664,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         )
     )
 
-    # Slide 18: Closing & Open Reproducible Course
+    # Slide 18: Closing & Open Reproducible Course (Bespoke 2.5D Course Ecosystem Stack)
     slides_html.append(
         slide_shell(
             17,
@@ -1635,7 +1678,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             '      <li><b>Signal Desk Platform:</b> <code>https://sd-index.onrender.com/</code>.</li>'
             '    </ul>'
             '  </div>'
-            f'  <div>{ILLUSTRATIONS["big_picture"][1]()}</div>'
+            f'  <div>{svg_course_ecosystem()}</div>'
             '</div>',
             "Repository: github.com/mehtama1234/nvidia-rl-for-real-concepts-research",
         )

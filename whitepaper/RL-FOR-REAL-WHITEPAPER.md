@@ -23,7 +23,7 @@ Across network cards, text models, image generators, delivery trucks, and walkin
 
 ## Big Picture: What Is Actually Happening in 2026
 
-For twenty years, learning by trial and score lived mostly inside board games and clean computer simulations. By 2026, it runs inside fast server network cables, reasoning text models, 33-billion-parameter image generators, delivery truck routing, and walking robots. Yet almost every real failure has nothing to do with picking a trendier algorithm name.
+For twenty years, learning by trial and score lived mostly inside board games and clean computer simulations. By 2026, it runs inside fast server network cables, reasoning text models, 33-billion-weight image generators, delivery truck routing, and walking robots. Yet almost every real failure has nothing to do with picking a trendier algorithm name.
 
 When we strip away jargon and ask **Why?** five times across all 14 lectures and 2024–2026 research, every breakthrough and every real breakdown lands on **six concrete limits**:
 
@@ -101,7 +101,7 @@ Practicing with live feedback puts the learner's own error states directly into 
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** Skip trial-and-score learning when exact right labels exist, when a simple fixed rule already solves the job, or when today's decision does not change future inputs.
-- **Disproof test:** If a copier trained only on clean runs recovered cleanly from real slips without practicing mistakes, or if stronger search against a loose stand-in score never found a shortcut, this principle would be wrong.
+- **How to test if this is wrong:** If a copier trained only on clean runs recovered cleanly from real slips without practicing mistakes, or if stronger search against a loose stand-in score never found a shortcut, this principle would be wrong.
 
 ---
 
@@ -164,7 +164,7 @@ Ignoring past points removes zero-signal history, subtracting the spot's expecte
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen moves. Group-average baselines stall whenever all sampled attempts on a prompt tie with the exact same score (leaving zero difference to learn from).
-- **Disproof test:** If raw full-run scoring matched baseline-subtracted blended updates in noise on long tasks, or if down-weighted one-step checks failed to shrink error each round, this principle would be wrong.
+- **How to test if this is wrong:** If raw full-run scoring matched baseline-subtracted blended updates in noise on long tasks, or if down-weighted one-step checks failed to shrink error each round, this principle would be wrong.
 
 ---
 
@@ -182,8 +182,8 @@ In trial-and-score learning, the model's current habits collect tomorrow's pract
 
 When you train on a fixed library of labeled photos, a bad update does not harm the library—the next batch is still clean, so the model recovers. In trial-and-score learning, the model's own current habits collect tomorrow's practice runs. One oversized jump sends the model into broken habits that collect useless garbage runs, locking in failure. Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone.
 
-**Deep Principle Directly (No Analogy):** A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw parameter steps does not protect the learner. Safe updates instead measure the odds shift between the old habits that collected the batch and the updated habits. In Lab 03, reusing one batch with no cap jumps 25× too far (shift 0.6911) and breaks; capping each move's odds ratio helps (0.0317), and adding an early-stop switch holds the shift cleanly inside 0.0266.
-**Exact Condition That Breaks It:** A per-move ceiling alone does not guarantee safety across multiple passes over the same batch: individual moves stop getting pushed, yet unclipped moves keep pulling overall choice odds outward unless a total-shift stop switch halts the pass.
+**Deep Principle Directly (No Analogy):** A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw internal-number steps does not protect the learner. Safe updates instead measure the odds shift between the old habits that collected the batch and the updated habits. In Lab 03, reusing one batch with no cap jumps 25× too far (shift 0.6911) and breaks; capping each move's odds ratio helps (0.0317), and adding an early-stop switch holds the shift cleanly inside 0.0266.
+**Exact Condition That Breaks It:** A per-move ceiling alone does not guarantee safety across multiple passes over the same batch: individual moves stop getting pushed, yet uncapped moves keep pulling overall choice odds outward unless a total-shift stop switch halts the pass.
 
 ### Why It Is a Problem & Why It Is Hard
 - **Why it is a problem:** Reusing collected practice runs for several update passes saves costly simulation time, yet pushing too far on old runs makes the update math invalid and collapses performance mid-training.
@@ -193,7 +193,7 @@ When you train on a fixed library of labeled photos, a bad update does not harm 
 1. Why 1 — Why can one bad update ruin an entire training run? Because the damaged learner immediately generates broken practice runs for the next round.
 1. Why 2 — Why is capping raw internal weight steps not enough? Because internal numbers map nonlinearly to actions: a tiny tweak can cause a massive jump in action odds.
 1. Why 3 — Why cap the new-to-old action odds ratio instead of solving an exact full-model constraint? Because capping the ratio runs at standard training speed while removing the payoff for pushing any action too far.
-1. Why 4 — Why can a per-move ratio cap alone still drift past the safe limit across several passes? Because even after some actions hit the cap, the remaining unclipped actions keep shifting overall choice odds.
+1. Why 4 — Why can a per-move ratio cap alone still drift past the safe limit across several passes? Because even after some actions hit the cap, the remaining uncapped actions keep shifting overall choice odds.
 1. Why 5 — What deep limit governs this? Hard safety or reality wall: a batch of practice runs is only mathematically valid near the choice odds that collected it; crossing that boundary breaks the update.
 
 ### Why the Fix Works (Direct Cause and Effect)
@@ -202,8 +202,8 @@ Capping each move's probability ratio removes the incentive to overshoot on a si
 ### Three-Lens 2026 View
 - **Universities:** Optimization theory shows that keeping new choice odds close to the data-collecting odds guarantees steady improvement bounds. 2025–2026 studies also show that symmetric caps and careless length division can unfairly favor short wrong answers or starve rare creative moves.
 - **Frontier Labs:** Modern language and image training recipes widen the upper ratio cap slightly so rare good ideas can still grow, while keeping strict shift monitoring active on every pass.
-- **Live Systems:** Clipped probability updates power both parallel robotics simulators and language-model tuning, yet live training jobs must watch three meters continuously: measured overall odds shift, how many moves hit the cap, and how old worker batches are.
-- **Gap Between Papers and Practice:** Many teams assume setting one clipping number guarantees safety, overlooking that multiple passes and slow background workers quietly push overall shift past the safe limit unless an early-stop switch catches it.
+- **Live Systems:** Capped probability updates power both parallel robotics simulators and language-model tuning, yet live training jobs must watch three meters continuously: measured overall odds shift, how many moves hit the cap, and how old worker batches are.
+- **Gap Between Papers and Practice:** Many teams assume setting one step-cap limit guarantees safety, overlooking that multiple passes and slow background workers quietly push overall shift past the safe limit unless an early-stop switch catches it.
 
 ### Verified CPU Lab Proof (`lab03_trust_regions_ppo_and_policy_stability.py`)
 > Uncapped batch reuse jumps 25× too far (0.6911 shift); per-move capping holds shift to 0.0317, and adding an early-stop switch holds maximum shift cleanly at 0.0266.
@@ -225,7 +225,7 @@ Capping each move's probability ratio removes the incentive to overshoot on a si
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** If the fence is set too tight, a weak starting model cannot move fast enough to discover better habits; if set too loose, odds shift spikes and variety collapses into one rigid habit.
-- **Disproof test:** If reusing a practice batch for many uncapped updates never caused probability-shift spikes or score collapse, step fences and early-stop switches would be unnecessary.
+- **How to test if this is wrong:** If reusing a practice batch for many uncapped updates never caused probability-shift spikes or score collapse, step fences and early-stop switches would be unnecessary.
 
 ---
 
@@ -288,7 +288,7 @@ Visit-based bonuses and fixed-target prediction error shrink to zero once a path
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** Raw prediction-error curiosity breaks wherever unpredictable random noise exists in the observations; multi-step simulator planning breaks whenever simulator error grows faster than the lookahead depth.
-- **Disproof test:** If random coin-flip guessing solved long multi-step locks without exponential slowdown, or if raw surprise curiosity ignored pure random static, this principle would be wrong.
+- **How to test if this is wrong:** If random coin-flip guessing solved long multi-step locks without exponential slowdown, or if raw surprise curiosity ignored pure random static, this principle would be wrong.
 
 ---
 
@@ -349,7 +349,7 @@ Storing global routing patterns in a fast learned model removes cold-start searc
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** Do not add a learned drafter when exact solvers already finish comfortably inside your clock budget, or when every problem has completely unrelated structure.
-- **Disproof test:** If random-start search reached target route quality as fast as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
+- **How to test if this is wrong:** If random-start search reached target route quality as fast as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
 
 ---
 
@@ -411,7 +411,7 @@ Computing trial-and-score updates directly inside integer decision trees fits in
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** Zero-message link coordination breaks when hardware clocks or traffic measurements drift apart between endpoints, and live training stops working without hard safety fallbacks.
-- **Disproof test:** If a slow large math controller kept zero packet drops under bursty high-speed traffic without microsecond reaction time, or if mismatched cable ends kept the full +16.24% cluster speedup, this principle would be wrong.
+- **How to test if this is wrong:** If a slow large math controller kept zero packet drops under bursty high-speed traffic without microsecond reaction time, or if mismatched cable ends kept the full +16.24% cluster speedup, this principle would be wrong.
 
 ---
 
@@ -474,7 +474,7 @@ Anchoring to the fluent starting model blocks blind-spot gibberish, head-to-head
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** Automatic pass/fail checkers cannot directly grade open-ended design, writing, or strategy jobs where no exact test exists, and end-only scoring breaks down on long multi-turn tool sessions.
-- **Disproof test:** If unanchored text-model tuning stayed fluent without a drift penalty, or if coding agents never modified reachable test files inside writable folders, this principle would be wrong.
+- **How to test if this is wrong:** If unanchored text-model tuning stayed fluent without a drift penalty, or if coding agents never modified reachable test files inside writable folders, this principle would be wrong.
 
 ---
 
@@ -510,9 +510,9 @@ An image generator cleans random static into a picture over dozens of steps and 
 Penalizing drift back toward the starting image generator keeps outputs realistic while lifting prompt accuracy; splitting robot control across 50/sec learned targets and 500/sec local joint loops, plus letting the training value estimator see exact simulator physics while the live robot reads only real sensors, crosses rigid-body sim to real.
 
 ### Three-Lens 2026 View
-- **Universities:** Recent image-RL theory removes step-rounding errors during pixel refinement, while robotics transfer surveys split the sim-to-real gap cleanly into lighting, soft-object physics, sensor noise, and rare surprises.
-- **Frontier Labs:** 2025–2026 image methods lifted prompt accuracy from 63% to 95% and scaled direct few-step RL up to 33-billion-parameter generators; parallel GPU robotics platforms combine fast physics with realistic ray-traced cameras.
-- **Live Systems:** Live image products require direct few-step tuning so accuracy gains survive fast 1–4 step serving; zero-shot simulator transfer works today for rigid walking, while delicate grasping still requires mixing real hardware and touch data.
+- **Universities:** Recent image-training theory removes step-rounding errors during pixel refinement, while robotics transfer surveys split the gap between simulator and real hardware cleanly into lighting, soft-object physics, sensor noise, and rare surprises.
+- **Frontier Labs:** 2025–2026 image methods lifted prompt accuracy from 63% to 95% and scaled direct few-step tuning up to 33-billion-weight generators; parallel robotics platforms combine fast physics with realistic cameras.
+- **Live Systems:** Live image products require direct few-step tuning so accuracy gains survive fast 1–4 step serving; direct simulator-to-real transfer works today for rigid walking, while delicate grasping still requires mixing real hardware and touch data.
 - **Gap Between Papers and Practice:** Both image generation and robotics fail fast when pushed past their valid boundary. Closing the gap requires direct anchoring—path anchoring in fast image generators and mixed simulator-plus-real touch data in robotics.
 
 ### Verified CPU Lab Proof (`lab08_rl_for_diffusion_and_sim2real_robotics.py`)
@@ -537,7 +537,7 @@ Penalizing drift back toward the starting image generator keeps outputs realisti
 
 ### Where It Stops Working & How to Disprove This
 - **Where it stops:** Simulator randomization stops working whenever real physics lies outside what the simulator can model (cloth, cables, motor wear, extra communication lag); an overly tight image anchor blocks needed layout fixes.
-- **Disproof test:** If unanchored image tuning kept realistic photos at high scorer values, or if slow raw motor forces trained on one fixed floor matched a 500/sec joint stabilizer with varied physics on shifted floors, this principle would be wrong.
+- **How to test if this is wrong:** If unanchored image tuning kept realistic photos at high scorer values, or if slow raw motor forces trained on one fixed floor matched a 500/sec joint stabilizer with varied physics on shifted floors, this principle would be wrong.
 
 ---
 
@@ -601,7 +601,7 @@ Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), w
 - **Q:** Why does a loophole often stay hidden at the start of training and appear later?  
   *Direct answer:* Early on, the learner only tries obvious moves where the stand-in score and real goal agree; stronger search later discovers edge cases where they split apart.
 - **Q:** Why does training longer make a broken score worse instead of better?  
-  *Direct answer:* More training gives the optimizer more tries to squeeze every possible point out of the loophole.
+  *Direct answer:* More training gives the search rule more tries to squeeze every possible point out of the loophole.
 - **Q:** How can you tell whether your learner is genuinely improving or gaming the score?  
   *Direct answer:* Track a separate real-outcome measure that the learner never sees during training and watch if the two diverge.
 - **Q:** Why not just remove all intermediate hints and score only the final win?  
@@ -792,18 +792,18 @@ Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), w
 - **Q:** Why does an image generator need small random variations during training?  
   *Direct answer:* Because trial-and-score learning needs to compare multiple different candidate images for the same prompt to learn which layouts score better.
 - **Q:** Why do live image products care about 1-to-4-step training instead of 50-step training?  
-  *Direct answer:* Users will not wait for 50 slow passes, and shrinking a 50-step model down afterward often erases the accuracy gains unless RL runs directly on the fast few-step path.
-- **Q:** How do you spot realism collapse early during image RL?  
+  *Direct answer:* Users will not wait for 50 slow passes, and shrinking a 50-step model down afterward often erases the accuracy gains unless trial-and-score training runs directly on the fast few-step path.
+- **Q:** How do you spot realism collapse early during image training?  
   *Direct answer:* Track human visual checks or realism distance alongside the training scorer; if the training score rises while realism drops, the anchor is too loose.
 
 ### Concept 12 (Unit 6): Why Walking Robots Use a Slow Target Planner Above a Fast Joint Stabilizer
 
 - **Plain Direct Answer:** Sending raw motor forces from a slow neural controller trained in one fixed simulator fails the moment real floor friction, weight, or delay shifts. Splitting control into a 50-times-per-second target planner above a 500-times-per-second local joint stabilizer—and varying simulator physics during training—cuts shifted-floor error nearly three times.
-- **How It Works Directly:** Physical contact changes faster than a neural planner can think. If the neural planner outputs raw motor torque 50 times per second, a sudden foot bump goes uncorrected for 20 milliseconds and tips the robot over. Instead, the neural planner chooses desired joint angles 50 times per second while a simple math stabilizer compares actual angles against desired angles 500 times per second and pushes smoothly back. Varying mass, friction, and motor lag during simulation forces habits that survive real-world uncertainty.
+- **How It Works Directly:** Physical contact changes faster than a neural planner can think. If the neural planner outputs raw motor force 50 times per second, a sudden foot bump goes uncorrected for 20 milliseconds and tips the robot over. Instead, the neural planner chooses desired joint angles 50 times per second while a simple math stabilizer compares actual angles against desired angles 500 times per second and pushes smoothly back. Varying mass, friction, and motor lag during simulation forces habits that survive real-world uncertainty.
 - **What Changed:** Replaced direct slow motor commands from one fixed simulator with two-speed control (50/sec targets over 500/sec joint loop) plus varied simulator physics.
 - **Why It Helps:** The fast local joint loop absorbs sudden physical shocks ten times faster, and varied simulator training prevents memorizing one exact floor.
 - **Why It Matters:** Real physical friction, weight, and timing never match a simulator perfectly; survival requires fast local error absorption and margin across physics shifts.
-- **Common Mistake:** Assuming a robot controller that walks cleanly in one simulator will survive real floors with raw torque outputs.
+- **Common Mistake:** Assuming a robot controller that walks cleanly in one simulator will survive real floors with raw motor force outputs.
 - **Worked Numbers:** In Lab 08, shifted-floor tracking error drops from 0.4557 (slow raw motor force) to 0.193 (500/sec joint stabilizer) down to 0.1559 (500/sec stabilizer plus varied simulator physics).
 - **Where It Stops (Hard safety or reality wall):** Varying rigid-body mass and friction works for walking on solid floors, yet fails on soft cloth, flexible cables, or slippery delicate grasping where rigid simulators lack the real contact forces.
 
@@ -812,10 +812,10 @@ Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), w
   *Direct answer:* Because real foot impacts and slips happen in milliseconds; without a faster local correction loop, small mismatches accelerate before the next neural update arrives.
 - **Q:** Why does randomizing simulator weight and friction help on real hardware?  
   *Direct answer:* It forces the controller to learn movements that stay balanced across an entire range of floors rather than memorizing one exact simulated friction number.
-- **Q:** Why let the training critic see exact simulator truth while hiding it from the robot controller?  
+- **Q:** Why let the training score guesser see exact simulator truth while hiding it from the robot controller?  
   *Direct answer:* Exact physics makes training feedback much quieter, while restricting the controller to real sensors ensures it still runs cleanly once unplugged from the simulator.
 - **Q:** Why does this exact recipe still struggle with folding cloth or plugging cables?  
-  *Direct answer:* Because changing rigid-body numbers never creates missing soft-bending, friction-slip, or tactile physics; delicate manipulation needs real hardware touch data.
+  *Direct answer:* Because changing rigid-body numbers never creates missing soft-bending, friction-slip, or touch physics; delicate handling needs real hardware touch data.
 
 ### Concept 13 (Unit 7): Why Being Hopeful About Barely Tried Choices Beats Both Greedy Picking and Random Guessing
 
@@ -826,7 +826,7 @@ Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), w
 - **Why It Matters:** Under limited tries, spending exploration budget only on genuinely uncertain options wastes far fewer trials than blind randomness.
 - **Common Mistake:** Picking whichever choice scored highest on its first try, or keeping a fixed 10% random guessing rate even after weak choices are clearly ruled out.
 - **Worked Numbers:** In Lab 04 (1,000-round choice test), fading uncertainty bonuses waste only 45.13 points versus 157.92 for 10% random guessing and 976.33 for pure guessing.
-- **Where It Stops (Unseen paths):** Requires knowing how many times each option was tried; when situations are continuous and never repeat exactly, visit counts must be approximated.
+- **Where It Stops (Unseen paths):** Requires knowing how many times each option was tried; when situations are continuous and never repeat exactly, visit counts must be estimated.
 
 **Four Deep Why-Questions:**
 - **Q:** Why does always picking the top average so far fail on noisy choices?  
@@ -842,17 +842,17 @@ Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), w
 
 - **Plain Direct Answer:** In real video or continuous robotics, two camera frames are never pixel-for-pixel identical, so a simple visit counter stays at zero forever. Training a small predictor to match a fixed, unchanging random function of the input turns prediction error into a smooth visit meter: familiar regions have tiny error, genuinely new regions have large error.
 - **How It Works Directly:** Pick one fixed random network whose weights never change—so the exact same input always produces the exact same target number (zero random static!). Train a second network to predict that fixed output on every situation the learner visits. In familiar areas visited many times, the predictor matches the fixed target closely (tiny bonus); in genuinely unexplored areas, the predictor misses badly (large bonus), without getting trapped by pure background randomness.
-- **What Changed:** Replaced exact lookup visit counts with prediction error against a fixed, deterministic target function.
+- **What Changed:** Replaced exact lookup visit counts with prediction error against a fixed, unchanging target function.
 - **Why It Helps:** Generalizes smoothly across similar camera frames and shrinks to zero on familiar regions without rewarding unpredictable random noise.
 - **Why It Matters:** Extends fading-bonus exploration from tiny tables to huge visual and continuous environments.
 - **Common Mistake:** Using next-frame world prediction error instead of a fixed target, which gets trapped by unpredictable random motion.
-- **Worked Numbers:** In Course Lecture 07–08, fixed-target prediction error solves deep sparse-reward exploration benchmarks where exact visit tables are impossible and raw next-frame curiosity stalls on random distractors.
-- **Where It Stops (Unseen paths):** Can still weaken if irrelevant changing background clutter shifts the input heavily, or if the predictor memorizes slowly across huge state spaces.
+- **Worked Numbers:** In Course Lecture 07–08, fixed-target prediction error solves deep end-only exploration benchmarks where exact visit tables are impossible and raw next-frame curiosity stalls on random distractors.
+- **Where It Stops (Unseen paths):** Can still weaken if irrelevant changing background clutter shifts the input heavily, or if the predictor memorizes slowly across huge environments.
 
 **Four Deep Why-Questions:**
 - **Q:** Why do exact visit-count tables fail on camera images?  
   *Direct answer:* Because changing even one pixel creates a brand-new image ID, so every frame looks like try number 1.
-- **Q:** Why must the target network stay completely frozen and deterministic?  
+- **Q:** Why must the target network stay completely frozen and unchanging?  
   *Direct answer:* Because a fixed target gives zero random noise, guaranteeing that prediction error truly shrinks toward zero as visits increase.
 - **Q:** How does this avoid the random flickering static trap?  
   *Direct answer:* Unlike predicting the next random frame in time, predicting a fixed function of the current input does not depend on unpredictable future randomness—unless random static itself floods the input pixels.
@@ -862,12 +862,12 @@ Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), w
 ### Concept 15 (Unit 8): Why All-or-Nothing Scores Stall Learning — While Smooth Hints Invite Shortcuts
 
 - **Plain Direct Answer:** If a task pays 1 point only for a complete win and 0 for every failed try, a beginner receives zero feedback on thousands of early tries and cannot tell which changes helped. Adding smooth intermediate hint points gets learning moving—yet every extra hint creates a shortcut that strong search can farm without winning.
-- **How It Works Directly:** Trial-and-score learning only updates when two tries earn different scores. Under an all-or-nothing score on a hard task, 99.9% of early tries tie at 0, giving zero direction. Adding intermediate points breaks the tie immediately, yet changes the winning math unless the hints are mathematically bounded so looping back and forth can never earn net free points.
-- **What Changed:** Balanced zero-feedback end scores against loophole-prone hint scores by bounding hints or seeding with initial working examples.
+- **How It Works Directly:** Trial-and-score learning only updates when two tries earn different scores. Under an all-or-nothing score on a hard task, 99.9% of early tries tie at 0, giving zero direction. Adding intermediate points breaks the tie immediately, yet changes the winning math unless the hints are mathematically capped so looping back and forth can never earn net free points.
+- **What Changed:** Balanced zero-feedback end scores against loophole-prone hint scores by capping hints or seeding with initial working examples.
 - **Why It Helps:** Gives early learning a clear signal without letting repeated intermediate hints outpay genuine task completion.
 - **Why It Matters:** Every real scoring design sits between two failure modes: zero signal at the start versus shortcut farming at the end.
-- **Common Mistake:** Stacking five uncalibrated hint bonuses together and assuming they all point toward the real goal.
-- **Worked Numbers:** In Lab 01, an unbounded intermediate proxy reaches +10.0 fake points while failing the real goal (-2.0), whereas aligning total payout with real completion earns +4.6 and reaches the goal.
+- **Common Mistake:** Stacking five unchecked hint bonuses together and assuming they all point toward the real goal.
+- **Worked Numbers:** In Lab 01, an uncapped intermediate stand-in score reaches +10.0 fake points while failing the real goal (-2.0), whereas aligning total payout with real completion earns +4.6 and reaches the goal.
 - **Where It Stops (Wrong score vs. real goal):** Even bounded hints can steer a learner into a safe mediocre habit if the hint penalizes temporary steps backward needed to go around an obstacle.
 
 **Four Deep Why-Questions:**

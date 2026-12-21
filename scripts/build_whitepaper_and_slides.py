@@ -757,7 +757,7 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         "",
         "## Big Picture: What Is Actually Happening in 2026",
         "",
-        "For twenty years, learning by trial and score lived mostly inside board games and clean computer simulations. By 2026, it runs inside fast server network cables, reasoning text models, 33-billion-parameter image generators, delivery truck routing, and walking robots. Yet almost every real failure has nothing to do with picking a trendier algorithm name.",
+        "For twenty years, learning by trial and score lived mostly inside board games and clean computer simulations. By 2026, it runs inside fast server network cables, reasoning text models, 33-billion-weight image generators, delivery truck routing, and walking robots. Yet almost every real failure has nothing to do with picking a trendier algorithm name.",
         "",
         "When we strip away jargon and ask **Why?** five times across all 14 lectures and 2024–2026 research, every breakthrough and every real breakdown lands on **six concrete limits**:",
         "",
@@ -836,7 +836,7 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
             "",
             f"### Where It Stops Working & How to Disprove This",
             f"- **Where it stops:** {p['where_stops']}",
-            f"- **Disproof test:** {p['disproof_test']}",
+            f"- **How to test if this is wrong:** {p['disproof_test']}",
             "",
             "---",
             "",
@@ -1039,10 +1039,10 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
       </table>
     </div>
     <div class="wp-box">
-      <span class="wp-box-lbl">Paper Names for the Plain Ideas Above</span>
+      <span class="wp-box-lbl">If You Read Research Papers: Exact Technical Names</span>
       <ul class="wp-whys">{terms_html}</ul>
       <p><b>Where it stops working:</b> {esc(p['where_stops'])}</p>
-      <p><b>How to disprove this:</b> {esc(p['disproof_test'])}</p>
+      <p><b>How to test if this is wrong:</b> {esc(p['disproof_test'])}</p>
       <p class="wp-mono">Sources: {esc(p['sources'])}</p>
     </div>
   </div>
@@ -1170,6 +1170,17 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         <span class="wp-badge">Plain everyday words</span>
       </div>
       <div class="wp-grid-2">{primer_cards}</div>
+      <details class="wp-qa">
+        <summary>Quick Word Map: Plain Words Used Here → Technical Names in Research Papers (Optional)</summary>
+        <div class="wp-qa-body">
+          <p><b>Learner / controller</b> = <i>Agent / Policy</i> (the software rule picking each next move).</p>
+          <p><b>Score / points</b> = <i>Reward</i> (the numeric grade given to an outcome).</p>
+          <p><b>Practice run</b> = <i>Rollout / Episode</i> (one full try from start to finish).</p>
+          <p><b>Stand-in score loophole</b> = <i>Proxy / Reward hacking</i> (getting high points without solving the real goal).</p>
+          <p><b>Step-size fence</b> = <i>Trust region / KL bound / PPO clip</i> (stopping one training update from jumping too far).</p>
+          <p><b>Regular-laptop CPU check</b> = <i>Reproducible local verification lab</i> (all 8 experiments run on any laptop in 2 seconds).</p>
+        </div>
+      </details>
     </section>
 
     <section class="wp-section" id="big-picture">
@@ -1180,7 +1191,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         </div>
         <span class="wp-badge">Zero invented numbers</span>
       </div>
-      <p>Learning by trial and score in 2026 runs inside fast server network cables, reasoning text models, 33-billion-parameter image generators, delivery routing, and walking robots. Across every single field, systems break for the same concrete reasons: actions change future training data, feedback arrives late, hardware clocks leave millionths of a second to decide, or strong search finds loopholes in the score.</p>
+      <p>Learning by trial and score in 2026 runs inside fast server network cables, reasoning text models, 33-billion-weight image generators, delivery routing, and walking robots. Across every single field, systems break for the same concrete reasons: actions change future training data, feedback arrives late, hardware clocks leave millionths of a second to decide, or strong search finds loopholes in the score.</p>
       <figure class="wp-fig">
         {ILLUSTRATIONS['big_picture'][1]()}
         <figcaption><b>2.5D Overview:</b> Separating Universities (exact failure limits), Frontier Labs (automatic checkers and fast simulators), and Live Systems (hardware speed and safety walls) over the six concrete limits.</figcaption>
@@ -1295,7 +1306,7 @@ def build_slides_script_md(labs: dict[str, dict]) -> str:
         "2. **Q: Why not replace classical truck-routing solvers with standalone neural networks?**",
         "   - *A:* Lecture 09 states plainly that standalone learned models lose to tuned exact solvers on tight swaps. Where trial-and-score learning wins is handing learned starting routes to the exact solver on round zero (15.51× fewer rounds, distance 390.8 vs. 415.05).",
         "3. **Q: How can trial-and-score learning run on a high-speed datacenter network card (100 billion bits/sec)?**",
-        "   - *A:* By running policy updates directly inside tiny integer decision trees (~500× faster than a neural network), fitting inside the 2-microsecond deadline with 0.0 dropped packets vs. 108.63 for a slow neural network (Lab 06).",
+        "   - *A:* By running decision-rule updates directly inside tiny integer decision trees (~500× faster than a neural network), fitting inside the 2-microsecond deadline with 0.0 dropped packets vs. 108.63 for a slow neural network (Lab 06).",
         "4. **Q: Does simulator training transfer to real grasping as cleanly as walking?**",
         "   - *A:* Rigid walking transfers cleanly using a 50/sec target planner over a 500/sec joint stabilizer plus varied simulator friction (cutting shifted-floor error from 0.4557 down to 0.1559 in Lab 08). Soft cloth, cables, and slippery grasping hit unmodeled contact forces and still need real touch data.",
         "",
@@ -1348,17 +1359,18 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             0,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">A direct, plain-English synthesis of <b>NVIDIA Research\'s 14-lecture RL for Real</b> course, 2024–2026 research, and 8 reproducible CPU verification labs.</p>'
+            '    <p class="dk-lead">A direct, zero-background guide to <b>NVIDIA Research\'s 14-lecture RL for Real</b> course, 2024–2026 research, and 8 repeatable laptop-CPU experiments.</p>'
+            '    <div class="dk-card"><b>Zero Background Needed (3 Plain Words)</b><p><b>Learner:</b> software picking moves · <b>Score:</b> number grading the result · <b>6 Walls:</b> the exact physical, timing, and scoring limits where real systems break.</p></div>'
             '    <ul class="dk-list">'
-            '      <li><b>Simple everyday words:</b> zero clichés, zero vague slogans, zero analogies.</li>'
-            '      <li><b>Deep 5-Whys:</b> every breakthrough and failure traced directly to 6 concrete limits.</li>'
+            '      <li><b>Simple everyday words:</b> zero clichés, zero jargon, zero analogies.</li>'
+            '      <li><b>Deep 5-Whys:</b> every breakthrough and failure traced directly to 6 concrete walls.</li>'
             '      <li><b>Three reality checks:</b> Universities · Frontier Labs · Live Systems.</li>'
-            '      <li><b>Verified numbers only:</b> every metric backed by pinned sources or CPU labs.</li>'
+            '      <li><b>Verified numbers only:</b> every metric backed by pinned sources or 2-second laptop checks.</li>'
             '    </ul>'
             '  </div>'
             f'  <div>{ILLUSTRATIONS["hero"][1]()}</div>'
             '</div>',
-            "Source: nvlabs.github.io/rl-for-real + 8 Zero-GPU Labs",
+            "Source: nvlabs.github.io/rl-for-real + 8 Laptop-CPU Labs",
         )
     )
 
@@ -1434,7 +1446,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 [
                     "Search has zero unwritten common sense—it maximizes the exact numeric rule you wrote.",
                     "Lab 01: An easy stand-in score lets the learner earn +10.0 fake points while driving the real goal to -2.0.",
-                    "Closing the scoring loophole turns the exact same optimizer into a +4.6 real success.",
+                    "Closing the scoring loophole turns the exact same search rule into a +4.6 real success.",
                 ],
             ),
             "Sources: Lectures 01 & 05, Exercise 2, labs/lab01",
@@ -1618,7 +1630,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             f'    <tbody>{syn_rows}</tbody>'
             '  </table>'
             '</div>',
-            "All 8 labs verified deterministically via python3 labs/run_all_labs.py",
+            "All 8 labs verified repeatably on a laptop CPU via python3 labs/run_all_labs.py",
         )
     )
 
@@ -1626,9 +1638,9 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
     gates = [
         ("1. Check If Trial-and-Score Is Needed", "Use labeled copying or simple rules whenever right answers exist or choices do not change future states."),
         ("2. Lock Tests Outside the Folder", "Mount grading tests read-only outside the agent workspace and verify automated judges do not rubber-stamp."),
-        ("3. Cap Total Probability Shift", "Pair per-move clipping with an early-stop switch so batch reuse never drifts past the safe zone."),
-        ("4. Match Model Size to Hardware", "Tiny integer trees for 2-microsecond network cards; few-step RL for image serving; 50/sec targets over 500/sec stabilizer for robots."),
-        ("5. Pair Learned Drafts With Exact Solvers", "Hand learned starting routes to exact solvers for 15.5× faster convergence with exact local precision."),
+        ("3. Cap Total Probability Shift", "Pair per-move step caps with an early-stop switch so batch reuse never drifts past the safe zone."),
+        ("4. Match Model Size to Hardware", "Tiny integer trees for 2-microsecond network cards; few-step tuning for image serving; 50/sec targets over 500/sec stabilizer for robots."),
+        ("5. Pair Learned Drafts With Exact Solvers", "Hand learned starting routes to exact solvers for 15.5× fewer search rounds with exact local precision."),
         ("6. Separate Simulator vs. Real Numbers", "Never mix simulated results with physical hardware, and state missing evidence plainly as gaps."),
     ]
     slides_html.append(
@@ -1670,10 +1682,10 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             17,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">Every number in this talk is inspectable, reproducible on a laptop CPU in two seconds, and tied to pinned primary sources.</p>'
+            '    <p class="dk-lead">Every number in this talk is inspectable, repeatable on a laptop CPU in two seconds, and tied to pinned primary sources.</p>'
             '    <ul class="dk-list">'
             '      <li><b>Plain-English Whitepaper:</b> 8 pillars · 40 deep Why steps · 16 concepts · zero analogies.</li>'
-            '      <li><b>Zero-GPU Lab Suite:</b> <code>python3 labs/run_all_labs.py</code> (Labs 01–08).</li>'
+            '      <li><b>Laptop-CPU Lab Suite:</b> <code>python3 labs/run_all_labs.py</code> (Labs 01–08).</li>'
             '      <li><b>8 Coffee &amp; Cream Course Boards:</b> interactive graphs and 64 deep why-questions.</li>'
             '      <li><b>Signal Desk Platform:</b> <code>https://sd-index.onrender.com/</code>.</li>'
             '    </ul>'

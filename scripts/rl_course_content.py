@@ -289,12 +289,12 @@ PILLARS: list[dict] = [
             "Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone."
         ),
         "direct_mechanism": (
-            "A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw parameter steps does not protect the learner. "
+            "A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw internal-number steps does not protect the learner. "
             "Safe updates instead measure the odds shift between the old habits that collected the batch and the updated habits. "
             "In Lab 03, reusing one batch with no cap jumps 25× too far (shift 0.6911) and breaks; capping each move's odds ratio helps (0.0317), and adding an early-stop switch holds the shift cleanly inside 0.0266."
         ),
         "exact_breakpoint": (
-            "A per-move ceiling alone does not guarantee safety across multiple passes over the same batch: individual moves stop getting pushed, yet unclipped moves keep pulling overall choice odds outward unless a total-shift stop switch halts the pass."
+            "A per-move ceiling alone does not guarantee safety across multiple passes over the same batch: individual moves stop getting pushed, yet uncapped moves keep pulling overall choice odds outward unless a total-shift stop switch halts the pass."
         ),
         "why_problem": (
             "Reusing collected practice runs for several update passes saves costly simulation time, yet pushing too far on old runs makes the update math invalid and collapses performance mid-training."
@@ -306,7 +306,7 @@ PILLARS: list[dict] = [
             "Why 1 — Why can one bad update ruin an entire training run? Because the damaged learner immediately generates broken practice runs for the next round.",
             "Why 2 — Why is capping raw internal weight steps not enough? Because internal numbers map nonlinearly to actions: a tiny tweak can cause a massive jump in action odds.",
             "Why 3 — Why cap the new-to-old action odds ratio instead of solving an exact full-model constraint? Because capping the ratio runs at standard training speed while removing the payoff for pushing any action too far.",
-            "Why 4 — Why can a per-move ratio cap alone still drift past the safe limit across several passes? Because even after some actions hit the cap, the remaining unclipped actions keep shifting overall choice odds.",
+            "Why 4 — Why can a per-move ratio cap alone still drift past the safe limit across several passes? Because even after some actions hit the cap, the remaining uncapped actions keep shifting overall choice odds.",
             "Why 5 — What deep limit governs this? Hard safety or reality wall: a batch of practice runs is only mathematically valid near the choice odds that collected it; crossing that boundary breaks the update.",
         ],
         "why_works": (
@@ -320,10 +320,10 @@ PILLARS: list[dict] = [
             "Modern language and image training recipes widen the upper ratio cap slightly so rare good ideas can still grow, while keeping strict shift monitoring active on every pass."
         ),
         "production": (
-            "Clipped probability updates power both parallel robotics simulators and language-model tuning, yet live training jobs must watch three meters continuously: measured overall odds shift, how many moves hit the cap, and how old worker batches are."
+            "Capped probability updates power both parallel robotics simulators and language-model tuning, yet live training jobs must watch three meters continuously: measured overall odds shift, how many moves hit the cap, and how old worker batches are."
         ),
         "gap_diagnosis": (
-            "Many teams assume setting one clipping number guarantees safety, overlooking that multiple passes and slow background workers quietly push overall shift past the safe limit unless an early-stop switch catches it."
+            "Many teams assume setting one step-cap limit guarantees safety, overlooking that multiple passes and slow background workers quietly push overall shift past the safe limit unless an early-stop switch catches it."
         ),
         "where_stops": (
             "If the fence is set too tight, a weak starting model cannot move fast enough to discover better habits; if set too loose, odds shift spikes and variety collapses into one rigid habit."
@@ -664,13 +664,13 @@ PILLARS: list[dict] = [
             "Penalizing drift back toward the starting image generator keeps outputs realistic while lifting prompt accuracy; splitting robot control across 50/sec learned targets and 500/sec local joint loops, plus letting the training value estimator see exact simulator physics while the live robot reads only real sensors, crosses rigid-body sim to real."
         ),
         "academia": (
-            "Recent image-RL theory removes step-rounding errors during pixel refinement, while robotics transfer surveys split the sim-to-real gap cleanly into lighting, soft-object physics, sensor noise, and rare surprises."
+            "Recent image-training theory removes step-rounding errors during pixel refinement, while robotics transfer surveys split the gap between simulator and real hardware cleanly into lighting, soft-object physics, sensor noise, and rare surprises."
         ),
         "industrial_lab": (
-            "2025–2026 image methods lifted prompt accuracy from 63% to 95% and scaled direct few-step RL up to 33-billion-parameter generators; parallel GPU robotics platforms combine fast physics with realistic ray-traced cameras."
+            "2025–2026 image methods lifted prompt accuracy from 63% to 95% and scaled direct few-step tuning up to 33-billion-weight generators; parallel robotics platforms combine fast physics with realistic cameras."
         ),
         "production": (
-            "Live image products require direct few-step tuning so accuracy gains survive fast 1–4 step serving; zero-shot simulator transfer works today for rigid walking, while delicate grasping still requires mixing real hardware and touch data."
+            "Live image products require direct few-step tuning so accuracy gains survive fast 1–4 step serving; direct simulator-to-real transfer works today for rigid walking, while delicate grasping still requires mixing real hardware and touch data."
         ),
         "gap_diagnosis": (
             "Both image generation and robotics fail fast when pushed past their valid boundary. "

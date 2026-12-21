@@ -86,6 +86,6 @@
 2. **Q: Why not replace classical truck-routing solvers with standalone neural networks?**
    - *A:* Lecture 09 states plainly that standalone learned models lose to tuned exact solvers on tight swaps. Where trial-and-score learning wins is handing learned starting routes to the exact solver on round zero (15.51× fewer rounds, distance 390.8 vs. 415.05).
 3. **Q: How can trial-and-score learning run on a high-speed datacenter network card (100 billion bits/sec)?**
-   - *A:* By running policy updates directly inside tiny integer decision trees (~500× faster than a neural network), fitting inside the 2-microsecond deadline with 0.0 dropped packets vs. 108.63 for a slow neural network (Lab 06).
+   - *A:* By running decision-rule updates directly inside tiny integer decision trees (~500× faster than a neural network), fitting inside the 2-microsecond deadline with 0.0 dropped packets vs. 108.63 for a slow neural network (Lab 06).
 4. **Q: Does simulator training transfer to real grasping as cleanly as walking?**
    - *A:* Rigid walking transfers cleanly using a 50/sec target planner over a 500/sec joint stabilizer plus varied simulator friction (cutting shifted-floor error from 0.4557 down to 0.1559 in Lab 08). Soft cloth, cables, and slippery grasping hit unmodeled contact forces and still need real touch data.

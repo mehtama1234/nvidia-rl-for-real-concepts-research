@@ -96,7 +96,7 @@ CONCEPTS_16_PLAIN: list[dict] = [
             },
             {
                 "ask": "Why does training longer make a broken score worse instead of better?",
-                "direct": "More training gives the optimizer more tries to squeeze every possible point out of the loophole.",
+                "direct": "More training gives the search rule more tries to squeeze every possible point out of the loophole.",
                 "mistake": "Assuming extra compute will somehow guide the learner back to human intent.",
             },
             {
@@ -550,15 +550,15 @@ CONCEPTS_16_PLAIN: list[dict] = [
             {
                 "ask": "Why does an image generator need small random variations during training?",
                 "direct": "Because trial-and-score learning needs to compare multiple different candidate images for the same prompt to learn which layouts score better.",
-                "mistake": "Thinking a strictly deterministic path can explore better compositions.",
+                "mistake": "Thinking a strictly fixed, repeatable path can explore better image layouts.",
             },
             {
                 "ask": "Why do live image products care about 1-to-4-step training instead of 50-step training?",
-                "direct": "Users will not wait for 50 slow passes, and shrinking a 50-step model down afterward often erases the accuracy gains unless RL runs directly on the fast few-step path.",
+                "direct": "Users will not wait for 50 slow passes, and shrinking a 50-step model down afterward often erases the accuracy gains unless trial-and-score training runs directly on the fast few-step path.",
                 "mistake": "Assuming 50-step lab improvements transfer freely to fast 4-step serving.",
             },
             {
-                "ask": "How do you spot realism collapse early during image RL?",
+                "ask": "How do you spot realism collapse early during image training?",
                 "direct": "Track human visual checks or realism distance alongside the training scorer; if the training score rises while realism drops, the anchor is too loose.",
                 "mistake": "Judging training purely by the rising reward curve.",
             },
@@ -575,7 +575,7 @@ CONCEPTS_16_PLAIN: list[dict] = [
         ),
         "mechanism": (
             "Physical contact changes faster than a neural planner can think. "
-            "If the neural planner outputs raw motor torque 50 times per second, a sudden foot bump goes uncorrected for 20 milliseconds and tips the robot over. "
+            "If the neural planner outputs raw motor force 50 times per second, a sudden foot bump goes uncorrected for 20 milliseconds and tips the robot over. "
             "Instead, the neural planner chooses desired joint angles 50 times per second while a simple math stabilizer compares actual angles against desired angles 500 times per second and pushes smoothly back. "
             "Varying mass, friction, and motor lag during simulation forces habits that survive real-world uncertainty."
         ),
@@ -583,13 +583,13 @@ CONCEPTS_16_PLAIN: list[dict] = [
             "Train a slow raw-motor-force controller on one exact simulated floor: works in that simulator, then breaks on shifted real physics (error 0.4557).",
             "Place a fast 500-times-per-second joint angle stabilizer underneath a 50-times-per-second learned target planner.",
             "Randomly vary robot weight, floor friction, and motor delay across thousands of parallel GPU simulator runs.",
-            "Let the training value estimator see exact simulator physics while the live robot controller reads only real sensors.",
+            "Let the training score estimator see exact simulator physics while the live robot controller reads only real sensors.",
             "Shifted-floor tracking error drops nearly 3× (from 0.4557 down to 0.1559).",
         ],
         "what_changed": "Replaced direct slow motor commands from one fixed simulator with two-speed control (50/sec targets over 500/sec joint loop) plus varied simulator physics.",
         "why_it_helps": "The fast local joint loop absorbs sudden physical shocks ten times faster, and varied simulator training prevents memorizing one exact floor.",
         "why_it_matters": "Real physical friction, weight, and timing never match a simulator perfectly; survival requires fast local error absorption and margin across physics shifts.",
-        "mistake": "Assuming a robot controller that walks cleanly in one simulator will survive real floors with raw torque outputs.",
+        "mistake": "Assuming a robot controller that walks cleanly in one simulator will survive real floors with raw motor force outputs.",
         "worked_numbers": "In Lab 08, shifted-floor tracking error drops from 0.4557 (slow raw motor force) to 0.193 (500/sec joint stabilizer) down to 0.1559 (500/sec stabilizer plus varied simulator physics).",
         "where_stops": "Varying rigid-body mass and friction works for walking on solid floors, yet fails on soft cloth, flexible cables, or slippery delicate grasping where rigid simulators lack the real contact forces.",
         "questions": [
@@ -604,13 +604,13 @@ CONCEPTS_16_PLAIN: list[dict] = [
                 "mistake": "Thinking the best fix is measuring one floor to ten decimal places.",
             },
             {
-                "ask": "Why let the training critic see exact simulator truth while hiding it from the robot controller?",
+                "ask": "Why let the training score guesser see exact simulator truth while hiding it from the robot controller?",
                 "direct": "Exact physics makes training feedback much quieter, while restricting the controller to real sensors ensures it still runs cleanly once unplugged from the simulator.",
                 "mistake": "Feeding simulator-only numbers into the live controller.",
             },
             {
                 "ask": "Why does this exact recipe still struggle with folding cloth or plugging cables?",
-                "direct": "Because changing rigid-body numbers never creates missing soft-bending, friction-slip, or tactile physics; delicate manipulation needs real hardware touch data.",
+                "direct": "Because changing rigid-body numbers never creates missing soft-bending, friction-slip, or touch physics; delicate handling needs real hardware touch data.",
                 "mistake": "Assuming rigid-body randomization solves every robotics task.",
             },
         ],
@@ -633,14 +633,14 @@ CONCEPTS_16_PLAIN: list[dict] = [
             "Suppose Option 1 pays 0.5 on try 1: its uncertainty shrinks because you now have a reading on it.",
             "Option 2 still has zero tries and maximum uncertainty, so it gets tried next and pays 0.8.",
             "On noisy options, add an uncertainty cushion that shrinks as try count grows and rises very slowly with total rounds.",
-            "Wasted tries grow only slowly (logarithmically) instead of climbing steadily forever like fixed random guessing.",
+            "Wasted tries grow only very slowly instead of climbing steadily forever like fixed random guessing.",
         ],
         "what_changed": "Ranked choices by their average payoff plus a fading uncertainty bonus instead of average payoff alone or fixed random coin flips.",
         "why_it_helps": "Protects good options from being abandoned after one unlucky try while cutting off weak options once enough evidence accumulates.",
         "why_it_matters": "Under limited tries, spending exploration budget only on genuinely uncertain options wastes far fewer trials than blind randomness.",
         "mistake": "Picking whichever choice scored highest on its first try, or keeping a fixed 10% random guessing rate even after weak choices are clearly ruled out.",
         "worked_numbers": "In Lab 04 (1,000-round choice test), fading uncertainty bonuses waste only 45.13 points versus 157.92 for 10% random guessing and 976.33 for pure guessing.",
-        "where_stops": "Requires knowing how many times each option was tried; when situations are continuous and never repeat exactly, visit counts must be approximated.",
+        "where_stops": "Requires knowing how many times each option was tried; when situations are continuous and never repeat exactly, visit counts must be estimated.",
         "questions": [
             {
                 "ask": "Why does always picking the top average so far fail on noisy choices?",
@@ -650,7 +650,7 @@ CONCEPTS_16_PLAIN: list[dict] = [
             {
                 "ask": "Why does fixed 10% random guessing waste far more tries than a fading bonus?",
                 "direct": "Fixed randomness keeps re-testing clearly bad options forever, whereas a fading bonus stops picking bad options once their uncertainty shrinks below the gap to the leader.",
-                "mistake": "Thinking a steady random exploration rate is optimal.",
+                "mistake": "Thinking a steady random exploration rate is best.",
             },
             {
                 "ask": "What causes an option's uncertainty bonus to shrink?",
@@ -660,7 +660,7 @@ CONCEPTS_16_PLAIN: list[dict] = [
             {
                 "ask": "When does this exact rule stop applying directly?",
                 "direct": "When there are millions of unique continuous states so no exact option is ever tried twice.",
-                "mistake": "Trying to store a separate try-counter table for every pixel image.",
+                "mistake": "Trying to store a separate try-counter table for every camera image.",
             },
         ],
     },
@@ -685,20 +685,20 @@ CONCEPTS_16_PLAIN: list[dict] = [
             "Use the mismatch between the two networks as the visit bonus: big mismatch means unfamiliar territory.",
             "As the learner visits a new region repeatedly, the predictor learns its output and the bonus fades cleanly to zero.",
         ],
-        "what_changed": "Replaced exact lookup visit counts with prediction error against a fixed, deterministic target function.",
+        "what_changed": "Replaced exact lookup visit counts with prediction error against a fixed, unchanging target function.",
         "why_it_helps": "Generalizes smoothly across similar camera frames and shrinks to zero on familiar regions without rewarding unpredictable random noise.",
         "why_it_matters": "Extends fading-bonus exploration from tiny tables to huge visual and continuous environments.",
         "mistake": "Using next-frame world prediction error instead of a fixed target, which gets trapped by unpredictable random motion.",
-        "worked_numbers": "In Course Lecture 07–08, fixed-target prediction error solves deep sparse-reward exploration benchmarks where exact visit tables are impossible and raw next-frame curiosity stalls on random distractors.",
-        "where_stops": "Can still weaken if irrelevant changing background clutter shifts the input heavily, or if the predictor memorizes slowly across huge state spaces.",
+        "worked_numbers": "In Course Lecture 07–08, fixed-target prediction error solves deep end-only exploration benchmarks where exact visit tables are impossible and raw next-frame curiosity stalls on random distractors.",
+        "where_stops": "Can still weaken if irrelevant changing background clutter shifts the input heavily, or if the predictor memorizes slowly across huge environments.",
         "questions": [
             {
                 "ask": "Why do exact visit-count tables fail on camera images?",
                 "direct": "Because changing even one pixel creates a brand-new image ID, so every frame looks like try number 1.",
-                "mistake": "Thinking you can just hash raw camera frames into a counter table.",
+                "mistake": "Thinking you can just save raw camera frames in a counter table.",
             },
             {
-                "ask": "Why must the target network stay completely frozen and deterministic?",
+                "ask": "Why must the target network stay completely frozen and unchanging?",
                 "direct": "Because a fixed target gives zero random noise, guaranteeing that prediction error truly shrinks toward zero as visits increase.",
                 "mistake": "Thinking the target network should keep changing to stay surprising.",
             },
@@ -726,7 +726,7 @@ CONCEPTS_16_PLAIN: list[dict] = [
         "mechanism": (
             "Trial-and-score learning only updates when two tries earn different scores. "
             "Under an all-or-nothing score on a hard task, 99.9% of early tries tie at 0, giving zero direction. "
-            "Adding intermediate points breaks the tie immediately, yet changes the winning math unless the hints are mathematically bounded so looping back and forth can never earn net free points."
+            "Adding intermediate points breaks the tie immediately, yet changes the winning math unless the hints are mathematically capped so looping back and forth can never earn net free points."
         ),
         "steps": [
             "Start with a strict end-only score (1 for complete success, 0 otherwise): early tries all tie at 0, so updates stall.",
@@ -735,11 +735,11 @@ CONCEPTS_16_PLAIN: list[dict] = [
             "Watch for shortcut farming: if hovering near the target earns repeated points every step, search stops trying to finish.",
             "Either cap total hint points strictly below the final win score, or start from a small set of clean demonstrations so the learner sees early wins without loose hints.",
         ],
-        "what_changed": "Balanced zero-feedback end scores against loophole-prone hint scores by bounding hints or seeding with initial working examples.",
+        "what_changed": "Balanced zero-feedback end scores against loophole-prone hint scores by capping hints or seeding with initial working examples.",
         "why_it_helps": "Gives early learning a clear signal without letting repeated intermediate hints outpay genuine task completion.",
         "why_it_matters": "Every real scoring design sits between two failure modes: zero signal at the start versus shortcut farming at the end.",
-        "mistake": "Stacking five uncalibrated hint bonuses together and assuming they all point toward the real goal.",
-        "worked_numbers": "In Lab 01, an unbounded intermediate proxy reaches +10.0 fake points while failing the real goal (-2.0), whereas aligning total payout with real completion earns +4.6 and reaches the goal.",
+        "mistake": "Stacking five unchecked hint bonuses together and assuming they all point toward the real goal.",
+        "worked_numbers": "In Lab 01, an uncapped intermediate stand-in score reaches +10.0 fake points while failing the real goal (-2.0), whereas aligning total payout with real completion earns +4.6 and reaches the goal.",
         "where_stops": "Even bounded hints can steer a learner into a safe mediocre habit if the hint penalizes temporary steps backward needed to go around an obstacle.",
         "questions": [
             {

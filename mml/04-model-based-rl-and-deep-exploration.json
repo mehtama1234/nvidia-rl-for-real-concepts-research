@@ -51,7 +51,7 @@
   "relationships": [
     "Stronger structural assumptions (world models) multiply data reuse via imagination, but introduce systematic model bias when the map is wrong.",
     "Optimism bonuses shrink with visit count or predictor error, converting exponential random-search odds into polynomial directed exploration.",
-    "Exogenous unpredictable noise (the Noisy TV) keeps prediction error permanently high, hijacking curiosity-driven exploration."
+    "Unrelated outside unpredictable noise (the Noisy TV) keeps prediction error permanently high, hijacking curiosity-driven exploration."
   ],
   "mechanism": [
     "Fit a world model predicting next state (or planning-relevant latent state as in MuZero/Dreamer) and reward from real transitions.",
@@ -59,7 +59,7 @@
     "To acquire informative real samples, add an uncertainty bonus: 1/sqrt(n) in tabular UCB and Optimistic Q-Learning, or predictor-vs-fixed-random-target error in RND for high-dimensional spaces.",
     "Propagate exploration bonuses through Bellman backups to achieve deep multi-step exploration while guarding against model bias and noisy-TV distractors."
   ],
-  "boundary": "Model-based RL pays in model bias and planning compute when assumptions mismatch reality, and RND-style prediction-error bonuses break completely in the presence of unpredictable exogenous distractors (the Noisy TV problem). Published MBRL evidence also ranges from physical robots (DayDreamer) down to theoretical and simulated case studies.",
+  "boundary": "Model-based RL pays in model bias and planning compute when assumptions mismatch reality, and RND-style prediction-error bonuses break completely in the presence of unpredictable unrelated outside distractors (the Noisy TV problem). Published MBRL evidence also ranges from physical robots (DayDreamer) down to theoretical and simulated case studies.",
   "precise_terms": [
     {
       "term": "Model Predictive Control (MPC)",
@@ -86,17 +86,17 @@
       "raw-material/auto-ingested/07-08.txt (Pages 4-48): MAB & UCB1 regret proofs, combination lock exponential failure, Optimistic Q-Learning, RND linear count equivalence, Noisy TV limitation"
     ],
     "evidence_boundaries": "Lecture 06 explicitly notes that only DayDreamer is real-robot evidence while driving, dosing, and HVAC citations are simulation or theoretical studies; Lecture 07-08 notes that RND's squared norm and noiseless targets depart slightly from the linear UCB proof.",
-    "what_proof_does_not_establish": "Neither deck provides a general solved algorithm for filtering exogenous Noisy-TV distractors in real-world high-dimensional tasks or open-ended LLM exploration.",
+    "what_proof_does_not_establish": "Neither deck provides a general solved algorithm for filtering unrelated outside Noisy-TV distractors in real-world high-dimensional tasks or open-ended LLM exploration.",
     "source_sha256": "29ca92db2e72b1276b162596387862fc7b274a0b67b29979d2d888d"
   },
-  "challenge": "Objection: If world models and curiosity bonuses boost sample efficiency so strongly, why use model-free methods at all? Check: Measure performance when dynamics contain unmodeled discontinuities or random exogenous clutter; model bias and noisy-TV traps can make model-based curiosity perform worse than plain model-free rollouts.",
+  "challenge": "Objection: If world models and curiosity bonuses boost sample efficiency so strongly, why use model-free methods at all? Check: Measure performance when dynamics contain unmodeled discontinuities or random unrelated outside clutter; model bias and noisy-TV traps can make model-based curiosity perform worse than plain model-free rollouts.",
   "transfer": {
     "scenario": "An autonomous indoor rover uses a prediction-error curiosity bonus to map an office building with a 10-step locked corridor leading to its charging dock. Halfway down the hall, a glass window overlooks a busy street with constantly changing traffic.",
     "question": "Predict where the rover will get stuck and explain why standard prediction-error curiosity fails there."
   },
   "rubric": {
-    "strong": "Predicts the rover will park in front of the window staring at street traffic (the Noisy TV trap) because exogenous traffic stays unpredictable, keeping its prediction-error bonus permanently high instead of decaying with visits.",
-    "partial": "Notices the rover gets distracted by the window or fails to reach the dock, without linking it to non-decaying prediction error from uncontrollable exogenous noise.",
+    "strong": "Predicts the rover will park in front of the window staring at street traffic (the Noisy TV trap) because unrelated outside traffic stays unpredictable, keeping its prediction-error bonus permanently high instead of decaying with visits.",
+    "partial": "Notices the rover gets distracted by the window or fails to reach the dock, without linking it to non-decaying prediction error from uncontrollable unrelated outside noise.",
     "misconception": "Assumes the rover will quickly learn to predict street traffic and move on, or assumes random epsilon-greedy wandering would reliably solve the 10-step locked corridor instead."
   },
   "revision_data": {

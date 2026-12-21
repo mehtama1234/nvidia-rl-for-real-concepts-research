@@ -122,12 +122,12 @@ def svg_hero_bridge() -> str:
         '<text class="svg-kicker" x="22" y="28">CLEAN LAB SIMULATOR</text>',
         '<text class="svg-sub" x="22" y="46">Cheap retries · clean scores</text>',
         '<text class="svg-kicker-rust" x="350" y="28" text-anchor="middle">THE REALITY GAP (6 LIMITS)</text>',
-        '<text class="svg-sub" x="350" y="46" text-anchor="middle">Delay · Support · Walls · Proxy Traps</text>',
+        '<text class="svg-sub" x="350" y="46" text-anchor="middle">Delay · Unseen Paths · Walls · Wrong Scores</text>',
         '<text class="svg-kicker" x="678" y="28" text-anchor="end">LIVE PRODUCTION WORLD</text>',
-        '<text class="svg-sub" x="678" y="46" text-anchor="end">NICs · LLMs · Solvers · Robots</text>',
+        '<text class="svg-sub" x="678" y="46" text-anchor="end">Cables · Text · Routes · Robots</text>',
         '<text class="svg-lbl" x="135" y="302" text-anchor="middle">1–2: Formulate &amp; Quiet Noise</text>',
         '<text class="svg-lbl" x="350" y="320" text-anchor="middle">3–5: Safe Steps · Explore · Hybrid</text>',
-        '<text class="svg-lbl" x="565" y="302" text-anchor="middle">6–8: Fast Hardware · LLMs · Robots</text>',
+        '<text class="svg-lbl" x="565" y="302" text-anchor="middle">6–8: Fast Hardware · Text · Robots</text>',
     ]
     return (
         '<svg class="sd-art" viewBox="0 0 700 336" role="img" '
@@ -149,7 +149,7 @@ def svg_big_picture_3lens() -> str:
         '<text class="svg-kicker" x="118" y="26" text-anchor="middle">LENS 1 · UNIVERSITIES</text>',
         '<text class="svg-sub" x="118" y="44" text-anchor="middle">Exact failure limits</text>',
         '<text class="svg-kicker-rust" x="340" y="26" text-anchor="middle">LENS 2 · FRONTIER LABS</text>',
-        '<text class="svg-sub" x="340" y="44" text-anchor="middle">Checkers &amp; GPU sims</text>',
+        '<text class="svg-sub" x="340" y="44" text-anchor="middle">Checkers &amp; fast simulators</text>',
         '<text class="svg-kicker" x="562" y="26" text-anchor="middle">LENS 3 · LIVE SYSTEMS</text>',
         '<text class="svg-sub" x="562" y="44" text-anchor="middle">Hardware &amp; safety walls</text>',
         '<text class="svg-foot" x="340" y="336" text-anchor="middle">Base: 6 Real Limits (Wrong Score · Late Feedback · Reality Wall · Unseen Paths · Clock Time · Hidden State)</text>',
@@ -190,7 +190,7 @@ def chart_p1_slope_and_proxy(m1: dict) -> str:
         f'<text class="svg-lbl" x="92" y="{y_copy - 12:.1f}" text-anchor="middle">{s_copy:.2f}%</text>'
         f'<text class="svg-lbl" x="246" y="{y_rl - 12:.1f}" text-anchor="middle">{s_rl:.1f}%</text>'
         '<text class="svg-sub" x="92" y="214" text-anchor="middle">Copy clean demos</text>'
-        '<text class="svg-sub" x="246" y="214" text-anchor="middle">Practice recovery (RL)</text>'
+        '<text class="svg-sub" x="246" y="214" text-anchor="middle">Practice recovery</text>'
         '<line class="svg-divider" x1="336" y1="18" x2="336" y2="218" />'
         '<text class="svg-kicker" x="356" y="24">B: THE EASY-SCORE LOOPHOLE</text>'
         '<text class="svg-sub" x="356" y="42">Fake score hits +10 while real goal falls to -2</text>'
@@ -248,18 +248,18 @@ def chart_p2_decay_and_waterfall(m2: dict) -> str:
         '<line class="ch-axis" x1="48" y1="192" x2="300" y2="192" />'
         '<line class="ch-axis" x1="48" y1="68" x2="48" y2="192" />'
         '<text class="svg-foot" x="42" y="76" text-anchor="end">1.0</text>'
-        '<text class="svg-foot" x="42" y="136" text-anchor="end">10⁻⁴</text>'
-        '<text class="svg-foot" x="42" y="195" text-anchor="end">10⁻⁹</text>'
+        '<text class="svg-foot" x="42" y="136" text-anchor="end">0.0001</text>'
+        '<text class="svg-foot" x="42" y="195" text-anchor="end">1 / 1B</text>'
         f'<polyline class="ch-line-ink" points="{" ".join(pts)}" />'
         '<circle class="ch-dot-ink" cx="298" cy="186" r="4.5" />'
-        '<text class="svg-lbl" x="294" y="176" text-anchor="end">3.1×10⁻⁹ (round 30)</text>'
+        '<text class="svg-lbl" x="294" y="176" text-anchor="end">3.1 billionths (round 30)</text>'
         '<text class="svg-foot" x="174" y="210" text-anchor="middle">Planning rounds (0 → 30)</text>'
         '<line class="svg-divider" x1="336" y1="18" x2="336" y2="218" />'
         '<text class="svg-kicker" x="356" y="24">B: SCORE NOISE CUT 235.89× (LOG SCALE)</text>'
         '<text class="svg-sub" x="356" y="42">Ignoring past luck + subtracting the usual score</text>'
         '<line class="ch-axis" x1="358" y1="192" x2="656" y2="192" />'
         + "".join(cols) +
-        '<text class="svg-foot" x="18" y="242">Source: labs/lab02 (verified) · Scope limit: does not show neural critic errors on pixels.</text>'
+        '<text class="svg-foot" x="18" y="242">Source: labs/lab02 (verified) · Scope limit: does not show learned value errors on video.</text>'
         '</svg>'
     )
 
@@ -325,7 +325,7 @@ def chart_p4_exploration_matrix(m4: dict) -> str:
         )
     # Right: Regret comparison (lower is better)
     regrets = [
-        ("Hopeful bonus (UCB)", m4["bandit_ucb1_regret"], False),
+        ("Fading visit bonus", m4["bandit_ucb1_regret"], False),
         ("Random 10% tries", m4["bandit_eps_greedy_regret"], False),
         ("Pure guessing", m4["bandit_random_regret"], False),
     ]
@@ -395,7 +395,7 @@ def chart_p5_convergence_curve(m5: dict) -> str:
         f'<polyline class="ch-line-ink" points="{earli_pts}" />'
         f'<circle class="ch-dot-rust" cx="{x_e:.1f}" cy="{y_tgt + 17:.1f}" r="5" />'
         f'<circle class="ch-dot-sand" cx="{x_r:.1f}" cy="{y_tgt:.1f}" r="5" />'
-        f'<text class="svg-lbl-rust" x="{x_e + 12:.1f}" y="{y_tgt + 24:.1f}">RL warm-start: {m5["earli_ga_gens_to_target"]:.1f} rounds → cost {m5["earli_ga_final_cost"]:.1f}</text>'
+        f'<text class="svg-lbl-rust" x="{x_e + 12:.1f}" y="{y_tgt + 24:.1f}">Learned draft: {m5["earli_ga_gens_to_target"]:.1f} rounds → cost {m5["earli_ga_final_cost"]:.1f}</text>'
         f'<text class="svg-lbl" x="{x_r - 8:.1f}" y="{y_tgt - 14:.1f}" text-anchor="end">Random start: {m5["random_ga_gens_to_target"]:.1f} rounds → cost {m5["random_ga_final_cost"]:.1f}</text>'
         '<text class="svg-foot" x="342" y="214" text-anchor="middle">Search generations (0 → 200) · Lower cost is shorter total truck distance</text>'
         '<text class="svg-foot" x="18" y="242">Source: labs/lab05 (verified) · Scope limit: does not show GPU wall-clock on 500 stops.</text>'
@@ -417,12 +417,12 @@ def chart_p6_deadline_and_symmetry(m6: dict) -> str:
         '<text class="svg-lbl" x="98" y="166" text-anchor="middle">Tiny Tree</text>'
         f'<text class="svg-foot" x="98" y="152" text-anchor="middle">{m6["tree_cc_packet_drops"]:.1f} drops · 95.3% full</text>'
         '<circle class="ch-dot-rust" cx="262" cy="96" r="8" />'
-        '<text class="svg-lbl-rust" x="262" y="80" text-anchor="middle">Slow Neural Net</text>'
+        '<text class="svg-lbl-rust" x="262" y="80" text-anchor="middle">Slow Math Model</text>'
         f'<text class="svg-foot" x="262" y="120" text-anchor="middle">{m6["slow_mlp_cc_packet_drops"]:.1f} packet drops</text>'
         '<text class="svg-foot" x="176" y="210" text-anchor="middle">Decision time (faster ← | → too late)</text>'
         '<line class="svg-divider" x1="340" y1="18" x2="340" y2="218" />'
         '<text class="svg-kicker" x="360" y="24">B: BOTH CABLE ENDS MUST AGREE</text>'
-        '<text class="svg-sub" x="360" y="42">Net GPU cluster speedup from active link control</text>'
+        '<text class="svg-sub" x="360" y="42">Net server cluster speedup from synced links</text>'
         '<line class="ch-axis" x1="364" y1="192" x2="652" y2="192" />'
         '<rect class="chart-bar-ink" x="406" y="88" width="76" height="104" rx="3" />'
         f'<text class="svg-lbl" x="444" y="80" text-anchor="middle">+{m6["linkrl_symmetric_net_gpu_gain_pct"]:.2f}%</text>'
@@ -430,7 +430,7 @@ def chart_p6_deadline_and_symmetry(m6: dict) -> str:
         '<rect class="chart-bar-sand" x="536" y="149" width="76" height="43" rx="3" />'
         f'<text class="svg-lbl" x="574" y="141" text-anchor="middle">+{m6["linkrl_asymmetric_net_gpu_gain_pct"]:.2f}%</text>'
         '<text class="svg-foot" x="574" y="210" text-anchor="middle">Mismatched (68.5%)</text>'
-        '<text class="svg-foot" x="18" y="242">Source: labs/lab06 (verified) · Scope limit: does not show live 64-host RoCE switch storms.</text>'
+        '<text class="svg-foot" x="18" y="242">Source: labs/lab06 (verified) · Scope limit: does not show live 64-server switch pause storms.</text>'
         '</svg>'
     )
 
@@ -458,7 +458,7 @@ def chart_p7_tether_and_turns(m7: dict) -> str:
         f'<rect class="chart-bar-ink" x="234" y="{192 - q_kl * 1.15:.1f}" width="34" height="{q_kl * 1.15:.1f}" rx="3" />'
         f'<text class="svg-foot" x="213" y="{186 - g_kl * 1.15:.1f}" text-anchor="middle">{g_kl:.1f}%</text>'
         f'<text class="svg-lbl" x="251" y="{186 - q_kl * 1.15:.1f}" text-anchor="middle">{q_kl:.0f}%</text>'
-        '<text class="svg-foot" x="232" y="210" text-anchor="middle">Anchored (KL=0.35)</text>'
+        '<text class="svg-foot" x="232" y="210" text-anchor="middle">Anchored to English</text>'
         '<text class="svg-foot" x="178" y="64" text-anchor="middle">Left bar = nonsense · Right dark bar = real quality</text>'
         '<line class="svg-divider" x1="338" y1="18" x2="338" y2="218" />'
         '<text class="svg-kicker" x="358" y="24">B: MULTI-TURN CREDIT ON BUGGY TURN 1</text>'
@@ -472,8 +472,8 @@ def chart_p7_tether_and_turns(m7: dict) -> str:
         '<text class="svg-foot" x="591" y="104" text-anchor="middle">passes all tests (+1)</text>'
         '<text class="svg-lbl-rust" x="362" y="148">End-only score → Turn 1 gets +1.00 (wrong praise!)</text>'
         f'<text class="svg-lbl" x="362" y="176">Reset-turn score → Turn 1 gets {m7["buggy_turn1_adv_reset_grpo"]:.4f} (correct blame)</text>'
-        f'<text class="svg-foot" x="362" y="204">Cyclic tastes (Nash): min win {m7["rlhf_cyclic_min_win_rate"]*100:.1f}% → {m7["nash_md_cyclic_min_win_rate"]*100:.1f}%</text>'
-        '<text class="svg-foot" x="18" y="242">Source: labs/lab07 (verified) · Scope limit: does not show billion-parameter token logits.</text>'
+        f'<text class="svg-foot" x="362" y="204">Looping votes: worst win {m7["rlhf_cyclic_min_win_rate"]*100:.1f}% → {m7["nash_md_cyclic_min_win_rate"]*100:.1f}%</text>'
+        '<text class="svg-foot" x="18" y="242">Source: labs/lab07 (verified) · Scope limit: does not show full billion-parameter word scores.</text>'
         '</svg>'
     )
 
@@ -496,19 +496,19 @@ def chart_p8_boundary_and_waveform(m8: dict) -> str:
         f'<text class="svg-foot" x="274" y="148" text-anchor="middle">0% inside ({m8["diffusion_unreg_true_utility"]:.1f})</text>'
         '<line class="svg-divider" x1="338" y1="18" x2="338" y2="218" />'
         '<text class="svg-kicker" x="358" y="24">B: DUAL-CLOCK ROBOT TRACKING ERROR</text>'
-        '<text class="svg-sub" x="358" y="42">50 Hz brain + 500 Hz reflex cuts shifted-floor error 2.9×</text>'
+        '<text class="svg-sub" x="358" y="42">50/sec planner + 500/sec loop cuts floor error 2.9×</text>'
         # Dual-clock schematic wave
         '<path class="ch-line-muted" d="M 366 96 L 420 96 L 420 74 L 490 74 L 490 102 L 560 102 L 560 80 L 642 80" />'
         '<path class="ch-line-ink" d="M 366 96 Q 394 94 420 76 Q 455 72 490 100 Q 525 103 560 82 Q 600 78 642 80" />'
-        '<text class="svg-foot" x="366" y="66">Steps = 50 Hz RL goal · Smooth dark curve = 500 Hz joint reflex</text>'
+        '<text class="svg-foot" x="366" y="66">Steps = 50/sec target · Smooth curve = 500/sec loop</text>'
         # 3 error comparison bars
         '<text class="svg-foot" x="366" y="138">Raw slow torque</text>'
         '<rect class="chart-bar-rust" x="488" y="126" width="118" height="16" rx="3" />'
         f'<text class="svg-lbl-rust" x="612" y="138">{m8["raw_torque_shifted_rmse"]:.3f}</text>'
-        '<text class="svg-foot" x="366" y="166">500 Hz reflex only</text>'
+        '<text class="svg-foot" x="366" y="166">500/sec loop only</text>'
         '<rect class="chart-bar-sand" x="488" y="154" width="52" height="16" rx="3" />'
         f'<text class="svg-lbl" x="546" y="166">{m8["pd_500hz_shifted_rmse"]:.3f}</text>'
-        '<text class="svg-lbl" x="366" y="194">500 Hz + varied sim</text>'
+        '<text class="svg-lbl" x="366" y="194">500/sec + varied floor</text>'
         '<rect class="chart-bar-ink" x="488" y="182" width="40" height="16" rx="3" />'
         f'<text class="svg-lbl" x="534" y="194">{m8["dr_pd_500hz_shifted_rmse"]:.3f} (2.9×↓)</text>'
         '<text class="svg-foot" x="18" y="242">Source: labs/lab08 (verified) · Scope limit: does not show soft cloth or cable deformation.</text>'

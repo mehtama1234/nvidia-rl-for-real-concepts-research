@@ -1,28 +1,48 @@
-# Why does giving a classic route planner a learned first draft cut search time tenfold?
+# Why do standalone learned models lose to decades-old delivery routing solvers, and how does handing a learned draft to an exact solver cut search time 15.5×?
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** draft, search, truck, space, detour
+> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** route, draft, swap, clock, exact
 
-## Layer 1 — Everyday Puzzle & Plain Answer
-**Puzzle:** Why does handing a delivery planner a fast learned first draft beat both pure guessing and pure learned planning?
+## In 20 Seconds (Plain English · Zero Background · Zero Analogies)
+Delivery routing needs thousands of exact stop swaps per second where classical solvers still beat standalone learned models. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, finishes 15.51× faster with shorter total distance.
 
-A classic planner starts from random routes and spends most of its time fixing obvious mistakes. A learned helper sketches a strong first draft in a fraction of a second, so the search starts close to the best answer. Charging a small fee for wasted truck space keeps routes compact and avoids an extra trip later. If the delivery map changes completely and the draft ignores local roads, the planner still needs extra search to undo a bad detour.
+## Direct Plain-English Answer
+Routing delivery trucks under weight limits and time windows requires checking thousands of exact stop-by-stop swaps. A standalone learned model picks routes in one fast pass, yet leaves extra miles on the table compared to tuned exact solvers. Classical solvers polish routes tightly, yet waste most of their 1-minute dispatch clock climbing out of blind random starting routes. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, hits target quality 15.51× faster and reaches shorter total distance (390.8 vs. 415.05 in Lab 05).
 
-## 5-Rung Why-Ladder (Fundamental Limit: `waiting_or_movement`)
-1. **What changed:** EARLI replaces random initial populations in a Genetic Algorithm (GA) with routes constructed by a Policy-Gradient RL model (GNN/Attention) trained on real delivery distributions with an unused-capacity shaping penalty.
-2. **Why it helps:** Starting evolutionary search from distribution-aware RL tours skips hundreds of early generations spent repairing random crossings, while penalizing unused truck capacity gives dense step-level feedback before a sparse extra-vehicle depot penalty arrives.
-3. **Why that matters:** It directly reduces the waiting_or_movement limit: trucks avoid wasted miles and extra depot returns, and the solver avoids burning wall-clock search time rediscovering basic geographic clusters from scratch on every 500-customer instance.
-4. **Simple picture:** Imagine planning a 500-stop delivery day: instead of throwing pins on a map at random and swapping them for an hour, an experienced dispatcher sketches a clean neighborhood grouping in two seconds, and a careful editor polishes the street-by-street order.
-5. **What would disprove it:** If randomly initialized GA and RL-initialized GA (EARLI) reach the same total route cost in the same wall-clock time on held-out 500-customer delivery instances, or if removing the unused-capacity penalty does not worsen the vehicle-count versus distance tradeoff, the causal explanation is falsified.
+## Asking 'Why?' Five Times (Core Limit: Clock and hardware time)
+1. Why 1 — Why does Course Lecture 09 state plainly that standalone learned models usually lose to top classical truck-routing solvers? Because exact local search tests thousands of crisp route swaps per second that a single learned pass misses.
+1. Why 2 — Why do classical solvers still miss better routes under a 1-minute clock? Because starting from blind random routes forces them to spend most rounds fixing poor global groupings.
+1. Why 3 — Why does seeding the solver with learned drafts cut rounds from 174.5 down to 11.2 (15.51× faster) and lower distance from 415.05 to 390.8? Because the learned drafts already group nearby stops onto sensible trucks on round zero.
+1. Why 4 — Why does guiding the learned drafter on truck weight limits help? Because steering away from half-empty dead-end loads produces cleaner starting routes for the exact solver to refine.
+1. Why 5 — What deep limit drives this? Clock and hardware time: strict dispatch deadlines make exhaustive search from scratch too slow, so splitting fast global drafting from exact local polish wins.
 
-## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** A chess player who knows opening theory starts the middlegame in a strong position and spends clock time calculating deep tactics, whereas a player who opens with random moves wastes most of the game recovering.
-- **Where the analogy breaks:** In chess, an opponent actively punishes every move; in Capacitated Vehicle Routing, customer locations and demands are fixed for the instance, and the hard constraint is strict truck capacity across hundreds of sequential stops.
-- **Boundary / counterexample:** Standalone RL rarely beats SOTA Genetic Algorithms on large standard CVRP instances given sufficient runtime; RL's advantage appears when paired as an initializer for search, under tight time budgets, or on exotic routing variants.
-- **Transfer puzzle:** A hospital scheduling team assigns 400 surgeries to operating rooms each week. Their classic room-swapping optimizer starts from random schedules and takes two hours to settle, while a pure learned scheduler finishes in one second but occasionally double-books a recovery wing. *How should the hospital combine both tools, and what intermediate penalty prevents wasting an entire extra operating room?*
-  - *Strong answer:* Use the learned scheduler to generate a valid first-draft population that seeds the room-swapping optimizer, and penalize unused room-block slack during training so the draft packs rooms tightly before search polishes conflicts.
-  - *Common misconception:* Assumes training a larger learned model alone will eliminate all scheduling conflicts without needing search, or that random initialization converges just as fast.
+## Deep Principle Directly (No Analogy)
+Two strengths do not overlap: exact local-search solvers test thousands of crisp edge swaps per second with guaranteed truck-capacity compliance, whereas learned models remember global cluster patterns across thousands of past maps in milliseconds. Starting the exact solver from learned drafts skips over 160 slow global-rearrangement rounds (11.2 rounds versus 174.5 from random starts) while keeping 100% of the exact solver's local precision.
 
-## Layer 3 — Technical Names & Provenance
-- **Technical names:** **Capacitated Vehicle Routing Problem (CVRP)** (planning delivery stops for trucks with fixed load limits to minimize vehicles first and distance second), **EARLI (Evolutionary Algorithm with RL Initialization)** (using a learned first draft to seed a classic route-swapping search), **Policy Gradient (REINFORCE / PPO / GRPO)** (adjusting the next-stop choice probabilities directly from route outcomes instead of estimating exact values for every possible tour), **Unused-Capacity Reward Shaping** (charging a small immediate fee for empty truck space so the planner does not trigger an extra truck hundreds of steps later)
-- **Source:** `research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md` (SHA-256: `6f67261d5b5617d3…`)
-- **What proof does not establish:** Lecture 09 demonstrates 10x faster convergence to equal cost on 256 Brazilian 500-customer CVRP instances, but does not prove polynomial average-case optimality for arbitrary NP-hard problems or guarantee that standalone RL beats mature solvers at long runtimes.
+- **Exact condition that breaks it:** Learned starting drafts add little value when a map is tiny enough for an exact solver to finish in milliseconds anyway, or when every single day's routing constraints share zero pattern with past days.
+- **Why the fix works:** Storing global routing patterns in a fast learned model removes cold-start search rounds, while handing those drafts to an exact solver preserves strict truck-capacity rules and crisp local swaps.
+- **Where it stops working:** Do not add a learned drafter when exact solvers already finish comfortably inside your clock budget, or when every problem has completely unrelated structure.
+- **How to disprove this:** If random-start search reached target route quality as fast as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
+
+## Verified CPU Lab Check
+- **Measured result:** Handing learned starting routes to an exact truck solver reaches target quality 15.51× faster (11.2 vs. 174.5 rounds) and lowers final distance to 390.8 (vs. 415.05 random start).
+
+## Four Deep Why-Questions (Check Your Understanding)
+- **Q:** Why do standalone learned models still lose to decades-old exact truck-routing solvers?
+  - *Direct answer:* Because exact local-search routines test thousands of precise stop-by-stop swaps per second that a single neural pass cannot check.
+  - *Common mistake:* Assuming newer neural models automatically beat classical solvers on every math problem.
+- **Q:** Why do exact solvers still leave savings on the table under a 1-minute dispatch clock?
+  - *Direct answer:* Starting from blind random routes forces them to burn most of their time budget untangling poor global groupings.
+  - *Common mistake:* Thinking exact solvers have no room to speed up.
+- **Q:** Why does guiding the learned drafter on truck weight limits improve the final paired result?
+  - *Direct answer:* Avoiding awkward half-empty loads produces cleaner starting routes that the exact solver can polish much farther.
+  - *Common mistake:* Assuming any rough draft is good enough as a starting point.
+- **Q:** When should you skip adding a learned drafter altogether?
+  - *Direct answer:* Whenever the exact solver already finishes comfortably inside your real-world clock limit.
+  - *Common mistake:* Adding machine learning where exact math already finishes in milliseconds.
+
+## Paper Names & Verified Source
+- **EARLI** — *using a learned policy to build starting routes for an exact evolutionary or GPU solver (such as NVIDIA cuOpt)*
+- **CVRP (Capacitated Vehicle Routing)** — *assigning limited-capacity trucks to serve every stop at minimum total distance*
+- **MVMoE & solver-in-the-loop** — *multi-expert learned routing drafts and learned constraint pruning inside exact integer solvers*
+- **Pinned Survey:** `research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md` (SHA-256: `7220e2a17b6593a0…`)
+- **Primary Sources:** `raw-material/auto-ingested/09.txt (pp. 1–17), mvmoe-combinatorial-vrp-and-ilp-rl.md (arXiv:2405.01029, arXiv:2406.18781), labs/lab05`

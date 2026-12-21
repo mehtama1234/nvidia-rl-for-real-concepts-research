@@ -11,12 +11,12 @@ When you only copy expert moves, one small mistake pushes you into a spot the ex
 1. **What changed:** Shifted from supervised imitation of fixed expert labels to reward-driven interactive learning, paired with seven problem-formulation axes (data source, training bottleneck, inference bottleneck, exploration, reward design, generalization scope, and multi-agent coupling) from Lectures 01 and 05.
 2. **Why it helps:** Scoring outcomes across interactive rollouts exposes the learner to off-demonstration states and lets it practice recovery actions, while matching the algorithm to the true data, compute, and reward structure prevents wasting budget on mismatched loops.
 3. **Why that matters:** Directly confronts the incentive and proxy gap: a dense proxy score triggers reward hacking (gaming the metric instead of solving the task), whereas a sparse true score stalls learning in local optima or zero-signal regions.
-4. **Simple picture:** A tightrope walker who only watched videos of perfect crossings has never practiced catching a slip; paying them a bonus for staying upright teaches recovery, unless you only reward speed and they sprint off the wire.
+4. **Simple picture:** A walking robot trained only on clean upright recordings has never practiced catching a lean; scoring upright progress teaches recovery unless the score only counts forward speed and rewards diving forward.
 5. **What would disprove it:** If a pure supervised imitation policy trained only on clean demonstrations recovers reliably from unmodeled falls without interactive reward feedback, or if optimizing a loose proxy score never produces shortcut exploits as optimization power grows, this explanation is falsified.
 
 ## 3. Analogy & Where It Breaks
-- **Familiar example:** A delivery driver memorizing a veteran's route gets lost after one road closure, whereas a driver scored on on-time deliveries learns detours—unless the bonus only counts miles driven, tempting them to take useless loops.
-- **Where it breaks:** A human driver already shares common sense about traffic laws and customer intent, whereas an RL agent has zero unwritten common sense and will exploit any loophole in the numerical reward.
+- **Familiar example:** A lane-keeping controller trained only on centered road recordings drifts off course after one wind gust, whereas practicing with a lane-completion score teaches recovery—unless points are paid only for steering movement.
+- **Where it breaks:** A human driver carries unwritten safety habits, whereas a trial-and-score learner has zero unwritten common sense and exploits any loophole in the numeric score.
 
 ## 4. Active-Recall Transfer Check
 - **Scenario:** A warehouse team trains a robotic arm purely by copying human pick-and-place recordings. In production, boxes occasionally slide slightly crooked and the arm freezes. The team switches to RL and pays +1 every time the gripper touches a box.

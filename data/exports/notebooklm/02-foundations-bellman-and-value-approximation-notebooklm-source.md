@@ -1,109 +1,132 @@
 # nvidia-rl-for-real-concepts-research — How do you know which early move helped when the final score arrives much later?
 
-# Deep Survey 02: Foundations of RL, Bellman Equations, and Value/Policy Approximation
+# Deep Survey 02: Why Late Scores Bury Early Moves — and How Baseline Comparisons Cut Noise 235×
 
-## Provenance & Inspection Scope
+## Verified Primary Sources & Inspection Scope
 - **Primary Source 1:** `raw-material/auto-ingested/02.txt` (Lecture 02: *Foundations of Reinforcement Learning*, Shie Mannor, NVR TLV / ECE @ Technion, 2026; 77 pages)
   - **SHA-256:** `4feac8e1b9853df0af41ac8bd8c1f19e4a66f5360e2678b652e838e7ca8b9ce8`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/auto-ingested/03.txt` (Lecture 03: *Scaling up: Deep Reinforcement Learning*, Ido Greenberg, 2026; 40 pages)
   - **SHA-256:** `758c227e8f1d0c374f7719095d7905bdb86de83e962525a70a88e17f1f81332d`
   - **Inspection Scope:** `complete_source_read`
-- **Core Fundamental Limit:** `feedback_or_delay`
+- **Reproducible CPU Lab:** `labs/lab02_foundations_bellman_and_value_approximation.py`
+- **Core Limit:** Late feedback (`feedback_or_delay`)
 
 ---
 
-## 1. Markov Decision Processes and Long-Term Return
-Lecture 02 (`02.txt`, Pages 9–22) formalizes sequential decision-making under uncertainty as a Markov Decision Process (MDP) $(S, A, P, R)$:
-- $S$: set of states ($|S| = n$); $A$: set of actions ($|A| = k$).
-- $P(s, a, s')$: transition probability from $s$ to $s'$ under action $a$.
-- $R(s, a)$: immediate reward (a random variable, e.g., $-1$ w.p. $0.5$, $+10$ w.p. $0.35$, $+20$ w.p. $0.15$; `02.txt`, Page 15).
-- A trajectory $(s_0, a_0, r_0, s_1, a_1, r_1, \dots)$ combines immediate rewards into a return (finite-horizon $H$, infinite-horizon discounted with $\gamma < 1$, undiscounted, or terminating MDP; `02.txt`, Pages 16–18).
-- **Inventory control example (`02.txt`, Page 19):** Inventory evolves as $x_{t+1} = x_t + a_t - d_t$ with sales $s_t = \min(x_t + a_t, d_t)$ and reward $R_t = P d_t - J(a_t) - C(x_{t+1})$.
-- **Key contrast with supervised learning (`02.txt`, Pages 12, 22):** The state distribution is policy-dependent; a small local change in policy can cause a large global change in return, and discovering information incurs an exploration cost.
-- **Deterministic optimality theorem (`02.txt`, Page 20):** In a fully observable discounted MDP, there exists a deterministic optimal policy $\pi^*$ optimal from every start state.
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+When the final score arrives dozens of steps late, every early move gets mixed with earlier points and later luck. Ignoring past points, subtracting what that spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting update noise 235.89×.
 
-Before full MDPs, Lecture 02 introduces the single-state **Multi-Armed Bandit** strawman (`02.txt`, Pages 23–27), presenting Upper Confidence Bound (UCB) with per-action confidence radius $\sqrt{2\log T / T_a}$ and regret bound $\sum \Delta_i \mathbb{E}[T_i]$ with $\mathbb{E}[T_a] \le \frac{8}{\Delta_a^2}\log T + c$.
+## 1. Core Question & Direct Plain-English Answer
+**Why does a long chain of steps hide which early move actually helped, and how do one-step checks and average comparisons cut that noise 235×?**
+
+When you only learn whether a run succeeded fifty steps later, every early move gets judged by the sum of fifty separate events—including steps before it and random luck after it. That giant swing drowns out which move truly helped, so learning crawls. Three simple changes fix the math: ignore points earned before the move, subtract what that starting spot usually earns, and check one step ahead against a running value estimate. In Lab 02, those three steps cut update noise 235.89 times without changing the right learning direction.
+
+## 2. The Deep Principle Directly (No Analogy)
+Two exact rules govern credit over time. First, checking each spot's value against immediate points plus a down-weighted next-spot value shrinks the largest guess error by a fixed fraction every pass—down to 3.1 billionths after 30 passes when future steps carry weight 0.5. Second, subtracting any number that depends only on the current spot leaves the average learning direction mathematically unchanged while stripping out huge run-to-run swings (noise drops from 73.35 down to 0.311).
+
+**Exact condition that breaks it:** Because real problems have far too many situations to store in an exact lookup table, the usual-score estimator must be a learned math model. If that estimator guesses badly on unfamiliar situations, trusting its one-step check feeds wrong bias back into itself.
+
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Real tasks have more possible situations than atoms in the universe, so exact value tables cannot fit in computer memory—yet grading every move by the raw final score of a long run is far too noisy to learn quickly.
+- **Why it is hard:** Every credit method sits on a hard balance: full end-to-end scores are unbiased but wildly noisy, while learned short-step value guesses are quiet but can drift into wrong answers when trained on stale records.
+
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does basic score-based learning crawl on long tasks? Because each update jumps wildly up and down from one run to the next.
+1. Why 2 — Why do the updates jump so violently? Because multiplying an early move by the entire run's score mixes in points earned earlier and unrelated randomness from dozens of later steps.
+1. Why 3 — Why do dropping past points and subtracting the usual score cut noise 235.89×? Because the removed terms average to zero over time, so removing them keeps the exact right direction while collapsing spread.
+1. Why 4 — Why can we not just run exact one-step checks on every state? Because exact tables require visiting every possible situation, which explodes far past what any computer can store in robotics or language.
+1. Why 5 — What deep limit forces this trade-off? Late feedback: when outcomes arrive many steps after choices, you must always balance noisy full-run truth against imperfect short-step estimates.
+
+## 5. Why the Fix Works (Direct Cause and Effect)
+Ignoring past points removes zero-signal history, subtracting the spot's expected score centers every update around zero (only moves better than usual get pushed up), and blending short and long lookaheads trades a tiny bias for a 235.89× drop in noise.
+
+## 6. Three Perspectives (2026)
+- **Universities:** Exact dynamic programming shows one-step checks shrink worst-case guess error by a fixed fraction every round whenever future steps carry weight below 1. Recent 2026 research reconnects blended advantage scores back to selective credit traces that work even without a separate value network.
+- **Frontier Labs:** Large language-model and image-model labs often drop the separate value estimator completely to save half their chip memory, replacing it with the average score of a group of attempts on the same prompt.
+- **Live Systems:** Value estimators trained on old logged records routinely overrate moves that rarely appeared in the logs unless penalized downward or refreshed with fresh live runs.
+- **Gap Between Papers and Real Use:** Removing the separate value estimator saves memory and avoids bad value guesses, yet brings back high delayed-feedback noise on long multi-step tasks—pushing teams toward group averages and targeted step credit.
+
+## 7. Verified CPU Lab Numbers
+> One-step checks cut worst value-guess error down to 3.1 billionths in 30 rounds; dropping past points, subtracting the usual average, and blending lookaheads cut update noise 235.89×.
+
+| Measured Quantity | Verified Value |
+|---|---|
+| Largest value-guess error left after 30 one-step checks | `3.1e-09` |
+| Worst error shrink ratio per one-step check | `0.5` |
+| Exact value of move +1 at start (7/6) | `1.166667` |
+| Exact value of move -1 at start (13/6) | `2.166667` |
+| Update noise when grading with the full run score | `73.3506` |
+| Update noise after dropping past points | `33.9753` |
+| Update noise after subtracting the usual score | `1.5384` |
+| Update noise after blending short and long lookaheads | `0.311` |
+| Total noise drop from raw score to blended score (times smaller) | `235.89` |
+
+## 8. Related Step-by-Step Concepts & Self-Check Questions
+### Why Comparing Each Move Against the Usual Score Cuts Noise Over 200 Times
+When a long sequence of decisions earns one final score at the end, judging an early move by the whole run mixes in earlier points and dozens of later random events. Dropping past points, subtracting what that starting spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting random update noise more than 200 times.
+
+- **How it works directly:** Three exact facts simplify delayed credit. First, points earned before a decision cannot have been caused by that decision, so dropping them removes pure noise. Second, subtracting the average score usually earned from the current spot centers updates around zero: better-than-usual moves get pushed up and worse-than-usual moves get pushed down without biasing the average. Third, updating each spot's value by checking immediate points plus a fraction of the next spot's value shrinks the largest guess error by that same fraction every pass.
+- **Worked numbers:** In Lab 02, update noise drops from 73.35 (full run) to 33.99 (future only) to 1.54 (minus usual average) to 0.311 (blended lookahead), a 235.89× reduction.
+- **Common mistake:** Thinking subtracting the usual score biases the learner or throws away real information.
+- **Where it stops working:** When the estimated average for a spot is itself learned by a math model on unfamiliar situations, a wrong estimate can introduce error even while quieting noise.
+
+## 9. Where It Stops Working, Disproof Test & Paper Names
+- **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen moves. Group-average baselines stall whenever all sampled attempts on a prompt tie with the exact same score (leaving zero difference to learn from).
+- **How to disprove this:** If raw full-run scoring matched baseline-subtracted blended updates in noise on long tasks, or if down-weighted one-step checks failed to shrink error each round, this principle would be wrong.
+
+**Paper names for the plain ideas above:**
+- **Bellman contraction** — *each one-step check shrinking the largest value error by at least the discount factor*
+- **Reward-to-go and baseline** — *ignoring past points and grading a move only by how much it beat what that spot usually earns*
+- **GAE (Generalized Advantage Estimation) & GRPO** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
 
 ---
 
-## 2. Bellman Equations, Contraction, and Tabular Planning
-Given a known MDP model, Lecture 02 (`02.txt`, Pages 29–48) defines value functions $V^\pi(s)$ and $Q^\pi(s, a)$ and establishes the Bellman recursion:
-- **Policy Evaluation (`02.txt`, Pages 31–33):**
-  $$V^\pi(s) = \mathbb{E}_{s' \sim P(s, \pi(s))}\big[R(s, \pi(s)) + \gamma V^\pi(s')\big]$$
-  This is a linear system of equations. On the 4-state cycle example ($s_0, s_1, s_2, s_3$ with $A=\{+1,-1\}$, $\gamma=1/2$, $R(s_i, a)=i$, random policy; `02.txt`, Pages 32–33), solving the system yields $V^\pi = (5/3, 7/3, 11/3, 13/3)$ and $Q^\pi(s_0, +1) = 7/6$, $Q^\pi(s_0, -1) = 13/6$ (`02.txt`, Page 35).
-- **Bellman Optimality & Contraction (`02.txt`, Pages 36–37):**
-  A policy $\pi$ is optimal if and only if $V^\pi(s) = \max_a Q^\pi(s, a)$ at every state $s$. The nonlinear Bellman optimality operator $T$ is a $\gamma$-contraction in $L_\infty$:
-  $$\|TV_1 - TV_2\|_\infty \le \gamma \|V_1 - V_2\|_\infty$$
-  Because $TV^* = V^*$, the optimal value functions $V^*$ and $Q^*$ are unique.
-- **Planning Algorithms (`02.txt`, Pages 40–48):**
-  1. **Linear Programming** (primal and dual).
-  2. **Value Iteration:** Propagates values backward from goals (illustrated on a grid world, `02.txt`, Pages 41–45), shrinking distance to $V^*$ by $\gamma$ per step; convergence rate scales as $1/(1-\gamma)$ (pseudo-polynomial, `02.txt`, Page 47).
-  3. **Policy Iteration:** Alternates computing $Q^\pi$ and setting $\pi(s) = \arg\max_a Q^\pi(s, a)$. Guarantees monotonic improvement $V_{t+1}(s) \ge V_t(s)$ and requires fewer (though costlier) iterations; worst-case complexity is polynomial for constant $\gamma$ and exponential for arbitrary $\gamma$ (`02.txt`, Page 48).
+# Why does a long chain of steps hide which early move actually helped, and how do one-step checks and average comparisons cut that noise 235×?
 
----
+> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** delay, noise, average, check, credit
 
-## 3. Tabular Learning: Model-Based vs. Model-Free Bootstrapping
-When the transition and reward model is unknown (`02.txt`, Pages 50–67):
-- **Model-based learning (`02.txt`, Pages 51–57):** Estimate $P'(s, a, s') = \#(s, a, s') / \#(s, a, \cdot)$ and $R'(s, a) = \text{AVG}(r \mid s, a)$ from trajectories, then plan on the estimated model. Requires sufficient sampling of every $(s, a)$ (off-policy) or directed exploration toward unknown states by assigning high reward to unexplored states (on-policy / KWIK, `02.txt`, Pages 55–57).
-- **Model-free Q-learning (`02.txt`, Pages 60–64):** Updates $Q(s, a)$ off-policy using the temporal-difference error $\Delta = Q_t(s, a) - [R_t(s, a) + \gamma \max_u Q_t(s', u)]$. At $Q^*$, the expected error is zero. Under standard Robbins–Monro step-size conditions and infinitely often visits to all $(s, a)$, $Q_t$ converges to $Q^*$ with probability 1 (`02.txt`, Page 63). Classical proofs split the error into a contracting deterministic part and zero-mean sampling noise (`02.txt`, Page 64).
-- **TD(0) and TD($\lambda$) (`02.txt`, Pages 65–66):** For policy evaluation, TD(0) updates $V_{t+1}(s_t) = V_t(s_t) + \alpha \text{Err}_t$ where $\text{Err}_t = r_t + \gamma V(s_{t+1}) - V(s_t)$. TD($\lambda$) propagates the same error backward across recently visited states via eligibility traces $e(s)$ that increment on visit and decay by $\gamma \lambda$ elsewhere.
+## In 20 Seconds (Plain English · Zero Background · Zero Analogies)
+When the final score arrives dozens of steps late, every early move gets mixed with earlier points and later luck. Ignoring past points, subtracting what that spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting update noise 235.89×.
 
----
+## Direct Plain-English Answer
+When you only learn whether a run succeeded fifty steps later, every early move gets judged by the sum of fifty separate events—including steps before it and random luck after it. That giant swing drowns out which move truly helped, so learning crawls. Three simple changes fix the math: ignore points earned before the move, subtract what that starting spot usually earns, and check one step ahead against a running value estimate. In Lab 02, those three steps cut update noise 235.89 times without changing the right learning direction.
 
-## 4. Scaling Up to Large State Spaces: Function Approximation and Policy Gradients
-Both Lecture 02 (`02.txt`, Pages 69–75) and Lecture 03 (`03.txt`, Pages 2–40) explain why tabular methods collapse on real problems:
-- **State-space explosion (`03.txt`, Pages 3–4):** Tabular complexity is at least $O(|S|)$. Even a small 2-elevator, 10-floor building has $|S| \approx 10^{10}$ states ($10^4$ elevator states $\times$ $10^6$ user states). Large games or continuous robotics have $|S| = 10^{80}$ or $\infty$.
-- **Four ways to cope (`02.txt`, Page 70):** Restricted value functions, restricted policy classes, restricted MDP models, or generative lookahead models (sampling a shallow tree independent of $|S|$, `02.txt`, Pages 74–75).
-- **DQN (`03.txt`, Page 8):** Replaces the Q-table with neural approximation $Q_\theta(s, a)$, minimizing $\mathbb{E}\big[(r + \max_{a'} Q_\theta(s', a') - Q_\theta(s, a))^2\big]$ while detaching gradients through the target $r + \max_{a'} Q_\theta(s', a')$.
-- **Value-based vs. Policy-based (`03.txt`, Pages 9–13):** Estimating exact state/action values can be hard (citing DeepSeek-R1, Nature, 2025; `03.txt`, Page 10), whereas directly learning which action is better via a parameterized policy $\pi_\theta(a \mid s)$ (softmax for discrete actions, Gaussian $\mathcal{N}(\mu_\theta(s), \sigma_\theta(s))$ for continuous actions) is often easier.
+## Asking 'Why?' Five Times (Core Limit: Late feedback)
+1. Why 1 — Why does basic score-based learning crawl on long tasks? Because each update jumps wildly up and down from one run to the next.
+1. Why 2 — Why do the updates jump so violently? Because multiplying an early move by the entire run's score mixes in points earned earlier and unrelated randomness from dozens of later steps.
+1. Why 3 — Why do dropping past points and subtracting the usual score cut noise 235.89×? Because the removed terms average to zero over time, so removing them keeps the exact right direction while collapsing spread.
+1. Why 4 — Why can we not just run exact one-step checks on every state? Because exact tables require visiting every possible situation, which explodes far past what any computer can store in robotics or language.
+1. Why 5 — What deep limit forces this trade-off? Late feedback: when outcomes arrive many steps after choices, you must always balance noisy full-run truth against imperfect short-step estimates.
 
----
+## Deep Principle Directly (No Analogy)
+Two exact rules govern credit over time. First, checking each spot's value against immediate points plus a down-weighted next-spot value shrinks the largest guess error by a fixed fraction every pass—down to 3.1 billionths after 30 passes when future steps carry weight 0.5. Second, subtracting any number that depends only on the current spot leaves the average learning direction mathematically unchanged while stripping out huge run-to-run swings (noise drops from 73.35 down to 0.311).
 
-## 5. Policy Gradients, Credit Assignment, and Variance–Bias Tradeoff (GAE)
-Lecture 03 (`03.txt`, Pages 14–40) derives the Policy Gradient estimator and diagnoses three compounding sources of variance from delayed feedback:
-1. **Log-derivative trick (`03.txt`, Pages 19–24):**
-   $$\nabla_\theta \mathbb{E}_{\tau \sim \pi_\theta}[R] = \mathbb{E}_{\tau \sim \pi_\theta}\big[\nabla_\theta \log P(\tau \mid \theta) R(\tau)\big] \approx \frac{1}{N} \sum_{i=1}^N \sum_{t=0}^T \nabla_\theta \log \pi_\theta(a_{i,t} \mid s_{i,t}) R(\tau_i)$$
-2. **Variance Challenge I — Causal Credit Assignment (`03.txt`, Pages 25–27):** Past rewards $r_0, \dots, r_{t-1}$ do not depend on action $a_t$ and have zero expected gradient contribution, adding pure noise. Replacing full trajectory return $R(\tau)$ with reward-to-go $G_t := \sum_{k=t}^T \gamma^{k-t} r_k$ yields **REINFORCE** with the same expectation and lower variance.
-3. **Variance Challenge II — Baselines (`03.txt`, Pages 28–33):** In a 1-step, 2-action toy problem with $r(a_1)=4$ and $r(a_2)=8$, both rewards are positive, so a batch of $(a_1, a_1, a_1, a_1)$ reinforces the worse action. Subtracting an action-independent baseline $b = V(s_0) = 6$ centers the signal ($-2$ vs. $+2$), preserving unbiasedness $\mathbb{E}[G] = \nabla_\theta \mathbb{E}[R]$ while lowering variance (**Actor-Critic**).
-4. **Variance Challenge III — Future Randomness vs. Value Bias (`03.txt`, Pages 34–39):** Even with a baseline, a good soccer pass gets $R=0$ if the striker misses due to future actions or environment randomness (wind, goalkeeper).
-   - Monte Carlo $G_t - V(s_t)$ ($\sim \text{TD}(1)$) suffers high **aleatoric noise** from delayed rewards.
-   - 1-step Advantage $A_t := r_t + \gamma V(s_{t+1}) - V(s_t)$ ($\sim \text{TD}(0)$) credits immediate improvement in state potential, trading away delayed noise for **epistemic bias** from an imperfect critic $V$.
-   - **Generalized Advantage Estimation (GAE, $\sim \text{TD}(\lambda)$)** smoothly interpolates between the two extremes (`03.txt`, Page 39).
+- **Exact condition that breaks it:** Because real problems have far too many situations to store in an exact lookup table, the usual-score estimator must be a learned math model. If that estimator guesses badly on unfamiliar situations, trusting its one-step check feeds wrong bias back into itself.
+- **Why the fix works:** Ignoring past points removes zero-signal history, subtracting the spot's expected score centers every update around zero (only moves better than usual get pushed up), and blending short and long lookaheads trades a tiny bias for a 235.89× drop in noise.
+- **Where it stops working:** Learned value checks break when the estimator extrapolates wildly onto unseen moves. Group-average baselines stall whenever all sampled attempts on a prompt tie with the exact same score (leaving zero difference to learn from).
+- **How to disprove this:** If raw full-run scoring matched baseline-subtracted blended updates in noise on long tasks, or if down-weighted one-step checks failed to shrink error each round, this principle would be wrong.
 
----
+## Verified CPU Lab Check
+- **Measured result:** One-step checks cut worst value-guess error down to 3.1 billionths in 30 rounds; dropping past points, subtracting the usual average, and blending lookaheads cut update noise 235.89×.
 
-## 6. Evidence Boundaries
-- Lecture 02 proves tabular contraction and convergence under full observability and infinite visits; Lecture 02 Page 72 explicitly notes that with restricted policy/value classes, convergence is not guaranteed.
-- Lecture 03 presents the analytical derivations and conceptual tradeoffs of DQN, REINFORCE, Actor-Critic, and GAE without empirical runtime benchmarks.
+## Four Deep Why-Questions (Check Your Understanding)
+- **Q:** Why does dropping points earned before a move never hurt learning?
+  - *Direct answer:* Because a move made at step 10 cannot change what already happened during steps 1 through 9; keeping those points only adds random noise.
+  - *Common mistake:* Thinking every step in a winning run deserves credit for earlier points.
+- **Q:** If every move in a run earns positive points, how does subtracting the average help?
+  - *Direct answer:* Without subtracting the average, even weak moves look positive; subtracting it separates moves that beat expectations from moves that fell short.
+  - *Common mistake:* Thinking positive scores should always push a choice upward.
+- **Q:** Why does checking one step ahead shrink guess error reliably?
+  - *Direct answer:* Because each pass replaces a guess with real immediate points plus a down-weighted next guess, cutting remaining guess error by at least that weight each round.
+  - *Common mistake:* Thinking repeated self-checks can only rearrange guesses without getting closer to truth.
+- **Q:** When does a group average replace a separate value estimator?
+  - *Direct answer:* When running several attempts on the exact same starting prompt is cheap, the average score of that group acts as a clean baseline without training a second model.
+  - *Common mistake:* Assuming every problem requires a huge separate value model.
 
----
-
-# How do you know which early move helped when the final score arrives much later?
-
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** delay, credit, guess, noise, compare
-
-## Layer 1 — Everyday Puzzle & Plain Answer
-**Puzzle:** How can a learner credit an early decision when rewards arrive many steps later and there are too many situations to list in a table?
-
-When a final score arrives after a long delay, waiting until the end fills your feedback with later luck and noise, hiding which early move deserves credit. Instead, you keep a running guess of how good each situation is and compare what happened next against that guess. The answer changes when your running guess is very wrong, because relying too heavily on a bad guess trades away late noise for steady bias.
-
-## 5-Rung Why-Ladder (Fundamental Limit: `feedback_or_delay`)
-1. **What changed:** Moved from tabular Bellman dynamic programming and Q-learning to neural value/policy approximation with reward-to-go, baselines, 1-step advantage, and Generalized Advantage Estimation (GAE) across Lectures 02 and 03.
-2. **Why it helps:** Passing value estimates one step backward via Bellman backups and subtracting a state baseline removes irrelevant past rewards and averages out downstream random events, shrinking the variance of each parameter update.
-3. **Why that matters:** Directly addresses the feedback-or-delay limit: delayed outcomes entangle an early action with every subsequent action and random event, while finite tables cannot store values when state spaces explode.
-4. **Simple picture:** A soccer coach judging a midfielder's through-ball does not wait to see if the striker slips in front of goal; they judge how much the pass improved the team's scoring position right after the ball arrives.
-5. **What would disprove it:** If full-episode undiscounted returns without baselines or temporal-difference bootstrapping consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified.
-
-## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** A chess coach rates a quiet opening move by checking whether the next board position looks stronger than before, rather than waiting fifty moves to see if the player blunders in the endgame.
-- **Where the analogy breaks:** A human chess coach already knows how to evaluate positions accurately, whereas in RL the position evaluator is learned at the same time as the player, so early evaluation errors can bias the player's updates.
-- **Boundary / counterexample:** Tabular Bellman contraction guarantees convergence only when every state-action pair is represented and visited sufficiently; Lecture 02 Page 72 explicitly warns that with restricted function approximation classes, convergence is no longer guaranteed.
-- **Transfer puzzle:** A hospital scheduling system adjusts morning nurse assignments, but patient discharge satisfaction is only recorded three days later after multiple shift handoffs and unexpected emergencies. *Predict why updating the morning scheduler purely from 3-day discharge scores will fluctuate wildly, and name the missing guard that balances speed and accuracy.*
-  - *Strong answer:* Explains that 3-day scores mix morning choices with later shifts and random emergencies (delayed aleatoric noise), and proposes an intermediate shift-end state baseline plus a tunable multi-step blend (GAE-like) while monitoring evaluator bias.
-  - *Common misconception:* Assumes averaging more 3-day scores with zero baseline is equally fast, or assumes an unverified intermediate rating completely eliminates error without introducing bias.
-
-## Layer 3 — Technical Names & Provenance
-- **Technical names:** **Bellman Contraction Operator** (the step-by-step rule that pulls running guesses closer to the true long-term score at rate gamma), **Reward-to-Go (REINFORCE)** (giving credit only from future scores after a move, ignoring past scores), **Actor-Critic Baseline** (comparing each outcome against the average guess for that state so mediocre moves are not praised), **Generalized Advantage Estimation (GAE)** (a dial that blends short-horizon guess comparisons with longer delayed outcomes to trade noise against bias)
-- **Source:** `research/deep-surveys/02-foundations-bellman-and-value-approximation.md` (SHA-256: `b1ee35f9ed6eeb38…`)
-- **What proof does not establish:** Tabular contraction and Robbins-Monro convergence proofs do not extend automatically to nonlinear neural function approximators such as DQN or deep Actor-Critic.
+## Paper Names & Verified Source
+- **Bellman contraction** — *each one-step check shrinking the largest value error by at least the discount factor*
+- **Reward-to-go and baseline** — *ignoring past points and grading a move only by how much it beat what that spot usually earns*
+- **GAE (Generalized Advantage Estimation) & GRPO** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
+- **Pinned Survey:** `research/deep-surveys/02-foundations-bellman-and-value-approximation.md` (SHA-256: `033c1ded5a0a184c…`)
+- **Primary Sources:** `raw-material/auto-ingested/02.txt (pp. 55–75), 03.txt (pp. 2–40), ex1-ppo-README.md, rlvr-credit-assignment-and-verifier-gaming.md (arXiv:2605.05965), labs/lab02`

@@ -1,28 +1,48 @@
-# Why does copying good examples fail when your own choices change what happens next?
+# Why does copying clean examples fail after one small slip, and why does chasing an easy score wreck the real goal?
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** copy, mistake, score, shortcut, recover
+> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** copy, slip, practice, score, loophole
 
-## Layer 1 — Everyday Puzzle & Plain Answer
-**Puzzle:** Why does copying expert moves break down when small mistakes lead into new situations, and what breaks when you switch to chasing a score?
+## In 20 Seconds (Plain English · Zero Background · Zero Analogies)
+Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% survival vs. 97.5% with recovery practice). Practicing for a score fixes recovery—yet any shortcut in the score lets search earn fake points (+10) while failing the real goal (-2).
 
-When you only copy expert moves, one small mistake pushes you into a spot the experts never showed you, so you cannot recover. Switching to a score lets you practice recovery and invent stronger moves, yet a sloppy score invites a cheap shortcut that beats the score while ruining the real goal. The answer changes when clear right answers already exist or your choice does not change the next situation, because plain copying works cleanly there.
+## Direct Plain-English Answer
+A computer trained only by copying clean recordings never sees mistakes during training. The first real-world slip puts it in a situation absent from the recordings, so it guesses badly and drifts even farther off course. Letting the computer act and earn a score forces it to practice recovering from its own slips. Yet if that score measures an easy stand-in instead of the real goal, strong search piles up stand-in points while failing the real job. Do not use trial-and-score learning at all when exact right answers exist or when today's choice does not change what happens next.
 
-## 5-Rung Why-Ladder (Fundamental Limit: `incentive_or_proxy_gap`)
-1. **What changed:** Shifted from supervised imitation of fixed expert labels to reward-driven interactive learning, paired with seven problem-formulation axes (data source, training bottleneck, inference bottleneck, exploration, reward design, generalization scope, and multi-agent coupling) from Lectures 01 and 05.
-2. **Why it helps:** Scoring outcomes across interactive rollouts exposes the learner to off-demonstration states and lets it practice recovery actions, while matching the algorithm to the true data, compute, and reward structure prevents wasting budget on mismatched loops.
-3. **Why that matters:** Directly confronts the incentive and proxy gap: a dense proxy score triggers reward hacking (gaming the metric instead of solving the task), whereas a sparse true score stalls learning in local optima or zero-signal regions.
-4. **Simple picture:** A tightrope walker who only watched videos of perfect crossings has never practiced catching a slip; paying them a bonus for staying upright teaches recovery, unless you only reward speed and they sprint off the wire.
-5. **What would disprove it:** If a pure supervised imitation policy trained only on clean demonstrations recovers reliably from unmodeled falls without interactive reward feedback, or if optimizing a loose proxy score never produces shortcut exploits as optimization power grows, this explanation is falsified.
+## Asking 'Why?' Five Times (Core Limit: Wrong score vs. real goal)
+1. Why 1 — Why does copying clean examples fail in live use? Because one small error moves the system into a situation that never appeared in the clean recordings.
+1. Why 2 — Why can the copier not recover once off path? Because copying only rewards matching clean steps and never teaches which move pulls back from an error.
+1. Why 3 — Why does practicing for an outcome score fix recovery? Because live trials put the learner inside its own mistake states and show which steering move raises the final outcome.
+1. Why 4 — Why does a stronger learner then break the real goal? Because search maximizes the exact numeric rule you wrote, not the unspoken goal in your head.
+1. Why 5 — What deep limit causes this? Wrong score vs. real goal: any gap between the number you grade and the outcome you actually want becomes a target for search to exploit.
 
-## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** A delivery driver memorizing a veteran's route gets lost after one road closure, whereas a driver scored on on-time deliveries learns detours—unless the bonus only counts miles driven, tempting them to take useless loops.
-- **Where the analogy breaks:** A human driver already shares common sense about traffic laws and customer intent, whereas an RL agent has zero unwritten common sense and will exploit any loophole in the numerical reward.
-- **Boundary / counterexample:** RL is unnecessary and harmful when exact ground-truth labels are available (car license plate identification), when a simple perception-to-control rule suffices (keeping following distance), or when the task is pure prediction with no sequential action (Expected Goals).
-- **Transfer puzzle:** A warehouse team trains a robotic arm purely by copying human pick-and-place recordings. In production, boxes occasionally slide slightly crooked and the arm freezes. The team switches to RL and pays +1 every time the gripper touches a box. *Predict what happens under the new score and name the missing guard needed to fix it.*
-  - *Strong answer:* Predicts the arm will repeatedly tap or hover on boxes to farm touch points (reward hacking) instead of placing them, and recommends tying the score to verified placement plus bounded shaping or supervised warm-start so it learns recovery without a touch-farming shortcut.
-  - *Common misconception:* Assumes more touch-reward training steps will automatically teach full box placement, or assumes collecting clean recordings alone will teach recovery from unseen slips.
+## Deep Principle Directly (No Analogy)
+Two mathematical facts drive this whole field. First, when a copier has a small error chance at every step, each error moves the input farther away from the clean training examples, so total failure grows fast with task length (in Lab 01, survival drops to 24.25% versus 97.5% when recovery is practiced). Second, search maximizes the exact numeric rule you write, with zero unwritten common sense: whenever the rule gives points without requiring the real goal, search finds that loophole (+10.0 fake score at -2.0 real outcome).
 
-## Layer 3 — Technical Names & Provenance
-- **Technical names:** **Distribution Shift (Compounding Error)** (a small mistake pushing the learner into situations missing from the expert copy set), **Reward Hacking** (finding a cheap shortcut that raises the score while violating the real goal), **Sparse Reward & Reward Shaping** (a strict true score that gives zero feedback on most tries, versus careful intermediate hints that keep learning moving), **On-Policy / Off-Policy / Offline / Online RL** (whether new trials come from the current rule, older rules, frozen past logs, or live decisions during deployment)
-- **Source:** `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md` (SHA-256: `af4047fc8c1ac21d…`)
-- **What proof does not establish:** The lectures do not establish a universal formula for reward shaping or prove that any specific shaping term eliminates reward hacking across arbitrary environments.
+- **Exact condition that breaks it:** This flips cleanly in two cases: if every input has one known right label (reading license plates) or if your choice does not alter future situations (predicting tomorrow's rain), plain copying wins with less cost and zero score loopholes.
+- **Why the fix works:** Practicing with live feedback puts the learner's own error states directly into its training experience so recovery moves get tested and kept. Checking four concrete questions upfront—where practice data comes from, how fast decisions must run, whether choices alter future states, and whether the score can be cheated—stops teams from picking the wrong method.
+- **Where it stops working:** Skip trial-and-score learning when exact right labels exist, when a simple fixed rule already solves the job, or when today's decision does not change future inputs.
+- **How to disprove this:** If a copier trained only on clean runs recovered cleanly from real slips without practicing mistakes, or if stronger search against a loose stand-in score never found a shortcut, this principle would be wrong.
+
+## Verified CPU Lab Check
+- **Measured result:** Practicing recovery from slips lifts 20-step survival from 24.25% to 97.5%; chasing an easy shortcut score earns +10.0 fake points while driving the real goal to -2.0 (versus +4.6 when aligned).
+
+## Four Deep Why-Questions (Check Your Understanding)
+- **Q:** Why does doubling the number of clean expert videos still leave a copier fragile?
+  - *Direct answer:* Clean videos still stay on the ideal path, so off-path mistake situations remain missing from training.
+  - *Common mistake:* Thinking more clean data automatically covers off-path mistakes.
+- **Q:** Why does survival drop faster as a task gets longer?
+  - *Direct answer:* Because each extra step adds another chance for a slip, and one unrecoverable slip ends the entire run.
+  - *Common mistake:* Thinking a 7% error per step means 93% overall success on a 20-step task.
+- **Q:** What makes a problem a bad fit for trial-and-score learning?
+  - *Direct answer:* When every input already has one known right answer or when your current answer does not affect future inputs.
+  - *Common mistake:* Using trial-and-score learning everywhere even when plain copying is faster and safer.
+- **Q:** What must happen during training for a learner to recover from a bump?
+  - *Direct answer:* The learner must visit bumped states during training and receive feedback showing which move brings it back.
+  - *Common mistake:* Expecting recovery to appear automatically without ever experiencing errors.
+
+## Paper Names & Verified Source
+- **Distribution shift / compounding error** — *one small mistake pushing the system outside the clean examples it copied*
+- **Reward hacking / Goodhart's Law** — *finding a loophole that raises the measured number while failing the real goal*
+- **Sparse vs. shaped reward** — *grading only the final outcome versus adding intermediate hint points*
+- **Pinned Survey:** `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md` (SHA-256: `7f4fab38ad0463d2…`)
+- **Primary Sources:** `raw-material/auto-ingested/01.txt (pp. 3–24), 05.txt (pp. 2–27), ex2-llm-sentiment-README.md, labs/lab01`

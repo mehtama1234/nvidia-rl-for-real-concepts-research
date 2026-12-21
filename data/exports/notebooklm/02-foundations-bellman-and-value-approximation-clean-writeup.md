@@ -12,7 +12,7 @@ When a final score arrives after a long delay, waiting until the end fills your 
 2. **Why it helps:** Passing value estimates one step backward via Bellman backups and subtracting a state baseline removes irrelevant past rewards and averages out downstream random events, shrinking the variance of each parameter update.
 3. **Why that matters:** Directly addresses the feedback-or-delay limit: delayed outcomes entangle an early action with every subsequent action and random event, while finite tables cannot store values when state spaces explode.
 4. **Simple picture:** A soccer coach judging a midfielder's through-ball does not wait to see if the striker slips in front of goal; they judge how much the pass improved the team's scoring position right after the ball arrives.
-5. **What would disprove it:** If full-episode undiscounted returns without baselines or temporal-difference bootstrapping consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified.
+5. **What would disprove it:** If full-episode undiscounted returns without baselines or temporal-difference one-step value checking consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified.
 
 ## 3. Analogy & Where It Breaks
 - **Familiar example:** A chess coach rates a quiet opening move by checking whether the next board position looks stronger than before, rather than waiting fifty moves to see if the player blunders in the endgame.
@@ -21,5 +21,5 @@ When a final score arrives after a long delay, waiting until the end fills your 
 ## 4. Active-Recall Transfer Check
 - **Scenario:** A hospital scheduling system adjusts morning nurse assignments, but patient discharge satisfaction is only recorded three days later after multiple shift handoffs and unexpected emergencies.
 - **Question:** *Predict why updating the morning scheduler purely from 3-day discharge scores will fluctuate wildly, and name the missing guard that balances speed and accuracy.*
-- **Strong answer:** Explains that 3-day scores mix morning choices with later shifts and random emergencies (delayed aleatoric noise), and proposes an intermediate shift-end state baseline plus a tunable multi-step blend (GAE-like) while monitoring evaluator bias.
+- **Strong answer:** Explains that 3-day scores mix morning choices with later shifts and random emergencies (delayed unpredictable background noise), and proposes an intermediate shift-end state baseline plus a tunable multi-step blend (GAE-like) while monitoring evaluator bias.
 - **Common misconception:** Assumes averaging more 3-day scores with zero baseline is equally fast, or assumes an unverified intermediate rating completely eliminates error without introducing bias.

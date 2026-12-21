@@ -20,7 +20,7 @@
     "why_that_matters": "Directly addresses the feedback-or-delay limit: delayed outcomes entangle an early action with every subsequent action and random event, while finite tables cannot store values when state spaces explode.",
     "fundamental_limit": "feedback_or_delay",
     "simple_picture": "A soccer coach judging a midfielder's through-ball does not wait to see if the striker slips in front of goal; they judge how much the pass improved the team's scoring position right after the ball arrives.",
-    "disproof_test": "If full-episode undiscounted returns without baselines or temporal-difference bootstrapping consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified."
+    "disproof_test": "If full-episode undiscounted returns without baselines or temporal-difference one-step value checking consistently match or beat baseline-subtracted GAE updates on long-horizon noisy tasks with equal sample budgets, this causal account is falsified."
   },
   "familiar_situation": {
     "example": "A chess coach rates a quiet opening move by checking whether the next board position looks stronger than before, rather than waiting fifty moves to see if the player blunders in the endgame.",
@@ -49,8 +49,8 @@
     }
   ],
   "relationships": [
-    "Reward delay injects downstream randomness (aleatoric noise) into full-episode credit assignment.",
-    "Bootstrapping through a learned value guess shortens the credit horizon, trading downstream noise for value-estimation error (epistemic bias).",
+    "Reward delay injects downstream randomness (unpredictable background noise) into full-episode credit assignment.",
+    "One-step value checking through a learned value guess shortens the credit horizon, trading downstream noise for value-estimation error (epistemic bias).",
     "State-space explosion breaks O(|S|) tables and forces function approximation across similar states."
   ],
   "mechanism": [
@@ -89,13 +89,13 @@
     "what_proof_does_not_establish": "Tabular contraction and Robbins-Monro convergence proofs do not extend automatically to nonlinear neural function approximators such as DQN or deep Actor-Critic.",
     "source_sha256": "b1ee35f9ed6eeb389f91d6178b1d4ef30157d51b5708b1ea909510a5abcda114"
   },
-  "challenge": "Objection: Why not always use 1-step bootstrapping (TD(0)) to eliminate all delayed noise? Check: Evaluate updates when the critic V(s) is freshly initialized or poorly fit; pure 1-step bootstrapping feeds critic errors directly into policy gradients, which is why GAE tunes the blend.",
+  "challenge": "Objection: Why not always use 1-step one-step value checking (TD(0)) to eliminate all delayed noise? Check: Evaluate updates when the critic V(s) is freshly initialized or poorly fit; pure 1-step one-step value checking feeds critic errors directly into policy gradients, which is why GAE tunes the blend.",
   "transfer": {
     "scenario": "A hospital scheduling system adjusts morning nurse assignments, but patient discharge satisfaction is only recorded three days later after multiple shift handoffs and unexpected emergencies.",
     "question": "Predict why updating the morning scheduler purely from 3-day discharge scores will fluctuate wildly, and name the missing guard that balances speed and accuracy."
   },
   "rubric": {
-    "strong": "Explains that 3-day scores mix morning choices with later shifts and random emergencies (delayed aleatoric noise), and proposes an intermediate shift-end state baseline plus a tunable multi-step blend (GAE-like) while monitoring evaluator bias.",
+    "strong": "Explains that 3-day scores mix morning choices with later shifts and random emergencies (delayed unpredictable background noise), and proposes an intermediate shift-end state baseline plus a tunable multi-step blend (GAE-like) while monitoring evaluator bias.",
     "partial": "Recognizes that 3-day feedback is noisy or delayed, without explaining the bias-variance tradeoff of relying on an imperfect intermediate estimator.",
     "misconception": "Assumes averaging more 3-day scores with zero baseline is equally fast, or assumes an unverified intermediate rating completely eliminates error without introducing bias."
   },

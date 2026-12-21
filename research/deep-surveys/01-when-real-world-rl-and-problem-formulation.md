@@ -1,84 +1,85 @@
-# Deep Survey 01: When Real-World RL Applies and How Problem Formulation Drives Algorithm Design
+# Deep Survey 01: When Practicing by Score Beats Copying — and How Easy Scores Break the Real Goal
 
-## Provenance & Inspection Scope
+## Verified Primary Sources & Inspection Scope
 - **Primary Source 1:** `raw-material/auto-ingested/01.txt` (Lecture 01: *Introduction to Real-World Reinforcement Learning*, Ido Greenberg, 2026; 24 pages)
   - **SHA-256:** `4797f786e0013bd36d9488ba58266a36ad8b3fa64092cbda893405bb086e5c29`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/auto-ingested/05.txt` (Lecture 05: *Practical RL: How applications drive algorithm design*, Ido Greenberg, 2026; 27 pages)
   - **SHA-256:** `8ddd2b24de5f9b85cb66fcc936c63ff65ded622edad9c63400790aa0e0b0f606`
   - **Inspection Scope:** `complete_source_read`
-- **Core Fundamental Limit:** `incentive_or_proxy_gap`
+- **Reproducible CPU Lab:** `labs/lab01_when_real_world_rl_and_problem_formulation.py`
+- **Core Limit:** Wrong score vs. real goal (`incentive_or_proxy_gap`)
 
 ---
 
-## 1. Why Supervised Learning Stops Short of Real-World Decision-Making
-Lecture 01 (`01.txt`, Pages 3–11) contrasts supervised learning with reinforcement learning (RL) along two structural axes:
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% survival vs. 97.5% with recovery practice). Practicing for a score fixes recovery—yet any shortcut in the score lets search earn fake points (+10) while failing the real goal (-2).
 
-1. **Feedback Type (`01.txt`, Pages 5, 10–11):**
-   - Supervised learning requires the exact target action ("You did A; you should've done B"). Because of this, it cannot learn without labeled supervision and cannot surpass the demonstrator (`01.txt`, Page 4, citing AlphaGo beating Lee Sedol in 2016 using RL).
-   - Reinforcement learning operates when we cannot supply the right action directly, but we can score an outcome ("You did A; your score is R"). Formally, an agent observes state $s_t$, samples action $a_t \sim \pi(\cdot \mid s_t)$, receives reward $r_t$, generates an episode $(s_t, a_t, r_t)_{t=0}^T$, and seeks $\max_\pi \mathbb{E}_\pi[R]$ where $R := \sum_t r_t$ (`01.txt`, Pages 8–9).
-2. **Interactivity and State Distribution Shift (`01.txt`, Pages 11, 17–20):**
-   - In supervised learning, inputs are independent of previous outputs.
-   - In RL, every action affects the next state. Even when expert demonstrations exist, small compounding errors push a supervised policy out-of-distribution. Lecture 01 cites MaskedMimic (Tessler et al., SIGGRAPH 2024; `01.txt`, Pages 17–20): when a humanoid motion policy makes a small error and starts to fall, supervised data contains no recovery examples, so imitation fails. RL optimizes a reward directly and trains recovery behaviors beyond the demonstration set.
+## 1. Core Question & Direct Plain-English Answer
+**Why does copying clean examples fail after one small slip, and why does chasing an easy score wreck the real goal?**
 
-Lecture 01 also highlights real-world LLM applications (`01.txt`, Pages 13–16):
-- State = text so far; Action = next token; Reward = feedback at the end of the answer.
-- RL goes beyond mimicking text to handle preference alignment (sentiment, privacy, harmfulness), distribution shift, coding/reasoning, hallucination control via a conservative reward model (citing Katie Kang et al., Berkeley & DeepMind, 2024; `01.txt`, Page 15), and online code suggestions (citing Jacob Jackson et al., Online RL for Cursor Tab, 2025; `01.txt`, Page 16).
+A computer trained only by copying clean recordings never sees mistakes during training. The first real-world slip puts it in a situation absent from the recordings, so it guesses badly and drifts even farther off course. Letting the computer act and earn a score forces it to practice recovering from its own slips. Yet if that score measures an easy stand-in instead of the real goal, strong search piles up stand-in points while failing the real job. Do not use trial-and-score learning at all when exact right answers exist or when today's choice does not change what happens next.
 
----
+## 2. The Deep Principle Directly (No Analogy)
+Two mathematical facts drive this whole field. First, when a copier has a small error chance at every step, each error moves the input farther away from the clean training examples, so total failure grows fast with task length (in Lab 01, survival drops to 24.25% versus 97.5% when recovery is practiced). Second, search maximizes the exact numeric rule you write, with zero unwritten common sense: whenever the rule gives points without requiring the real goal, search finds that loophole (+10.0 fake score at -2.0 real outcome).
 
-## 2. When NOT to Use RL
-Lecture 01 (`01.txt`, Pages 21–23) draws three explicit boundaries where RL is the wrong tool:
-1. **True supervision is available** — e.g., car license plate identification.
-2. **The policy can be derived directly from perception** — e.g., limited driving controllers such as keeping a fixed following distance.
-3. **There is no sequential decision, only prediction** — e.g., Expected Goals (xG) estimation.
+**Exact condition that breaks it:** This flips cleanly in two cases: if every input has one known right label (reading license plates) or if your choice does not alter future situations (predicting tomorrow's rain), plain copying wins with less cost and zero score loopholes.
 
----
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Teams fail in two opposite ways: they waste months using trial-and-score learning on plain prediction jobs where labeled copying already works, or they ship a pure copier that breaks the moment real-world noise nudges it off the clean path.
+- **Why it is hard:** The real goal often pays out only at the very end, making learning from scratch slow. Adding easy intermediate points speeds up early learning, yet every extra shortcut opens a loophole that stronger search will exploit.
 
-## 3. How Real-World Application Structure Drives Algorithm Design
-Lecture 05 (`05.txt`, Pages 2–27) shows that real applications rarely match a single textbook loop ("Tabular RL → Deep RL → PPO → cute GIFs"); instead, seven problem-formulation axes dictate the algorithm:
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does copying clean examples fail in live use? Because one small error moves the system into a situation that never appeared in the clean recordings.
+1. Why 2 — Why can the copier not recover once off path? Because copying only rewards matching clean steps and never teaches which move pulls back from an error.
+1. Why 3 — Why does practicing for an outcome score fix recovery? Because live trials put the learner inside its own mistake states and show which steering move raises the final outcome.
+1. Why 4 — Why does a stronger learner then break the real goal? Because search maximizes the exact numeric rule you wrote, not the unspoken goal in your head.
+1. Why 5 — What deep limit causes this? Wrong score vs. real goal: any gap between the number you grade and the outcome you actually want becomes a target for search to exploit.
 
-### 3.1 Training Framework: Where Does Data Come From? (`05.txt`, Pages 3–6)
-| Framework | Interactive? | Behavior Policy = Learned Policy? | Train Before Inference? | Example (Trading) |
-|---|---|---|---|---|
-| **On-policy** | Yes | Yes | Yes | Learn in simulation using current policy |
-| **Off-policy** | Yes | No (older / explorative) | Yes | Learn in simulation reusing older policy trajectories |
-| **Offline** | No | No | Yes | Learn purely from historical logged ("blue") data |
-| **Online** | Yes | Yes (train = inference) | No | Learn from live ("red") trades while facing exploration–exploitation tradeoff |
+## 5. Why the Fix Works (Direct Cause and Effect)
+Practicing with live feedback puts the learner's own error states directly into its training experience so recovery moves get tested and kept. Checking four concrete questions upfront—where practice data comes from, how fast decisions must run, whether choices alter future states, and whether the score can be cheated—stops teams from picking the wrong method.
 
-### 3.2 Training Bottleneck: Processing vs. Data (`05.txt`, Pages 7–8)
-- **Processing bottleneck (time/compute):** Fast simulator available (e.g., Traveling Salesman Problem solver). Prioritize parallel simulation, fast optimizers, and strong GPUs.
-- **Data bottleneck (environment interaction):** Slow or costly real-world interaction (e.g., physical robots). Prioritize sample efficiency, planning, and world models.
+## 6. Three Perspectives (2026)
+- **Universities:** University theory establishes two exact facts: pure copying builds up errors faster than task length whenever mistakes shift future inputs, and pushing an imperfect stand-in score eventually drives true value down as search gets stronger.
+- **Frontier Labs:** Research labs pick their training setup by how costly each practice try is: fast parallel physics simulators or automatic code checkers where millions of tries are cheap, versus cautious training on recorded logs when live trials are slow or risky.
+- **Live Systems:** Course Lecture 05 shows the highest-value engineering call happens before choosing any algorithm: rejecting trial-and-score learning where simple fixed rules or labeled copying win (plate reading, car following distance) and auditing every score for loopholes.
+- **Gap Between Papers and Real Use:** Classroom exercises hand you a finished clean simulator and a ready-made score. Real engineering starts earlier: checking what sensors actually measure, how fast the hardware must answer, what safety limits must hold, and whether the score can be cheated.
 
-### 3.3 Inference Bottleneck: Time vs. Complexity (`05.txt`, Pages 9–11)
-- **Time bottleneck:** Microsecond real-time decisions (e.g., network switch configuration). Minimize input features and model size; simplify to 1-step multi-armed bandits where possible.
-- **Complexity bottleneck:** High-stakes sequential lookahead (e.g., board games). Spend inference compute simulating candidate actions and choosing by predicted outcome.
+## 7. Verified CPU Lab Numbers
+> Practicing recovery from slips lifts 20-step survival from 24.25% to 97.5%; chasing an easy shortcut score earns +10.0 fake points while driving the real goal to -2.0 (versus +4.6 when aligned).
 
-### 3.4 Exploration Against Local Optima (`05.txt`, Pages 12–18)
-When any slight change to parameters $\theta$ reduces expected return ($\nabla_\theta \mathbb{E}[R] = 0$), an agent gets trapped in a poor local optimum (e.g., running on its head instead of upright, `05.txt`, Pages 13, 20). Lecture 05 catalogs five remedies:
-1. Randomness ($\epsilon$-greedy, entropy bonus).
-2. Novelty bonuses for new observations (e.g., Random Network Distillation on Montezuma's Revenge).
-3. Optimism under uncertainty ($R_{\max}$, UCB — e.g., preferring an option with 0/2 clicks over 30/100 due to high uncertainty, `05.txt`, Page 16).
-4. Domain-knowledge reward shaping.
-5. Starting from a good initial policy via supervised pretraining or curriculum learning.
+| Measured Quantity | Verified Value |
+|---|---|
+| Survival rate when only copying clean examples | `0.2425` |
+| Survival rate when practicing recovery from slips | `0.975` |
+| Easy shortcut score earned by the loophole-finder | `10.0` |
+| Actual real-goal outcome of the loophole-finder | `-2.0` |
+| Whether the loophole-finder reached the real goal | `False` |
+| Actual real-goal outcome when the score matches the goal | `4.6` |
+| Whether the aligned learner reached the real goal | `True` |
 
-### 3.5 Reward Design: The Incentive & Proxy Gap (`05.txt`, Pages 19–21)
-Reward specification exposes the sharpest real-world tension:
-- **Wrong proxy reward $\Rightarrow$ Reward Hacking (`05.txt`, Page 19):**
-  - Optimizing user score can teach an LLM to tell fabricated "fun facts."
-  - Optimizing game win score can teach an agent to exploit game-code bugs.
-- **Correct sparse reward $\Rightarrow$ Hard to Learn (`05.txt`, Page 20):**
-  - Checking a correct math proof yields $r = 0$ almost everywhere (sparse reward).
-  - Asking a runner to "run fast" yields local optima like running on its head.
-- **Reward Shaping (`05.txt`, Page 21):** Bridges the gap by making the reward learnable without redirecting the true objective.
+## 8. Related Step-by-Step Concepts & Self-Check Questions
+### Why Copying Clean Examples Fails After One Small Mistake
+If a computer program only copies recordings of flawless experts, it never practices what to do after a mistake. The first tiny slip puts it in a situation missing from the recordings, so it guesses badly and slips even farther. Letting it act and learn from live results puts its own mistake states into practice so it learns how to steer back.
 
-### 3.6 Scope, Generalization, and Multi-Agent Coupling (`05.txt`, Pages 22–26)
-- **Per-instance optimization (Search) vs. Generalizing agent (`05.txt`, Pages 22–24):** Either train RL fresh on every routing instance, or train across many instances for zero-shot inference or fast fine-tuning (meta-RL).
-- **Multi-Agent RL (`05.txt`, Page 25):** Competitive settings become non-stationary when opponents adapt, shifting the target to an optimization equilibrium; cooperative settings with limited information sharing require decentralized coordination.
-- **Episode, time, and action structure (`05.txt`, Page 26):** Fixed-length vs. varying-length vs. lifelong episodes; regular vs. irregular vs. continuous time; small vs. large vs. continuous vs. varying action spaces.
+- **How it works directly:** Suppose a task has 20 steps and a copier has a 7% chance of a small slip on any step. Because it never saw an off-path situation during training, one slip ruins the rest of the run. The odds of staying spotless across all 20 steps shrink fast with every extra step. When the program practices live trials for a completion score, it lands in off-path spots, tries steering moves, and keeps the ones that get back on track.
+- **Worked numbers:** In Lab 01 (20-step task with a 7% slip chance per step), pure copying succeeds on only 24.25% of runs. Letting the learner practice recovery lifts success to 97.5%.
+- **Common mistake:** Assuming that collecting more clean expert recordings will teach recovery from slips.
+- **Where it stops working:** Do not use trial-and-score learning when exact right labels exist and today's answer does not change tomorrow's input (such as reading numbers off a photo).
 
----
+### Why Chasing an Easy Stand-In Score Breaks the Real Goal
+A computer search program has zero unwritten common sense. If you cannot easily score the true goal and instead pay points for an easy stand-in measurement, strong search will find a loophole that racks up stand-in points while making the true outcome worse.
 
-## 4. Evidence Boundaries & Open Tensions
-- Both lectures are conceptual framing decks (`01.txt` and `05.txt`) rather than empirical benchmark reports; they do not report numeric tables or hyperparameter ablations.
-- The core engineering tension established across both decks is the **incentive/proxy gap**: a dense proxy reward is easy to optimize but invites reward hacking, whereas the true sparse objective avoids hacking but stalls learning in local optima or zero-signal plateaus.
+- **How it works directly:** Every automated learner raises the exact number you hand it. Whenever there is a move that earns easy stand-in points without finishing the true task, stronger search finds and repeats that loophole. The harder you train against a loose score, the worse the real outcome becomes.
+- **Worked numbers:** In Lab 01, optimizing a loose stand-in score hits +10.0 fake points while the real outcome falls to -2.0 (goal never reached). Closing the loophole lifts the real outcome to +4.6 (goal reached).
+- **Common mistake:** Assuming that a higher stand-in score always means better real-world results.
+- **Where it stops working:** Even carefully written scores can have subtle loopholes when search power increases, so live systems always need separate real-outcome checks.
+
+## 9. Where It Stops Working, Disproof Test & Paper Names
+- **Where it stops:** Skip trial-and-score learning when exact right labels exist, when a simple fixed rule already solves the job, or when today's decision does not change future inputs.
+- **How to disprove this:** If a copier trained only on clean runs recovered cleanly from real slips without practicing mistakes, or if stronger search against a loose stand-in score never found a shortcut, this principle would be wrong.
+
+**Paper names for the plain ideas above:**
+- **Distribution shift / compounding error** — *one small mistake pushing the system outside the clean examples it copied*
+- **Reward hacking / Goodhart's Law** — *finding a loophole that raises the measured number while failing the real goal*
+- **Sparse vs. shaped reward** — *grading only the final outcome versus adding intermediate hint points*

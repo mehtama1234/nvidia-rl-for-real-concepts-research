@@ -21,5 +21,5 @@ When real trials are scarce, guessing at random wastes almost every attempt befo
 ## 4. Active-Recall Transfer Check
 - **Scenario:** An autonomous indoor rover uses a prediction-error curiosity bonus to map an office building with a 10-step locked corridor leading to its charging dock. Halfway down the hall, a glass window overlooks a busy street with constantly changing traffic.
 - **Question:** *Predict where the rover will get stuck and explain why standard prediction-error curiosity fails there.*
-- **Strong answer:** Predicts the rover will park in front of the window staring at street traffic (the Noisy TV trap) because exogenous traffic stays unpredictable, keeping its prediction-error bonus permanently high instead of decaying with visits.
+- **Strong answer:** Predicts the rover will park in front of the window staring at street traffic (the Noisy TV trap) because unrelated outside traffic stays unpredictable, keeping its prediction-error bonus permanently high instead of decaying with visits.
 - **Common misconception:** Assumes the rover will quickly learn to predict street traffic and move on, or assumes random epsilon-greedy wandering would reliably solve the 10-step locked corridor instead.

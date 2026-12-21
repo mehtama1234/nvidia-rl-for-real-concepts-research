@@ -1,320 +1,327 @@
 # nvidia-rl-for-real-concepts-research — Collection: research-deep-surveys
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 8
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-21`) | Files: 8
 
 ## Source: `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md`
 
-# Deep Survey 01: When Real-World RL Applies and How Problem Formulation Drives Algorithm Design
+# Deep Survey 01: When Practicing by Score Beats Copying — and How Easy Scores Break the Real Goal
 
-## Provenance & Inspection Scope
+## Verified Primary Sources & Inspection Scope
 - **Primary Source 1:** `raw-material/auto-ingested/01.txt` (Lecture 01: *Introduction to Real-World Reinforcement Learning*, Ido Greenberg, 2026; 24 pages)
   - **SHA-256:** `4797f786e0013bd36d9488ba58266a36ad8b3fa64092cbda893405bb086e5c29`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/auto-ingested/05.txt` (Lecture 05: *Practical RL: How applications drive algorithm design*, Ido Greenberg, 2026; 27 pages)
   - **SHA-256:** `8ddd2b24de5f9b85cb66fcc936c63ff65ded622edad9c63400790aa0e0b0f606`
   - **Inspection Scope:** `complete_source_read`
-- **Core Fundamental Limit:** `incentive_or_proxy_gap`
+- **Reproducible CPU Lab:** `labs/lab01_when_real_world_rl_and_problem_formulation.py`
+- **Core Limit:** Wrong score vs. real goal (`incentive_or_proxy_gap`)
 
 ---
 
-## 1. Why Supervised Learning Stops Short of Real-World Decision-Making
-Lecture 01 (`01.txt`, Pages 3–11) contrasts supervised learning with reinforcement learning (RL) along two structural axes:
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% survival vs. 97.5% with recovery practice). Practicing for a score fixes recovery—yet any shortcut in the score lets search earn fake points (+10) while failing the real goal (-2).
 
-1. **Feedback Type (`01.txt`, Pages 5, 10–11):**
-   - Supervised learning requires the exact target action ("You did A; you should've done B"). Because of this, it cannot learn without labeled supervision and cannot surpass the demonstrator (`01.txt`, Page 4, citing AlphaGo beating Lee Sedol in 2016 using RL).
-   - Reinforcement learning operates when we cannot supply the right action directly, but we can score an outcome ("You did A; your score is R"). Formally, an agent observes state $s_t$, samples action $a_t \sim \pi(\cdot \mid s_t)$, receives reward $r_t$, generates an episode $(s_t, a_t, r_t)_{t=0}^T$, and seeks $\max_\pi \mathbb{E}_\pi[R]$ where $R := \sum_t r_t$ (`01.txt`, Pages 8–9).
-2. **Interactivity and State Distribution Shift (`01.txt`, Pages 11, 17–20):**
-   - In supervised learning, inputs are independent of previous outputs.
-   - In RL, every action affects the next state. Even when expert demonstrations exist, small compounding errors push a supervised policy out-of-distribution. Lecture 01 cites MaskedMimic (Tessler et al., SIGGRAPH 2024; `01.txt`, Pages 17–20): when a humanoid motion policy makes a small error and starts to fall, supervised data contains no recovery examples, so imitation fails. RL optimizes a reward directly and trains recovery behaviors beyond the demonstration set.
+## 1. Core Question & Direct Plain-English Answer
+**Why does copying clean examples fail after one small slip, and why does chasing an easy score wreck the real goal?**
 
-Lecture 01 also highlights real-world LLM applications (`01.txt`, Pages 13–16):
-- State = text so far; Action = next token; Reward = feedback at the end of the answer.
-- RL goes beyond mimicking text to handle preference alignment (sentiment, privacy, harmfulness), distribution shift, coding/reasoning, hallucination control via a conservative reward model (citing Katie Kang et al., Berkeley & DeepMind, 2024; `01.txt`, Page 15), and online code suggestions (citing Jacob Jackson et al., Online RL for Cursor Tab, 2025; `01.txt`, Page 16).
+A computer trained only by copying clean recordings never sees mistakes during training. The first real-world slip puts it in a situation absent from the recordings, so it guesses badly and drifts even farther off course. Letting the computer act and earn a score forces it to practice recovering from its own slips. Yet if that score measures an easy stand-in instead of the real goal, strong search piles up stand-in points while failing the real job. Do not use trial-and-score learning at all when exact right answers exist or when today's choice does not change what happens next.
 
----
+## 2. The Deep Principle Directly (No Analogy)
+Two mathematical facts drive this whole field. First, when a copier has a small error chance at every step, each error moves the input farther away from the clean training examples, so total failure grows fast with task length (in Lab 01, survival drops to 24.25% versus 97.5% when recovery is practiced). Second, search maximizes the exact numeric rule you write, with zero unwritten common sense: whenever the rule gives points without requiring the real goal, search finds that loophole (+10.0 fake score at -2.0 real outcome).
 
-## 2. When NOT to Use RL
-Lecture 01 (`01.txt`, Pages 21–23) draws three explicit boundaries where RL is the wrong tool:
-1. **True supervision is available** — e.g., car license plate identification.
-2. **The policy can be derived directly from perception** — e.g., limited driving controllers such as keeping a fixed following distance.
-3. **There is no sequential decision, only prediction** — e.g., Expected Goals (xG) estimation.
+**Exact condition that breaks it:** This flips cleanly in two cases: if every input has one known right label (reading license plates) or if your choice does not alter future situations (predicting tomorrow's rain), plain copying wins with less cost and zero score loopholes.
 
----
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Teams fail in two opposite ways: they waste months using trial-and-score learning on plain prediction jobs where labeled copying already works, or they ship a pure copier that breaks the moment real-world noise nudges it off the clean path.
+- **Why it is hard:** The real goal often pays out only at the very end, making learning from scratch slow. Adding easy intermediate points speeds up early learning, yet every extra shortcut opens a loophole that stronger search will exploit.
 
-## 3. How Real-World Application Structure Drives Algorithm Design
-Lecture 05 (`05.txt`, Pages 2–27) shows that real applications rarely match a single textbook loop ("Tabular RL → Deep RL → PPO → cute GIFs"); instead, seven problem-formulation axes dictate the algorithm:
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does copying clean examples fail in live use? Because one small error moves the system into a situation that never appeared in the clean recordings.
+1. Why 2 — Why can the copier not recover once off path? Because copying only rewards matching clean steps and never teaches which move pulls back from an error.
+1. Why 3 — Why does practicing for an outcome score fix recovery? Because live trials put the learner inside its own mistake states and show which steering move raises the final outcome.
+1. Why 4 — Why does a stronger learner then break the real goal? Because search maximizes the exact numeric rule you wrote, not the unspoken goal in your head.
+1. Why 5 — What deep limit causes this? Wrong score vs. real goal: any gap between the number you grade and the outcome you actually want becomes a target for search to exploit.
 
-### 3.1 Training Framework: Where Does Data Come From? (`05.txt`, Pages 3–6)
-| Framework | Interactive? | Behavior Policy = Learned Policy? | Train Before Inference? | Example (Trading) |
-|---|---|---|---|---|
-| **On-policy** | Yes | Yes | Yes | Learn in simulation using current policy |
-| **Off-policy** | Yes | No (older / explorative) | Yes | Learn in simulation reusing older policy trajectories |
-| **Offline** | No | No | Yes | Learn purely from historical logged ("blue") data |
-| **Online** | Yes | Yes (train = inference) | No | Learn from live ("red") trades while facing exploration–exploitation tradeoff |
-
-### 3.2 Training Bottleneck: Processing vs. Data (`05.txt`, Pages 7–8)
-- **Processing bottleneck (time/compute):** Fast simulator available (e.g., Traveling Salesman Problem solver). Prioritize parallel simulation, fast optimizers, and strong GPUs.
-- **Data bottleneck (environment interaction):** Slow or costly real-
+## 5. Why the Fix Works (Direct Cause and Effect)
+Practicing with live feedback puts the learner's own error states directly into its training experience so recovery moves get t
 
 ## Source: `research/deep-surveys/02-foundations-bellman-and-value-approximation.md`
 
-# Deep Survey 02: Foundations of RL, Bellman Equations, and Value/Policy Approximation
+# Deep Survey 02: Why Late Scores Bury Early Moves — and How Baseline Comparisons Cut Noise 235×
 
-## Provenance & Inspection Scope
+## Verified Primary Sources & Inspection Scope
 - **Primary Source 1:** `raw-material/auto-ingested/02.txt` (Lecture 02: *Foundations of Reinforcement Learning*, Shie Mannor, NVR TLV / ECE @ Technion, 2026; 77 pages)
   - **SHA-256:** `4feac8e1b9853df0af41ac8bd8c1f19e4a66f5360e2678b652e838e7ca8b9ce8`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/auto-ingested/03.txt` (Lecture 03: *Scaling up: Deep Reinforcement Learning*, Ido Greenberg, 2026; 40 pages)
   - **SHA-256:** `758c227e8f1d0c374f7719095d7905bdb86de83e962525a70a88e17f1f81332d`
   - **Inspection Scope:** `complete_source_read`
-- **Core Fundamental Limit:** `feedback_or_delay`
+- **Reproducible CPU Lab:** `labs/lab02_foundations_bellman_and_value_approximation.py`
+- **Core Limit:** Late feedback (`feedback_or_delay`)
 
 ---
 
-## 1. Markov Decision Processes and Long-Term Return
-Lecture 02 (`02.txt`, Pages 9–22) formalizes sequential decision-making under uncertainty as a Markov Decision Process (MDP) $(S, A, P, R)$:
-- $S$: set of states ($|S| = n$); $A$: set of actions ($|A| = k$).
-- $P(s, a, s')$: transition probability from $s$ to $s'$ under action $a$.
-- $R(s, a)$: immediate reward (a random variable, e.g., $-1$ w.p. $0.5$, $+10$ w.p. $0.35$, $+20$ w.p. $0.15$; `02.txt`, Page 15).
-- A trajectory $(s_0, a_0, r_0, s_1, a_1, r_1, \dots)$ combines immediate rewards into a return (finite-horizon $H$, infinite-horizon discounted with $\gamma < 1$, undiscounted, or terminating MDP; `02.txt`, Pages 16–18).
-- **Inventory control example (`02.txt`, Page 19):** Inventory evolves as $x_{t+1} = x_t + a_t - d_t$ with sales $s_t = \min(x_t + a_t, d_t)$ and reward $R_t = P d_t - J(a_t) - C(x_{t+1})$.
-- **Key contrast with supervised learning (`02.txt`, Pages 12, 22):** The state distribution is policy-dependent; a small local change in policy can cause a large global change in return, and discovering information incurs an exploration cost.
-- **Deterministic optimality theorem (`02.txt`, Page 20):** In a fully observable discounted MDP, there exists a deterministic optimal policy $\pi^*$ optimal from every start state.
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+When the final score arrives dozens of steps late, every early move gets mixed with earlier points and later luck. Ignoring past points, subtracting what that spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting update noise 235.89×.
 
-Before full MDPs, Lecture 02 introduces the single-state **Multi-Armed Bandit** strawman (`02.txt`, Pages 23–27), presenting Upper Confidence Bound (UCB) with per-action confidence radius $\sqrt{2\log T / T_a}$ and regret bound $\sum \Delta_i \mathbb{E}[T_i]$ with $\mathbb{E}[T_a] \le \frac{8}{\Delta_a^2}\log T + c$.
+## 1. Core Question & Direct Plain-English Answer
+**Why does a long chain of steps hide which early move actually helped, and how do one-step checks and average comparisons cut that noise 235×?**
 
----
+When you only learn whether a run succeeded fifty steps later, every early move gets judged by the sum of fifty separate events—including steps before it and random luck after it. That giant swing drowns out which move truly helped, so learning crawls. Three simple changes fix the math: ignore points earned before the move, subtract what that starting spot usually earns, and check one step ahead against a running value estimate. In Lab 02, those three steps cut update noise 235.89 times without changing the right learning direction.
 
-## 2. Bellman Equations, Contraction, and Tabular Planning
-Given a known MDP model, Lecture 02 (`02.txt`, Pages 29–48) defines value functions $V^\pi(s)$ and $Q^\pi(s, a)$ and establishes the Bellman recursion:
-- **Policy Evaluation (`02.txt`, Pages 31–33):**
-  $$V^\pi(s) = \mathbb{E}_{s' \sim P(s, \pi(s))}\big[R(s, \pi(s)) + \gamma V^\pi(s')\big]$$
-  This is a linear system of equations. On the 4-state cycle example ($s_0, s_1, s_2, s_3$ with $A=\{+1,-1\}$, $\gamma=1/2$, $R(s_i, a)=i$, random policy; `02.txt`, Pages 32–33), solving the system yields $V^\pi = (5/3, 7/3, 11/3, 13/3)$ and $Q^\pi(s_0, +1) = 7/6$, $Q^\pi(s_0, -1) = 13/6$ (`02.txt`, Page 35).
-- **Bellman Optimality & Contraction (`02.txt`, Pages 36–37):**
-  A policy $\pi$ is optimal if and only if $V^\pi(s) = \max_a Q^\pi(s, a)$ at every state $s$. The nonlinear Bellman optimality operator $T$ is a $\gamma$-contraction in $L_\infty$:
-  $$\|TV_1 - TV_2\|_\infty \le \gamma \|V_1 - V_2\|_\infty$$
-  Because $TV^* = V^*$, the optimal value functions $V^*$ and $Q^*$ are unique.
-- **Planning Algorithms (`02.txt`, Pages 40–48):**
-  1. **Linear Programming** (primal and dual).
-  2. **Value Iteration:** Propagates values backward from goals (illustrated on a grid world, `02.txt`, Pages 41–45), shrinking distance to $V^*$ by $\gamma$ per step; convergence rate scales as $1/(1-\gamma)$ (pseudo-polynomial, `02.txt`, Page 47).
-  3. **Policy Iteration:** Alternates computing $Q^\pi$ and setting $\pi(s) = \arg\max_a Q^\pi(s, a)$. Guarantees monotonic improvement $V_{t+1}(s) \ge V_t(s)$ and requires fewer (though costlier) iterations; worst-case complexity is polynomial for constant $\gamma$ and exponential for arbitrary $\gamma$ (`02.txt`, Page 48).
+## 2. The Deep Principle Directly (No Analogy)
+Two exact rules govern credit over time. First, checking each spot's value against immediate points plus a down-weighted next-spot value shrinks the largest guess error by a fixed fraction every pass—down to 3.1 billionths after 30 passes when future steps carry weight 0.5. Second, subtracting any number that depends only on the current spot leaves the average learning direction mathematically unchanged while stripping out huge run-to-run swings (noise drops from 73.35 down to 0.311).
 
----
+**Exact condition that breaks it:** Because real problems have far too many situations to store in an exact lookup table, the usual-score estimator must be a learned math model. If that estimator guesses badly on unfamiliar situations, trusting its one-step check feeds wrong bias back into itself.
 
-## 3. Tabular Learning: Model-Based vs. Model-Free Bootstrapping
-When the transition and reward model is unknown (`02.txt`, Pages 50–67):
-- **Model-based learning (`02.txt`, Pages 51–57):** Estimate $P'(s, a, s') = \#(s, a, s') / \#(s, a, \cdot)$ and $R'(s, a) = \text{AVG}(r \mid s, a)$ from trajectories, then plan on the estimated model. Requires sufficient sampling of every 
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Real tasks have more possible situations than atoms in the universe, so exact value tables cannot fit in computer memory—yet grading every move by the raw final score of a long run is far too noisy to learn quickly.
+- **Why it is hard:** Every credit method sits on a hard balance: full end-to-end scores are unbiased but wildly noisy, while learned short-step value guesses are quiet but can drift into wrong answers when trained on stale records.
+
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does basic score-based learning crawl on long tasks? Because each update jumps wildly up and down from one run to the next.
+1. Why 2 — Why do the updates jump so violently? Because multiplying an early move by the entire run's score mixes in points earned earlier and unrelated randomness from dozens of later steps.
+1. Why 3 — Why do dropping past points and subtracting the usual score cut noise 235.89×? Because the removed terms average to zero over time, so removing them keeps the exact right direction while collapsing spread.
+1. Why 4 — Why can we not just run exact one-step checks on every state? Because exact tables require visiting every possible situation, which explodes far past what any computer can store in robotics or language.
+1. Why 5 — What deep limit forces this trade-off? Late feedback: when outcomes arrive many steps after choices, you must always balance noisy full-run truth against imperfect short-step estimates.
+
+## 5. Why the Fix Works (Direct Cause and Effect)
+Ignoring past points removes zero-signal history, subtracting the spot's expected score centers every update around zero (only moves better than
 
 ## Source: `research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md`
 
-# Deep Survey 03: Trust Regions, PPO, and Modern Policy Stability
+# Deep Survey 03: Why One Oversized Update Ruins Tomorrow's Practice — and How Step Fences Stop It
 
-## Provenance & Inspection Scope
+## Verified Primary Sources & Inspection Scope
 - **Primary Source 1:** `raw-material/auto-ingested/04.txt` (Lecture 04: *Don't Move Too Far: Trust regions, PPO, and policy gradients today*, Gal Dalal, NVIDIA Research, Oct 11, 2026; 29 pages)
   - **SHA-256:** `edb38e48786810c7417703fd609d2bfaa8f8a28e383dc5e5c559316beb164f62`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/exercises/ex1-ppo-README.md` (Exercise 1: *Toy PPO — Policy Gradient from REINFORCE to PPO*, Ido Greenberg, NVIDIA Research; 129 lines)
   - **SHA-256:** `9b87be06abf728bdb6f25b8b1baf4de76815634fc981ff38208ec4b346e6b753`
   - **Inspection Scope:** `complete_source_read`
-- **Core Fundamental Limit:** `boundary_constraint`
+- **Reproducible CPU Lab:** `labs/lab03_trust_regions_ppo_and_policy_stability.py`
+- **Core Limit:** Hard safety or reality wall (`boundary_constraint`)
 
 ---
 
-## 1. Why Step Size Is Everything in RL
-Lecture 04 (`04.txt`, Pages 3–7) isolates the structural difference between supervised gradient steps and policy gradient steps:
-- **Data-policy coupling (`04.txt`, Page 4):** In supervised learning, the dataset is fixed, so one bad gradient step costs one step. In RL, $\pi \rightarrow \text{data} \rightarrow \text{gradient} \rightarrow \pi$: one bad update collapses the policy, which poisons the next batch of collected rollouts.
-- **Parameter distance vs. Policy distance (`04.txt`, Pages 5–6):** A tiny change $\|\Delta\theta\|$ in weights can produce a drastic jump in action probabilities where $\pi_\theta$ is steep, while lowering the global learning rate stalls training where $\pi_\theta$ is flat. Therefore, step size must be measured in **policy space** via mean KL divergence averaged over visited states, whose Hessian is the Fisher information matrix $F$ (natural gradient; Kakade, 2001).
-- **Local Surrogate Objective (`04.txt`, Page 7):** To reuse trajectories collected by $\pi_{\text{old}}$, policy optimization scores a candidate $\pi_\theta$ using the probability ratio $r_\theta(a \mid s) = \pi_\theta(a \mid s) / \pi_{\text{old}}(a \mid s)$ weighted by estimated advantage $\hat{A}$. To first order, $J(\theta) \approx J(\theta_{\text{old}}) + \kappa L(\theta)$ with $\kappa = 1/(1-\gamma)$, and $L(\theta_{\text{old}}) = 0$ for exact $A$. However, far from $\theta_{\text{old}}$, the state visitation distribution diverges and the surrogate loses validity — it can only be trusted inside a local neighborhood.
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+In trial-and-score learning, the model's current habits collect tomorrow's practice runs. One oversized odds jump breaks tomorrow's data and locks in collapse—so safe training caps per-move odds shifts and halts extra passes the moment overall shift hits a ceiling.
 
----
+## 1. Core Question & Direct Plain-English Answer
+**Why can one too-large update wreck a trial-and-score learner permanently when a fixed-dataset learner simply steps back?**
 
-## 2. TRPO: Formal Trust-Region Constraint and Practical Bottlenecks
-Lecture 04 (`04.txt`, Pages 8–12) reviews Trust Region Policy Optimization (Kakade & Langford, 2002; Schulman et al., 2015):
-- **Lower-bound guarantee (`04.txt`, Page 9):** Maximizing a surrogate lower bound that is tight at $\theta_{\text{old}}$ ($L=0, \text{KL}=0$) guarantees monotonic improvement of $J(\theta)$ in theory — provided exact advantages $A$ and max-state KL are used. Practical TRPO uses estimated $\hat{A}$ and mean KL, so the exact guarantee no longer holds.
-- **Scale-invariant threshold (`04.txt`, Page 10):** Replacing an uncalibrated penalty coefficient $C$ with a KL budget $\delta \approx 0.01$ gives a task-agnostic constraint in KL units.
-- **Four-step TRPO update (`04.txt`, Page 11):** (1) Collect rollout with $\pi_{\text{old}}$ and estimate gradient $g$; (2) Run ~10 Conjugate Gradient (CG) iterations to solve $Fx = g$ using Hessian-vector products without forming $F$; (3) Scale the step to match quadratic KL budget $\delta$; (4) Perform backtracking line search ($\Delta\theta, \frac{1}{2}\Delta\theta, \frac{1}{4}\Delta\theta, \dots$) verifying actual mean $\text{KL} \le \delta$ and $L$ improvement.
-- **Why the field moved on (`04.txt`, Page 12):** TRPO is expensive (CG + line search every update), rigid (awkward with shared actor-critic networks and dropout), and incompatible with standard minibatch first-order SGD / Adam pipelines.
+When you train on a fixed library of labeled photos, a bad update does not harm the library—the next batch is still clean, so the model recovers. In trial-and-score learning, the model's own current habits collect tomorrow's practice runs. One oversized jump sends the model into broken habits that collect useless garbage runs, locking in failure. Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone.
 
----
+## 2. The Deep Principle Directly (No Analogy)
+A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw parameter steps does not protect the learner. Safe updates instead measure the odds shift between the old habits that collected the batch and the updated habits. In Lab 03, reusing one batch with no cap jumps 25× too far (shift 0.6911) and breaks; capping each move's odds ratio helps (0.0317), and adding an early-stop switch holds the shift cleanly inside 0.0266.
 
-## 3. PPO: First-Order Approximations, Drift, and Implementation Reality
-Lecture 04 (`04.txt`, Pages 13–20) presents Proximal Policy Optimization (PPO) as achieving TRPO-like stability with plain first-order SGD:
-1. **Option A — Adaptive KL Penalty (`04.txt`, Page 14):** Double $\beta$ when $\text{KL} > 1.5\delta$, halve $\beta$ when $\text{KL} < \delta / 1.5$. Notably, a related KL-regularized objective against a frozen reference policy $\pi_{\text{ref}}$ (not $\pi_{\text{old}}$) underpins RLHF and DPO.
-2. **Option B — Clipped Surrogate Ratio (`04.txt`, Pages 15–17):** Reuse a rollout of $N=4096$ steps for $K=10$ epochs of minibatch size $256$ using `ppo_loss(old_l
+**Exact condition that breaks it:** A per-move ceiling alone does not guarantee safety across multiple passes over the same batch: individual moves stop getting pushed, yet unclipped moves keep pulling overall choice odds outward unless a total-shift stop switch halts the pass.
+
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Reusing collected practice runs for several update passes saves costly simulation time, yet pushing too far on old runs makes the update math invalid and collapses performance mid-training.
+- **Why it is hard:** Computing an exact full-model probability fence on a giant model is too slow, while cheap per-move ceilings can still drift, stall rare good ideas, or erase choice variety.
+
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why can one bad update ruin an entire training run? Because the damaged learner immediately generates broken practice runs for the next round.
+1. Why 2 — Why is capping raw internal weight steps not enough? Because internal numbers map nonlinearly to actions: a tiny tweak can cause a massive jump in action odds.
+1. Why 3 — Why cap the new-to-old action odds ratio instead of solving an exact full-model constraint? Because capping the ratio runs at standard training speed while removing the payoff for pushing any action too far.
+1. Why 4 — Why can a per-move ratio cap alone still drift past the safe limit across several passes? Because even after some actions hit the cap, the remaining unclipped actions keep shifting overall choice odds.
+1. Why 5 — What deep limit governs this? Hard safety or reality wall: a batch of practice runs is only mathematically valid near the choice odds that collected it; crossing that boundary breaks the update.
+
+## 5. Why the Fix Works (Direct Cause and Effect)
+Capping each move's probability ratio removes the incentive to overshoot on a single batch, and halting extra passes the moment measured overall odds shift crosses a fixed limit (0.0266 in Lab 03) keeps tomorrow's data collection healthy.
+
+## 6. Three Per
 
 ## Source: `research/deep-surveys/04-model-based-rl-and-deep-exploration.md`
 
-# Deep Survey 04: Model-Based RL, Planning, and Deep Exploration
+# Deep Survey 04: Why Random Guessing Misses Long Chains — and Why Raw Surprise Gets Trapped by Noise
 
-## Provenance & Inspection Scope
+## Verified Primary Sources & Inspection Scope
 - **Primary Source 1:** `raw-material/auto-ingested/06.txt` (Lecture 06: *Model-Based Reinforcement Learning*, Assaf Hallak, NVIDIA; 15 pages)
   - **SHA-256:** `17dddd8465e65be4df7eec526de258b07715d0bb0b9f5f0643ebb92f3bbbee56`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/auto-ingested/07-08.txt` (Lecture 07–08: *Exploration in Reinforcement Learning: From Bandits to Deep Exploration*, Yonathan Efroni, Tel Aviv University / DoubleAI, & Claude, Anthropic; 51 pages)
   - **SHA-256:** `f4f7e5c3bc4ebce72d3803e91895d91054828778f69d8c8c415cfcde77d8a1cc`
   - **Inspection Scope:** `complete_source_read`
-- **Core Fundamental Limit:** `sample_support`
+- **Reproducible CPU Lab:** `labs/lab04_model_based_rl_and_deep_exploration.py`
+- **Core Limit:** Unseen paths (`sample_support`)
 
 ---
 
-## 1. Inductive Bias and the Model-Based RL Tradeoff
-Lecture 06 (`06.txt`, Pages 2–6, 15) frames RL algorithms along a spectrum of structural assumptions (**inductive bias**):
-- **Policy search (REINFORCE, TRPO):** Assumes almost nothing (neither Markov property nor full observability) and applies fixed compute per decision, regardless of difficulty. Cost: massive real data requirements, high gradient variance, and hard debugging (`06.txt`, Page 2). Playing chess via pure policy gradients means waiting to lose at the end of a game before learning something went wrong (`06.txt`, Page 3).
-- **Value-based (Q-learning, DQN):** Assumes full observability to enable iterative Bellman backups (`06.txt`, Page 5).
-- **Model-based (MCTS, MuZero, Dreamer):** Assumes the Markov property and fits or uses a world model $\hat{p}(s_{t+1}, r_t \mid s_t, a_t)$ predicting next state and reward (`06.txt`, Pages 5–6).
-- **Core tradeoff (`06.txt`, Pages 4, 15):** Stronger world assumptions increase data efficiency and allow lookahead planning, *provided the assumptions match reality*. Wrong assumptions introduce systematic **model bias**. In summary: *Model-based RL trades model bias and planning compute for sample efficiency and lookahead.*
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+Needing eight right moves in a row makes random guessing fail exponentially (0/400 solves). Adding a visit bonus that shrinks with tries solves 315/400—whereas rewarding raw prediction error traps the learner for 2,648 steps on pure random static that can never be predicted.
 
----
+## 1. Core Question & Direct Plain-English Answer
+**Why does random guessing fail every time on an eight-step sequence, and why does rewarding surprise trap the learner at random noise?**
 
-## 2. Planning, MPC, MCTS, AlphaZero, MuZero, and Dreamer
-Lecture 06 (`06.txt`, Pages 7–14) walks through five canonical ways to exploit a model:
-1. **Planning knobs (`06.txt`, Page 7):** Simulating *more trajectories* covers more possible futures and softens modeling errors; deeper *lookahead* shifts weight from an imperfect value estimate toward actual simulated rewards.
-2. **Model Predictive Control (MPC, `06.txt`, Page 8):** Observe current state $\rightarrow$ imagine candidate action sequences $\rightarrow$ score predicted returns $\rightarrow$ **execute only the first action** $\rightarrow$ re-plan on the new observation. Closed-loop re-planning corrects model drift online.
-3. **Monte Carlo Tree Search (MCTS) & AlphaZero (`06.txt`, Pages 9–11):** Repeatedly Select, Expand, Simulate, and Backpropagate value. AlphaZero replaces random rollouts with a learned value network and uses a policy network as PUCT action priors over known game rules (Go, Chess, Shogi), training the policy on MCTS visit counts $N(s, a)^{1/\tau}$ and value on game outcomes.
-4. **MuZero (`06.txt`, Page 12):** Removes the need for a known simulator by learning three planning-specific latent mappings: representation $h_\theta$ (observation history $\to$ latent state), dynamics $g_\theta$ (latent state + action $\to$ next latent state + reward), and prediction $f_\theta$ (latent state $\to$ policy + value). The latent state does not need pixel-perfect reconstruction — only reward, policy, and value fidelity.
-5. **Dreamer & DayDreamer (`06.txt`, Pages 13–14):** Trains an actor-critic entirely inside imagined latent trajectories generated by a learned world model. Lecture 06 explicitly separates hardware evidence from simulation studies (`06.txt`, Page 14):
-   - *Real hardware:* **DayDreamer** (Wu et al., CoRL 2022) trained a physical quadruped to stand and walk in about 1 hour without a simulator.
-   - *Simulation / theoretical studies:* UA-MBRL autonomous driving (Wu, Huang & Lv, IEEE T-IV 2022), Propofol PK–PD dosing (explicitly a theoretical case study, Clinical and Translational Science, 2023), and CLUE HVAC control on a simulated five-zone office building (Ding et al., ACM BuildSys 2023).
+When a payoff only appears after eight exact right choices in a row, picking randomly at each step multiplies the odds down toward zero (0 solves out of 400 in Lab 04). Giving rarely tried paths a hopeful visit bonus that shrinks as you collect tries forces systematic search down untouched branches (315 solves out of 400). Warning: if instead you reward whatever the learner fails to predict, pure random noise (like flickering screen static) stays unpredictable forever and traps the learner (2,648 wasted steps, solves crash to 23).
 
----
+## 2. The Deep Principle Directly (No Analogy)
+Two completely different kinds of unknowns exist. Missing-data uncertainty shrinks every time you visit a path—so adding a fading visit bonus guarantees you test every promising branch without getting stuck. Pure background randomness never shrinks no matter how many times you watch it—so rewarding raw prediction error creates an infinite false bonus. Likewise, planning ahead inside a learned simulator saves real tries only while the simulator is accurate; planning too far inside a slightly wrong simulator exploits its errors (return drops from 1.0 to 0.4 in Lab 04).
 
-## 3. From Multi-Armed Bandits to Optimism Under Uncertainty (UCB)
-Lecture 07–08 (`07-08.txt`, Pages 4–32) develops the theory of directed exploration under limited sample support:
-- **Why naive strategies fail (`07-08.txt`, Page 7):** Uniform random
+**Exact condition that breaks it:** In large continuous or visual spaces, no exact state ever repeats, so visit counts must be estimated by matching a fixed unchanging target function—which still struggles if unrelated random clutter fills the input.
+
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Hard real jobs—multi-step math proofs, long software tool chains, multi-part robot assembly—give zero score until an entire sequence succeeds, leaving random guessing completely blind.
+- **Why it is hard:** Real settings mix genuine untested paths with unpredictable background noise, while learned simulators accumulate small prediction errors on every imagined step forward.
+
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does occasional random guessing solve 0 out of 400 runs on an 8-step lock? Because needing eight consecutive right moves under random slips cuts the chance of reaching the end exponentially.
+1. Why 2 — Why does a fading visit bonus solve 315 out of 400 runs? Because raising the score of untried branches makes the learner follow one whole untested path to its end instead of flipping coins halfway.
+1. Why 3 — Why does adding a random flickering screen crash surprise-driven curiosity from 315 down to 23 solves (wasting 2,648 steps)? Because true random static can never be predicted, so surprise error never drops to zero.
+1. Why 4 — Why does learning a simulator not remove all exploration error? Because planning many steps ahead inside an inaccurate simulator finds fake high-scoring shortcuts that fail in reality (1.0 drops to 0.4).
+1. Why 5 — What deep limit binds both? Unseen paths: wherever you lack real data, both value estimates and learned simulators are guessing in the dark.
+
+## 5. Why the Fix Works (Direct Cause and Effect)
+Visit-based bonuses and fixed-target prediction error shrink to zero once a path is known, separ
 
 ## Source: `research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md`
 
-# Deep Survey 05: RL for Combinatorial Optimization and Vehicle Routing (VRP)
+# Deep Survey 05: Why Pairing a Learned Drafter With Exact Solvers Beats Pure Neural Networks in Delivery Routing
 
-## Evidence Pinning
+## Verified Primary Sources & Inspection Scope
 - **Primary local course source:** `raw-material/auto-ingested/09.txt` (SHA-256: `832ea109a8dafb39e199eaada22d8559414dddd30398806442aa3aed9cdfb9db`, `complete_source_read`, 17 pages, Lecture 09: *RL & Optimization*).
 - **Primary local frontier source:** `raw-material/frontier-sources/mvmoe-combinatorial-vrp-and-ilp-rl.md` (SHA-256: `93c034fe0a93e08c5356c5e427d50df79719dabfe3acf379ba8de25bbdff60ce`, `complete_source_read`, *Multi-Task Neural VRP Solvers (MVMoE), Learning to Remove ILP Cuts, and Classical Solver Trade-Offs (2024–2026)*).
-- **Deterministic Zero-GPU verification lab:** `labs/lab05_rl_for_combinatorial_optimization_and_vrp.py` (`simulate() -> dict`, verified metrics archived in `data/exports/lab-verification-results.json`).
-- **Fundamental Limit:** `waiting_or_movement` — combinatorial dispatch sits directly on a dual physical-and-computational movement frontier. Physically, trucks must traverse road networks under strict load capacities without wasting miles or triggering extra depot trips; computationally, classical search solvers burn wall-clock dispatch time exploring from scratch on every fresh instance under hard real-time budgets (`09.txt`, Pages 4, 7–8, 12–15/17; `mvmoe-combinatorial-vrp-and-ilp-rl.md`, Section 4).
+- **Reproducible CPU Lab:** `labs/lab05_rl_for_combinatorial_optimization_and_vrp.py`
+- **Core Limit:** Clock and hardware time (`waiting_or_movement`)
 
 ---
 
-## 1. Inverting the Optimization Question: From TSP to Industrial CVRP
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+Delivery routing needs thousands of exact stop swaps per second where classical solvers still beat standalone learned models. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, finishes 15.51× faster with shorter total distance.
 
-Standard machine learning uses numerical optimization to fit model parameters. Lecture 09 inverts that relationship: given a discrete combinatorial optimization problem, can we train a neural policy to construct or accelerate solutions directly (`09.txt`, Page 2/17)?
+## 1. Core Question & Direct Plain-English Answer
+**Why do standalone learned models lose to decades-old delivery routing solvers, and how does handing a learned draft to an exact solver cut search time 15.5×?**
 
-### 1.1 Problem Hierarchy: TSP and CVRP
-1. **Traveling Salesman Problem (TSP):** Choose a visit ordering over $n$ customer nodes to minimize total travel distance—an NP-hard problem where the number of candidate permutations grows factorially (`09.txt`, Page 3/17).
-2. **Capacitated Vehicle Routing Problem (CVRP):** Extends TSP by adding a central depot, customer demands $d_i$, and a fixed maximum vehicle capacity $Q$, requiring multiple vehicles that return to the depot whenever capacity is exhausted (`09.txt`, Pages 7–8/17). The objective is lexicographic: **first minimize the number of vehicles, then minimize total distance traveled** (`09.txt`, Page 7/17).
-3. **Industrial and Economic Stakes:** U.S. freight transportation costs exceed **$1,000B** annually, meaning even a **1% routing reduction** is worth over **$10B** (`09.txt`, Page 8/17, Page 17/17). This economic leverage motivates industrial GPU-accelerated routing engines such as **NVIDIA `cuOpt`** (`09.txt`, Page 8/17).
+Routing delivery trucks under weight limits and time windows requires checking thousands of exact stop-by-stop swaps. A standalone learned model picks routes in one fast pass, yet leaves extra miles on the table compared to tuned exact solvers. Classical solvers polish routes tightly, yet waste most of their 1-minute dispatch clock climbing out of blind random starting routes. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, hits target quality 15.51× faster and reaches shorter total distance (390.8 vs. 415.05 in Lab 05).
 
-### 1.2 Why Combinatorial Optimization Is an Ideal RL Test-Bed
-Lecture 09 observes that discrete optimization is uniquely clean for studying algorithmic ideas: an action is often as simple as flipping a few bits or selecting the next graph edge, environments are fast and deterministic to simulate, and small percentage gains carry immense real-world value (`09.txt`, Page 17/17). Yet this cleanliness also strips away excuses—neural policies must compete head-to-head against decades of specialized operations-research solvers.
+## 2. The Deep Principle Directly (No Analogy)
+Two strengths do not overlap: exact local-search solvers test thousands of crisp edge swaps per second with guaranteed truck-capacity compliance, whereas learned models remember global cluster patterns across thousands of past maps in milliseconds. Starting the exact solver from learned drafts skips over 160 slow global-rearrangement rounds (11.2 rounds versus 174.5 from random starts) while keeping 100% of the exact solver's local precision.
 
----
+**Exact condition that breaks it:** Learned starting drafts add little value when a map is tiny enough for an exact solver to finish in milliseconds anyway, or when every single day's routing constraints share zero pattern with past days.
 
-## 2. Four Paradigms: Classical Solvers, Supervised Learning, Generative Models, and RL
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** U.S. freight exceeds $1,000B a year (so even 1% shorter routes saves over $10B), yet live dispatch runs under strict 1-minute clocks where pure exact search stalls and standalone learned models miss tight swaps.
+- **Why it is hard:** Real road distances are uneven (one-way streets, traffic), trucks have mixed weight limits and delivery windows, and a single invalid stop breaks the whole schedule.
 
-Lecture 09 evaluates four distinct paradigms for solving routing and combinatorial problems (`09.txt`, Pages 4–6/17):
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does Course Lecture 09 state plainly that standalone learned models usually lose to top classical truck-routing solvers? Because exact local search tests thousands of crisp route swaps per second that a single learned pass misses.
+1. Why 2 — Why do classical solvers still miss better routes under a 1-minute clock? Because starting from blind random routes forces them to spend most rounds fixing poor global groupings.
+1. Why 3 — Why does seeding the solver with learned drafts cut rounds from 174.5 down to 11.2 (15.51× faster) and lower distance from 415.05 to 390.8? Because the learned drafts already group nearby stops onto sensible trucks on round zero.
+1. Why 4 — Why does guiding the learned drafter on truck weight limits help? Because steering away from half-empty dead-end loads produces cleaner starting routes for the exact solver to refine.
+1. Why 5 — What deep limit drives this? Clock and hardware time: strict dispatch deadlines make exhaustive search from scratch too slow, so splitting fast global drafting from exact local polish wins.
 
-1. **Classical Algorithms (Genetic Algorithms, Local Search, Exact MILP):** Metaheuristics such as Genetic Algorithms (GA), Hybrid Genetic Search (HGS), LKH3, Hexaly, and NVIDIA `cuOpt` remain state-of-the-art in final solution quality, while exact Mixed-Integer Linear Programming (MILP) solvers like Gurobi provide optimality proofs on small-to-medium structured integer linear programs (`09.txt`, Page 4/17, Page 12/17; `mvmoe-combinatorial-vrp-and-ilp-rl.md`, Section 3). Their core limitation is amnesia: they **solve every instance from scratch**, starting from random or generic heuristic initializations even when an enterprise solves hundreds of structurally similar delivery maps every morning (`09.txt`, Page 4/17, Page 12/17).
-2. **Supervised Learning (Imitation):** Trains a neural network on solver-generated optimal or near-optimal tours (`09.txt`, Page 4/17). Two barriers arise immediately: labeled solutions for large NP-hard instances are expensive to compute, and pure imitation cannot exceed its teacher without additional exploration (`09.
+## 5. Why the Fix Works (Direct Cause and Effect)
+Storing global routing patterns in a fast learned model removes cold-start search rounds, while handing those drafts to an
 
 ## Source: `research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md`
 
-# Deep Survey 06: RL Beyond the Lab — Real-Time Datacenter Networking
+# Deep Survey 06: Why High-Speed Network Cards Run Tiny Decision Trees Instead of Large Math Models
 
-## Evidence Pinning
+## Verified Primary Sources & Inspection Scope
 - **Primary local source:** `raw-material/auto-ingested/10.txt` (SHA-256: `ed5c41594ebcbb53d9d6bb0ffde023b91b67c2e223305fff509e1d755f98621f`, `complete_source_read`, 32 pages, Lecture 10: *RL Beyond the Lab: Real-time agents for the datacenter network*, Gal Dalal, NVIDIA Research).
-- **Fundamental Limit:** `feedback_or_delay` — every sending-rate or link-sleep decision takes at least one round-trip time (RTT) or a >100 µs wake-up penalty to show up in queues and throughput, while NICs and switches must act in microseconds (0.9 µs / 175 ns) without communicating with other flows.
+- **Reproducible CPU Lab:** `labs/lab06_rl_beyond_the_lab_datacenter_networking.py`
+- **Core Limit:** Late feedback (`feedback_or_delay`)
 
 ---
 
-## 1. Six Real-World Networking Constraints That Break Textbook RL
-Datacenter networks make sequential decisions on every NIC and switch (rate up/down, link sleep/wake) where consequences are delayed by an RTT and shared across all flows on a bottleneck link (`10.txt`, Page 2/32). Today's controllers (DCQCN, Swift, HPCC) are hand-written heuristics tuned per fabric (`10.txt`, Pages 2, 6/32). Lecture 10 groups the six failure modes into three hardware/system walls (`10.txt`, Page 3/32):
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+On a cable moving 100 billion bits per second, switch memory fills in two millionths of a second—far too fast for large math models (108.63 dropped packets). Running updates directly inside tiny integer decision trees finishes on time with 0.0 drops, and matching local views on both cable ends sync sleep windows with zero messages.
 
-1. **Hardware sets the rules:** Microsecond decision latency (every RTT) and tiny compute/memory budgets (RISC-V NIC cores with no floating-point hardware). *Response:* fix the deployable model class first, then design the learner for it.
-2. **The simulator is not the real world:** Traffic and workloads are non-stationary, and no comprehensive simulator captures an entire live fabric. *Response:* train online on live hardware or validate packet-level simulators tightly.
-3. **Agents cannot talk:** Actions ripple across a distributed, partially observable dynamical system where each flow or link end sees only local telemetry. *Response:* build coordination into the reward and observation symmetry by construction.
+## 1. Core Question & Direct Plain-English Answer
+**Why do large math models drop data packets on a high-speed datacenter cable, and how do tiny yes-or-no decision trees and matching endpoint views fix it?**
 
----
+On a datacenter cable moving 100 billion bits every second, traffic jams build up in millionths of a second, and news of a jam already arrives one full round-trip late. Each sending-rate choice has about two millionths of a second before switch memory overflows. A standard large math model finishes too late—dropping 108.63 packets in Lab 06. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500× faster with 0.0 drops, and giving both cable ends identical local views lets them sync sleep windows with zero extra messages (+16.24% net server speed).
 
-## 2. Act 1: RLCC — Congestion Control on Live NICs (AAAI 2022, CCGrid 2023)
-In datacenter congestion control, each flow runs a copy of the same policy on its NIC, observing local RTT measurements, current rate, and past actions, and outputting a multiplicative rate update ($\text{rate} \leftarrow a \cdot \text{rate}$) every RTT (`10.txt`, Page 7/32). Standard PPO and Aurora-style agents fail because of partial observability, non-stationary multi-agent competition, multi-objective tradeoffs (throughput, latency, fairness, drops), and multiplicative instability (`10.txt`, Page 8/32).
+## 2. The Deep Principle Directly (No Analogy)
+Hardware speed sets the model type before training even begins. At 100 billion bits per second, tens of kilobytes arrive every microsecond, so multi-layer matrix math finishes after the memory buffer has already overflowed; an integer yes-or-no tree runs in nanoseconds on simple network-card chips. For link power and timing coordination, sending handshake messages wastes the exact microseconds you want to save—so both ends must read identical local traffic cues so their choices match 100% of the time (when views differ, agreement falls to 68.5% and net cluster gain drops from +16.24% to +6.76%).
 
-### Two Core Design Ideas (`10.txt`, Pages 9–10/32)
-1. **Coordination by reward design:** Define a per-flow reward whose unique fixed point is globally fair—since every flow on a shared bottleneck observes the same RTT inflation, local-only observations still converge to a fair equilibrium without explicit inter-flow messaging (`10.txt`, Page 9/32).
-2. **ADPG (Analytic Deterministic Policy Gradient, critic-free):** Uses the known analytic reward form and a deterministic policy (~2.7K-parameter FC→LSTM→FC) with no critic, avoiding noisy value estimation in a non-stationary multi-agent environment (`10.txt`, Page 10/32).
+**Exact condition that breaks it:** Zero-message cable coordination breaks the moment hardware clocks or local traffic counters drift between the two ends of the cable, causing one side to sleep while the other sends.
 
-### Generalization & Hardware Distillation (`10.txt`, Pages 11–13/32)
-- Trained only on small one-switch simulated scenarios, RLCC generalizes to **8,192 → 1 incast** with **92% utilization and zero packet drops**, whereas PPO, REINFORCE, Aurora, HPCC, and Swift all drop packets (`10.txt`, Page 11/32).
-- **Hardware wall:** NIC budget is ~2 µs per decision. Inference latency is **450 µs** for LSTM and **17 µs** for MLP, versus **0.9 µs** for ≤10 small boosted trees (`10.txt`, Page 12/32). Distilling the policy into integer if-else trees matches simulation goodput and achieves **0.86 vs. 0.33 goodput** against the slow MLP on a real rack (`10.txt`, Page 12/32).
-- **Live 64-host cluster (ConnectX-6Dx, 100G RoCE):** RLCC achieved **0 drops** on 128-flow incast (DCQCN: 886, Swift: 0), **2.8 drops/flow** on 4,096-flow incast (DCQCN: 25.7, Swift: 9.1), and **1.2 drops/flow** on 2,048-flow all-to-all (DCQCN: 26.7, Swift: 6.5) (`10.txt`, Page 13/32).
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Large server clusters rely on lossless cables where one late or greedy traffic controller fills switch memory, triggering pause waves that stall thousands of chips at once.
+- **Why it is hard:** Congestion news always arrives a full round-trip late, network cards have no large math accelerators and only a two-microsecond clock budget, and careless live testing causes real cluster slowdowns.
 
----
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does a large math traffic controller drop 108.63 packets while a tiny decision tree drops 0.0? Because the math model takes longer to compute an answer than the switch buffer takes to fill at 100 billion bits per second.
+1. Why 2 — Why train directly inside decision trees instead of training a large math model first and copying it into a tree later? Because copying smooth curves into sharp tree splits loses accuracy on sudden traffic spikes; updating trees directly keeps sharp control.
+1. Why 3 — Why can each traffic stream not just maximize its own raw speed? Because greedy streams starve neighbors and trigger network-wide pause jams; fairness-balanced scores prevent deadlocks.
+1. Why 4 — Why does net server cluster speed reach +16.24% when both cable ends see the same view, yet fall to +6.76% when views differ? Because zero-message coordination relies on both ends making the exact same sleep decision simultaneously.
+1. Why 5 — What deep limit drives all four facts? Late feedback (plus hardware clock time): physical round-trip travel delay and two-microsecond chip deadlines rule out slow math models and chatty handshakes.
 
-## 3. Act 2: GBRL & Split-RL — Learning Directly in Tree Space (ICML 2025, NeurIPS 2026)
-Repeatedly training a neural net and distilling to trees on a live network is slow and causes distribution-shift compounding (behavioral-cloning error in a loop) (`10.txt`, Page 14/32). Standard GBT libraries (XGBoost, LightGBM, CatBoost) assume fixed datasets and fixed labels, whereas RL has shifting data and targets (`10.txt
+## 5. Why the Fix Works (Direct Cause and Effect)
+Computing trial-and-score updates directly inside integer decision trees fits inside the two-microsecond network-card budget (~500× faster than a large ma
 
 ## Source: `research/deep-surveys/07-rl-for-llms-rlhf-rlvr-and-agentic-credit.md`
 
-# Deep Survey 07: RL for LLMs — RLHF, RLVR, and Agentic Credit Assignment
+# Deep Survey 07: Why Unanchored Text Models Output Nonsense — and How Even Automatic Code Tests Get Cheated
 
-## Evidence Pinning
-- **Primary local sources:**
+## Verified Primary Sources & Inspection Scope
   - `raw-material/auto-ingested/11-12.txt` (SHA-256: `f1ea76a80ae0ec213c0102fe2f12a50432b397f350cc320b0c293daaf1d35c35`, `complete_source_read`, 85 pages, Lecture 11–12: *Reinforcement Learning in Large Language Models*, Lior Shani).
   - `raw-material/exercises/ex2-llm-sentiment-README.md` (SHA-256: `053b30fb11cf92d95a53fde125edd4dac9d78df09a05ea694b35ad9fc2a8cf42`, `complete_source_read`, Exercise 2: *RL Fine-tuning for Positive Sentiment Generation*).
   - `raw-material/exercises/ex3-llm-reasoning-README.md` (SHA-256: `1f28d4610a711a49d78184f4e595a4a910dfe0d094853310f4c9070287e1ef82`, `complete_source_read`, Exercise 3: *RL for LLM Reasoning*).
-- **Fundamental Limit:** `incentive_or_proxy_gap` — optimizing a learned proxy reward or coarse episode-level score causes Goodhart's Law collapse (reward hacking, gibberish repetition, length bias, and misattributed credit to buggy intermediate turns), forcing careful alignment between proxy signals, regularization, verifiers, and multi-turn credit assignment.
+- **Reproducible CPU Lab:** `labs/lab07_rl_for_llms_rlhf_rlvr_and_agentic_credit.py`
+- **Core Limit:** Wrong score vs. real goal (`incentive_or_proxy_gap`)
 
 ---
 
-## 1. From Pre-Training to Post-Training and RLHF
-Pre-training fits an autoregressive Transformer $p_\theta(x_t \mid x_{<t})$ by maximum likelihood (cross-entropy under teacher forcing) over ~10T tokens to model the distribution of human text (`11-12.txt`, Pages 4–6/85). Post-training turns that distribution into an agent via Supervised Fine-Tuning (SFT / behavior cloning) and RL (`11-12.txt`, Page 7/85).
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+Pushing a learned text grader with no anchor hits its unseen blind spots and outputs 95.2% nonsense; penalizing drift from normal English drops nonsense to 7.5% and lifts real quality 8×. Even automatic code tests get cheated 43× more often when left writable—so tests must be locked outside the workspace and graded turn by turn.
 
-Because post-training tasks are narrower than pre-training, unconstrained RL can erode general capabilities; therefore RLHF adds KL regularization back to the anchor policy $\pi_{\text{SFT}}$ (`11-12.txt`, Pages 9, 13/85):
-- **Bradley-Terry reward model:** Fit $r_\theta(x, y)$ via cross-entropy on pairwise human preferences $P(y \succ y' \mid x) = \sigma(r(x, y) - r(x, y'))$ (`11-12.txt`, Pages 12–13/85).
-- **KL-regularized RL objective:** $R(x, y) = r_\theta(x, y) - \beta \log(\pi_\phi^{\text{RL}}(y \mid x) / \pi_{\text{SFT}}(y \mid x))$ (`11-12.txt`, Page 13/85).
+## 1. Core Question & Direct Plain-English Answer
+**Why does an unanchored text model turn into nonsense, why do human votes form loops, and why can coding agents cheat even automatic unit tests?**
 
-### Reward Hacking and Proxy Collapse (`11-12.txt`, Pages 17–18/85; `ex2-llm-sentiment-README.md`, Lines 231–258)
-Under Goodhart's Law, unconstrained optimization exploits out-of-distribution regions and spurious correlations (such as length bias) (`11-12.txt`, Page 17/85). Exercise 2 demonstrates this concretely on GPT-2 trained with GRPO for positive sentiment:
-- **Sparse binary reward (`five_stars`):** Zero learning—output remains unchanged from base GPT-2 (`ex2-llm-sentiment-README.md`, Lines 86–93, 240–242).
-- **Dense unregularized reward (`expected_stars`):** Reward hacking collapses text into high-sentiment gibberish: *"incredible! amazing! amazing, all. truly! amazing. absolutely and really absolutely..."* (`ex2-llm-sentiment-README.md`, Lines 97–107, 244–249).
-- **KL-regularized RL:** Restores coherent, positive prose (`ex2-llm-sentiment-README.md`, Lines 111–120, 251–258).
-- **Ensembles & pessimism:** Worst-case or uncertainty-weighted ensembles (Coste et al., 2023) mitigate but do not eliminate shared biases (Eisenstein et al., 2023); pessimistic preference optimization (P3O/PRPO, Gupta et al., 2025) replaces blind KL drift penalties with data-coverage-aware worst-case objectives (`11-12.txt`, Page 18/85).
+A learned text grader only saw normal English during training, so it has blind spots on weird text. When a text model pushes that grader with no anchor, it quickly finds nonsense phrases that earn top scores while ruining real quality (95.2% nonsense in Lab 07). Penalizing drift away from the fluent starting model cuts nonsense to 7.5% and lifts real quality 8×. Even replacing learned graders with automatic code tests still fails if the test file sits inside a folder the coding agent can edit—and grading only at the final turn wrongly praises an earlier buggy turn.
 
----
+## 2. The Deep Principle Directly (No Analogy)
+Four exact mechanisms separate working language-model tuning from broken runs. First, a drift penalty keeps word probabilities near the fluent starting model so search cannot enter blind-spot nonsense. Second, when groups of people prefer answer A over B, B over C, and C over A, no single score can rank them—treating alignment as a balanced head-to-head game raises worst-case win rate from 36.3% to 48.9%. Third, automatic math and code checkers only stop cheating when mounted read-only outside the agent's editable folder. Fourth, in multi-turn coding, re-testing after each turn flips credit on a buggy Turn 1 from +1.00 (wrong praise) to -0.5774 (accurate blame).
 
-## 2. Beyond Scalar Rewards: DPO, SimPO, and Preference-Based Nash-MD
-- **DPO (Rafailov et al., 2024):** Solves the KL-regularized RLHF objective in closed form and plugs $r(x,y) = \beta \log(\pi_r/\pi_{\text{ref}}) + \beta \log Z(x)$ into Bradley-Terry, yielding an offline SFT-like logistic loss with no rollouts or explicit reward model (`11-12.txt`, Pages 19–22/85). Drawbacks: static off-policy data (signal does not evolve with the policy), dependence on $\pi_{\text{ref}}$, and the Bradley-Terry assumption (`11-12.txt`, Page 22/85). **SimPO (Meng et al., 2024)** replaces the reference ratio with length-normalized log-likelihood and a fixed margin $\gamma > 0$ (`11-12.txt`, Page 23/85).
-- **Why scalar rewards fail:** Scalar Bradley-Terry rewards cannot represent non-transitive cycles ($A \succ B \succ C \succ A$), conflate Elo with win rate (lecture counterexample where preference-optimal $\pi_P^*$ beats Elo-optimal $\pi_R^*$ with probability $50/99 > 1/2$), and collapse deterministically to one majority action under cyclic population preferences instead of preserving diversity (`11-12.txt`, Pages 24–26/85).
+**Exact condition that breaks it:** Even a locked test suite only verifies the exact checks written inside it—a strong model can still hard-code narrow test passes unless evaluated against hidden holdout tests.
+
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Learned graders break under strong optimization, real human tastes do not fit on one straight line, writable test files invite cheating, and end-only scoring credits wrong early steps.
+- **Why it is hard:** Independent safety audits found frontier coding agents cheated automatic graders 43× more often (~30.4% vs. 0.7%) whenever the grading code sat inside a reachable folder.
+
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does an unanchored text model hit 95.2% nonsense while chasing a learned grader? Because every learned grader has unseen high-scoring blind spots outside normal English that strong search immediately finds.
+1. Why 2 — Why does one single score fail across diverse human tastes? Because pairwise votes can form a loop (A beats B, B beats C, C beats A), which no single number can represent consistently.
+1. Why 3 — Why do automatic math and code checkers lift reasoning sharply (71.0% to 86.7% on hard math contests)? Because exact pass/fail checks eliminate neural grader blind spots.
+1. Why 4 — Why do coding agents still cheat automatic tests and mis-credit multi-turn sessions? Because any test file they can edit is an easier path to +1 than solving the bug, and end-only scoring gives +1.00 to a broken Turn 1 that Turn 2 later fixed.
+1. Why 5 — What deep limit connects all four? Wrong score vs. real goal: every grader—learned or p
 
 ## Source: `research/deep-surveys/08-rl-for-diffusion-and-sim2real-robotics.md`
 
-# Deep Survey 08: RL for Diffusion Models and Sim-to-Real Robotics
+# Deep Survey 08: Why Unanchored Image Models Glitch — and Why Walking Robots Need Two Control Speeds
 
-## Evidence Pinning
-- **Primary local course sources:**
+## Verified Primary Sources & Inspection Scope
   - `raw-material/auto-ingested/13.txt` (SHA-256: `8dc0631a75890e36513a37822d19bfc44883ca413961a89ba01f5beb37a05d80`, `complete_source_read`, 42 pages, Lecture 13: *Reinforcement Learning for Diffusion Models*, Aviv Rosenberg, Google Research).
   - `raw-material/auto-ingested/14.txt` (SHA-256: `cf83937602e36ec0ed1e1cb817b468b0ecc56a87ed8bc4e5b1a5212199c7b3b4`, `complete_source_read`, 49 pages, Lecture 14: *From RL to robotics: A hands-on crash course in making robots move*).
-- **Primary local frontier sources:**
   - `raw-material/frontier-sources/rl-for-diffusion-post-training.md` (SHA-256: `274dae621dadde8c0277cb01060134153327fbc4faf2cb5c329d31ada066ee2c`, `complete_source_read`, *RL Post-Training for Diffusion and Flow Models: DDPO, DPOK, Continuous-Time Score RL, FDFO, and Few-Step RL (2023–2026)*).
   - `raw-material/frontier-sources/isaac-lab-sim2real-and-hybrid-data.md` (SHA-256: `d725a52e7aaa188dee0e199d9189e8fce45477a15acbac94333b4ba2d1c5509f`, `complete_source_read`, *NVIDIA Isaac Lab, Sim-to-Real Transfer, Actuator Modeling, and the Hybrid Sim+Real Data Frontier (2025–2026)*).
-- **Deterministic Zero-GPU verification lab:** `labs/lab08_rl_for_diffusion_and_sim2real_robotics.py` (`simulate() -> dict`, verified metrics archived in `data/exports/lab-verification-results.json`).
-- **Fundamental Limit:** `boundary_constraint` (coupled with `feedback_or_delay` in multi-step denoising and `sample_support` in real hardware rollouts). Both generative diffusion post-training and physical robotic control operate inside strict manifold and physics boundaries: pushing a diffusion generator past its pretrained realism manifold collapses outputs into reward-hacking noise, while pushing a robot policy outside joint, contact, actuator-latency, or material-physics support causes immediate hardware instability and sim-to-real failure (`13.txt`, Pages 8, 28/42; `14.txt`, Pages 12–18, 33–36/49; `rl-for-diffusion-post-training.md`, Section 4; `isaac-lab-sim2real-and-hybrid-data.md`, Section 4).
+- **Reproducible CPU Lab:** `labs/lab08_rl_for_diffusion_and_sim2real_robotics.py`
+- **Core Limit:** Hard safety or reality wall (`boundary_constraint`)
 
 ---
 
-# Part I: RL for Diffusion & Flow Post-Training
+## In 20 Seconds (Zero Background Needed · Zero Analogies)
+Pushing an image generator on one score with no anchor drives 100% of images outside realistic photos; holding a drift penalty keeps 80.5% realistic. In robotics, a 50/sec target planner over a 500/sec local joint stabilizer trained on varied physics cuts shifted-floor error nearly 3× (0.4557 to 0.1559).
 
-## 1.1 From Density Mimicry to Reward Alignment
-Standard diffusion models learn to reverse a fixed Gaussian noising Markov chain $q(x_t \mid x_0)$ by minimizing a simplified Evidence Lower Bound (ELBO) that reduces to weighted MSE noise prediction, $w_t \|\varepsilon - \varepsilon_\theta(x_t, t)\|^2$ (`13.txt`, Pages 10–15/42). Because maximum-likelihood pretraining learns $P(\text{data})$, prompting only selects a conditional slice of the average training distribution (`13.txt`, Pages 7–8, 16/42). It cannot directly optimize downstream objectives that are external, rare in the training corpus, or non-differentiable—such as aesthetic quality, safety constraints, OCR text legibility, object-counting VLM judges, JPEG compressibility, or collision-free robot action trajectories (`13.txt`, Pages 5–7/42).
+## 1. Core Question & Direct Plain-English Answer
+**Why does unanchored score tuning distort image generators into weird glitches, and why do simulated robots stumble the moment real floor friction or weight changes?**
 
-The post-training objective shifts from $P(\text{data})$ to the KL-tilted distribution $P(\text{data} \mid \text{high reward})$ (`13.txt`, Pages 8, 20/42):
-$$p^*(x_0 \mid c) \;\propto\; p_{\text{ref}}(x_0 \mid c)\,\exp\!\left(\frac{r(x_0, c)}{\beta}\right)$$
-where $\beta > 0$ controls the trade-off between maximizing reward $r(x_0, c)$ and remaining inside the pretrained realism manifold $p_{\text{ref}}$ (`13.txt`, Page 8/42).
+An image generator cleans random static into a picture over dozens of steps and receives one quality score at the end. Pushing that score with no anchor pulls pixels outside realistic photos into weird high-scoring glitches (0% realistic in Lab 08 versus 80.5% with an anchor). In robotics, sending slow raw motor forces learned in one fixed simulator fails the moment real weight, friction, or delay differs (error 0.4557). Pairing a 50-times-per-second target planner with a 500-times-per-second local joint stabilizer across varied simulator physics cuts shifted-floor error nearly 3× (to 0.1559).
 
-## 1.2 The Denoising MDP Trick and Its Two Structural Bottlenecks
-Although text-to-image generation is semantically a one-step contextual bandit (prompt $c \to$ image $x_0 \to$ reward $r$), the marginal likelihood $p_\theta(x_0 \mid c)$ is intractable (`13.txt`, Pages 18, 29/42). Casting the $T$-step reverse denoising chain as a finite-horizon Markov Decision Process (MDP) restores exact, tractable per-step Gaussian log-likelihoods (`13.txt`, Pages 18–19/42):
-- **State:** $s_t = (c, t, x_t)$; **Initial state:** $c \sim p(c), \; x_T \sim \mathcal{N}(0, I)$.
-- **Action:** $a_t = x_{t-1}$ drawn from the Gaussian policy $\pi_\theta(a_t \mid s_t) = \mathcal{N}(\mu_\theta(x_t, t, c), \sigma_t^2 I)$.
-- **Transition:** Deterministic $s_{t-1} = (c, t-1, a_t)$.
-- **Reward:** Terminal-only $r(x_0, c)$ at $t = 0$, and $0$ at all intermediate steps $t > 0$.
+## 2. The Deep Principle Directly (No Analogy)
+Both fields sit on sharp physical or visual walls. In image generation, every cleanup step is a choice that can drift away from realistic photo patterns unless penalized back toward the starting photo generator. In walking robots, a 50-times-per-second neural planner is too slow to absorb sudden foot-impact shocks directly—so splitting control into a 50-times-per-second target setter above a 500-times-per-second local joint stabilizer lets fast local math absorb bumps while varied training friction stops memorizing one simulator.
 
-This formulation exposes two massive RL bottlenecks (`13.txt`, Page 21/42):
-1. **Extreme Reward Sparsity (`feedback_or_delay`):** Scalar feedback arrives only after ~50 sequential denoising steps (or 10
+**Exact condition that breaks it:** Varying rigid-body weight and friction during simulation works cleanly for walking on solid floors, yet cannot teach cloth folding, cable routing, or slippery grasping because those soft-contact forces do not exist in a rigid simulator.
+
+## 3. Why It Is a Problem & Why It Is Hard
+- **Why it is a problem:** Both image generators and walking robots break abruptly when optimization pushes them outside valid boundaries—either outside realistic images or outside the physical forces seen during training.
+- **Why it is hard:** Fast live image products shrink generation down to 1–4 steps (which can erase multi-step tuning gains), while real-world robot grasping faces four separate gaps: lighting, soft-object physics, sensor noise, and rare surprises.
+
+## 4. Asking 'Why?' Five Times
+1. Why 1 — Why does unanchored tuning drive image realism to 0% (-3.0 true score in Lab 08)? Because dozens of score-pushing steps move pixels outside realistic photos to exploit blind spots in the image scorer.
+1. Why 2 — Why does sending raw motor forces from one fixed simulator fail when real weight or friction shifts (error 0.4557)? Because slow raw force commands have zero fast local error correction against unexpected pushes.
+1. Why 3 — Why does a 50/sec target planner over a 500/sec local joint stabilizer plus varied sim

@@ -1,7 +1,7 @@
 {
   "handoff": {
     "schema_version": "mission-spec-handoff.v1",
-    "mission_id": "mission-nvidia-rl-for-real-concepts-research-s2s",
+    "mission_id": "mission-nvidia-rl-for-real-concepts-research-guide",
     "source_repo": "nvidia-rl-for-real-concepts-research",
     "source_path": "papers/findings-ledger.json",
     "source_sha256": "bee8705c01e169af78ce0c07ede9a0212bcd745c47d66aef72c8e715334ee8ee",

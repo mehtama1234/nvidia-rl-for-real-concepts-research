@@ -22,7 +22,7 @@ Two clean principles govern credit across time. First, checking each spot's valu
 1. Why 2 — Why do those updates bounce so violently? Because multiplying an early choice by the entire run's score mixes in points earned before the choice ever happened and unrelated randomness from dozens of later steps.
 1. Why 3 — Why do dropping past points and subtracting the usual score quiet the noise without corrupting learning? Because the subtracted terms average to zero across runs, keeping the exact right direction while collapsing spread.
 1. Why 4 — Why can we not simply solve exact one-step value checks for every situation? Because exact lookup tables require visiting and storing every possible state, which explodes impossibly in vision, language, or robotics.
-1. Why 5 — What deep limit forces this trade-off? Late feedback: whenever outcomes arrive many steps after choices, every learner must balance noisy start-to-finish truth against imperfect short-step estimates.
+1. Why 5 — What deep limit forces this trade-off? Late feedback: whenever outcomes arrive many steps after choices, every learner must balance noisy end-to-end truth against imperfect short-step estimates.
 
 ## 5. Why the Fix Works
 Dropping past points strips out zero-cause history, subtracting what a starting spot usually earns turns every update into a clean "better or worse than expected?" comparison, and blending short lookaheads with longer outcomes trades a tiny controlled bias for a dramatic drop in update noise.
@@ -57,16 +57,16 @@ When a long sequence earns one outcome at the end, judging an early move by the 
 - **Common mistake:** Believing that subtracting a spot's usual score biases the learner or throws away useful information.
 - **Where it stops working:** When the usual-score estimator is itself a learned neural network facing unfamiliar states, a bad estimate can inject bias even while making updates look smooth.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Late feedback (`feedback_or_delay`)
 - **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen actions. Group-average baselines stall completely whenever every sampled attempt on a hard prompt ties with the exact same score, leaving zero contrast to learn from.
-- **Disproof check:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
+- **What would show this is wrong:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
 - **Lab script:** `labs/lab02_foundations_bellman_and_value_approximation.py`
 
 **Research paper terminology:**
 - **Bellman contraction** — *each one-step check shrinking the largest value error by at least the discount factor*
 - **Reward-to-go and baseline** — *ignoring past points and grading a move only by how much it beat what that spot usually earns*
-- **GAE (Generalized Advantage Estimation) & group ranking** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
+- **GAE (Generalized Advantage Estimation) & GRPO** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
 
 **Primary sources:**
 - **Primary Source 1:** `raw-material/auto-ingested/02.txt` (Lecture 02: *Foundations of Reinforcement Learning*, Shie Mannor, NVR TLV / ECE @ Technion, 2026; 77 pages)

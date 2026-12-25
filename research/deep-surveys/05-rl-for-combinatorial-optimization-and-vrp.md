@@ -55,10 +55,10 @@ Scheduling delivery fleets under weight limits and tight one-minute dispatch clo
 - **Common mistake:** Assuming a neural model must replace classical exact algorithms completely in order to deliver value.
 - **Where it stops working:** Adds little value on small maps where exact solvers already finish in milliseconds, or when every day's routing constraints share zero pattern with past days.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Clock and hardware time (`waiting_or_movement`)
 - **Where it stops:** Skip adding a learned drafter whenever an exact solver already finishes comfortably inside your dispatch clock, or when every new instance has completely unrelated structure.
-- **Disproof check:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
+- **What would show this is wrong:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
 - **Lab script:** `labs/lab05_rl_for_combinatorial_optimization_and_vrp.py`
 
 **Research paper terminology:**

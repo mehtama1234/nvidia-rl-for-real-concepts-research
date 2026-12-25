@@ -21,7 +21,7 @@ Capping raw changes to internal model numbers does not protect behavior, because
 - **Exact condition that breaks it:** A per-move ceiling by itself is not airtight across multiple update passes on one batch. Even after some actions hit the cap, the remaining uncapped actions continue pulling overall choice odds outward unless a batch-wide drift stop switch halts the loop.
 - **Why the fix works:** Capping each action's odds ratio eliminates the reward for overshooting on old data, and halting extra passes the moment measured batch-wide probability shift hits a ceiling preserves clean future data collection without sacrificing training speed.
 - **Where it stops working:** Setting the step fence too tight stalls a weak starting model from escaping bad initial habits; setting it too loose lets probability shift spike and collapses diverse exploration into one brittle habit.
-- **Disproof check:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
+- **What would show this is wrong:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
 
 ## Measured Lab Check
 - **Measured result:** Because an acting learner's own habits collect tomorrow's practice runs, one oversized update breaks future data and locks in collapse; capping per-move odds shifts plus an early-stop switch keeps learning inside the safe zone.
@@ -44,5 +44,5 @@ Capping raw changes to internal model numbers does not protect behavior, because
 - **Trust region / KL divergence** — *a fence measured by how much choice odds shift, not raw parameter size*
 - **PPO clipped objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
 - **KL early stopping & DAPO / Dr. GRPO** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
-- **Survey:** `research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md` (`0434257f3afe2686…`)
+- **Survey:** `research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md` (`267f3df93cd864c9…`)
 - **Primary Sources:** `raw-material/auto-ingested/04.txt, ex1-ppo-README.md, arXiv:2503.20783, arXiv:2605.05965`

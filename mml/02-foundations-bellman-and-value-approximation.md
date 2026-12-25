@@ -21,7 +21,7 @@ Two clean principles govern credit across time. First, checking each spot's valu
 - **Exact condition that breaks it:** Real tasks have far too many situations to fit in an exact lookup table, so the "usual score" estimator must itself be a learned math model. Whenever that model guesses badly on unfamiliar territory, trusting its one-step check feeds biased errors right back into training.
 - **Why the fix works:** Dropping past points strips out zero-cause history, subtracting what a starting spot usually earns turns every update into a clean "better or worse than expected?" comparison, and blending short lookaheads with longer outcomes trades a tiny controlled bias for a dramatic drop in update noise.
 - **Where it stops working:** Learned value checks break when the estimator extrapolates wildly onto unseen actions. Group-average baselines stall completely whenever every sampled attempt on a hard prompt ties with the exact same score, leaving zero contrast to learn from.
-- **Disproof check:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
+- **What would show this is wrong:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
 
 ## Measured Lab Check
 - **Measured result:** Grading an early move by the entire run mixes in earlier points and later luck; dropping past points, subtracting what that spot usually earns, and checking one step ahead strip out noise without shifting the right learning direction.
@@ -44,5 +44,5 @@ Two clean principles govern credit across time. First, checking each spot's valu
 - **Bellman contraction** — *each one-step check shrinking the largest value error by at least the discount factor*
 - **Reward-to-go and baseline** — *ignoring past points and grading a move only by how much it beat what that spot usually earns*
 - **GAE (Generalized Advantage Estimation) & GRPO** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
-- **Survey:** `research/deep-surveys/02-foundations-bellman-and-value-approximation.md` (`24c571434e31211c…`)
+- **Survey:** `research/deep-surveys/02-foundations-bellman-and-value-approximation.md` (`c253cfc73b249f51…`)
 - **Primary Sources:** `raw-material/auto-ingested/02.txt, 03.txt, ex1-ppo-README.md, arXiv:2605.05965`

@@ -56,10 +56,10 @@ Live trial-and-score practice puts the learner's own error states directly into 
 - **Live Systems:** In real products, the highest-leverage engineering decision happens before choosing any algorithm: ruling out trial-and-score learning where crisp rules or labeled copying win, and auditing every scoring rule against an independent real-outcome check the learner never sees.
 - **Gap Diagnosis:** Textbooks hand you a spotless simulator and a pre-written score. Real engineering starts a step earlier—verifying what sensors actually observe, what physical clocks must be met, what safety boundaries cannot be crossed, and how a relentless optimizer could cheat the score.
 
-## Where It Stops & Disproof Check
+## Where It Stops & What Would Show This Is Wrong
 
-- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean deterministic rule already solves the task, or when today's decision does not influence future inputs.
-- **Disproof check:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
+- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean fixed rule already solves the task, or when today's decision does not influence future inputs.
+- **What would show this is wrong:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
 
 ## Related Deep-Dive Concepts
 

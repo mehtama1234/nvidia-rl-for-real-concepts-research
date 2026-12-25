@@ -55,16 +55,16 @@ A model trained on a fixed library of photos shrugs off one bad update because t
 - **Common mistake:** Assuming a tiny learning rate guarantees a tiny behavior shift, or believing per-move capping alone blocks drift across repeated passes.
 - **Where it stops working:** An overly tight fence makes weak starting habits crawl; an overly loose fence invites sudden collapse into one rigid behavior.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Hard safety or reality wall (`boundary_constraint`)
 - **Where it stops:** Setting the step fence too tight stalls a weak starting model from escaping bad initial habits; setting it too loose lets probability shift spike and collapses diverse exploration into one brittle habit.
-- **Disproof check:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
+- **What would show this is wrong:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
 - **Lab script:** `labs/lab03_trust_regions_ppo_and_policy_stability.py`
 
 **Research paper terminology:**
-- **Trust region / policy-drift distance** — *a fence measured by how much choice odds shift, not raw parameter size*
-- **step-capped policy objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
-- **drift early stopping & decoupled / unbiased group ranking** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
+- **Trust region / KL divergence** — *a fence measured by how much choice odds shift, not raw parameter size*
+- **PPO clipped objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
+- **KL early stopping & DAPO / Dr. GRPO** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
 
 **Primary sources:**
 - **Primary Source 1:** `raw-material/auto-ingested/04.txt` (Lecture 04: *Don't Move Too Far: Trust regions, step-capped updates, and policy gradients today*, Gal Dalal, NVIDIA Research, Oct 11, 2026; 29 pages)

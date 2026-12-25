@@ -7,7 +7,7 @@
 
 # Conference Keynote Speaker Script — Learning by Trial and Score in Practice
 
-> Hand-crafted 18-slide keynote with arresting stand-alone headlines, genuine causal "aha!" insights, and zero internal scoreboard clutter.
+> Hand-crafted 18-slide keynote with arresting stand-alone headlines, clear cause-and-effect "aha!" insights, and zero internal scoreboard clutter.
 
 ## Slide 01 | 00:00 – 02:00 | KEYNOTE · FIRST PRINCIPLES OF ACTING SYSTEMS
 
@@ -115,4 +115,4 @@ Highlight four genuinely open challenges: cheat-resistant checking beyond math a
 
 ### Explore the Interactive Course Boards, Whitepaper, and Repeatable Experiments
 
-Close with the complete open study kit: interactive tradeoff boards, companion whitepaper, conference slides, and repeatable local verification scripts anyone can inspect directly.
+Close with the complete open study kit: interactive tradeoff boards, companion whitepaper, conference slides, and repeatable local test scripts anyone can inspect directly.

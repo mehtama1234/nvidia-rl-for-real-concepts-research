@@ -30,7 +30,7 @@ Live trial-and-score practice puts the learner's own error states directly into 
 ## 6. Research, Lab & Production Views (2026)
 - **Universities:** Theory establishes two enduring laws: pure copying accumulates error faster than task length whenever mistakes shift future inputs, and optimizing an imperfect stand-in score eventually drives true utility downward once search grows strong enough.
 - **Frontier Labs:** Labs choose their training setup by the price of a single practice attempt—running massive parallel physics simulators or automatic code checkers when tries are cheap, and falling back to cautious offline learning when live mistakes are expensive or dangerous.
-- **Live Systems:** In real products, the highest-impact engineering decision happens before choosing any algorithm: ruling out trial-and-score learning where crisp rules or labeled copying win, and auditing every scoring rule against an independent real-outcome check the learner never sees.
+- **Live Systems:** In real products, the highest-leverage engineering decision happens before choosing any algorithm: ruling out trial-and-score learning where crisp rules or labeled copying win, and auditing every scoring rule against an independent real-outcome check the learner never sees.
 - **Gap Between Papers and Real Use:** Textbooks hand you a spotless simulator and a pre-written score. Real engineering starts a step earlier—verifying what sensors actually observe, what physical clocks must be met, what safety boundaries cannot be crossed, and how a relentless optimizer could cheat the score.
 
 ## 7. Measured Lab Results
@@ -63,10 +63,10 @@ Automated search has zero unwritten common sense. Whenever a true goal is slow o
 - **Common mistake:** Assuming that a steadily rising training score always means real-world performance is improving.
 - **Where it stops working:** Even carefully engineered scores can crack under stronger search, so real systems always need separate holdout outcome audits.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Wrong score vs. real goal (`incentive_or_proxy_gap`)
-- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean deterministic rule already solves the task, or when today's decision does not influence future inputs.
-- **Disproof check:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
+- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean fixed rule already solves the task, or when today's decision does not influence future inputs.
+- **What would show this is wrong:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
 - **Lab script:** `labs/lab01_when_real_world_rl_and_problem_formulation.py`
 
 **Research paper terminology:**

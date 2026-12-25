@@ -11,7 +11,7 @@ On a modern datacenter link moving one hundred billion bits every second, traffi
 ## Cause-and-Effect Chain (Core Limit: Late feedback)
 1. Why 1 — Why does a smarter multi-layer neural traffic controller drop packets while a tiny decision tree drops none? Because at one hundred billion bits per second, the switch buffer overflows before the neural model finishes computing its answer.
 1. Why 2 — Why train directly inside decision trees instead of training a neural network first and copying it into a tree afterward? Because compressing smooth neural curves into sharp tree thresholds loses precision on sudden traffic spikes; updating trees directly keeps sharp control.
-1. Why 3 — Why can each traffic stream not simply maximize its own raw throughput? Because greedy streams starve neighboring flows and trigger fabric-wide pause jams; fairness-balanced scoring keeps the whole network flowing smoothly.
+1. Why 3 — Why can each traffic stream not simply grab the maximum possible speed for itself? Because greedy streams starve neighboring flows and trigger fabric-wide pause jams; fairness-balanced scoring keeps the whole network flowing smoothly.
 1. Why 4 — Why can two ends of a cable coordinate sleep windows without exchanging handshake messages? Because whenever both ends observe identical local traffic cues and run the exact same rule, they reach identical decisions at the exact same moment.
 1. Why 5 — What deep limit drives all four facts? Late feedback paired with hardware clock time: physical round-trip travel delay and two-microsecond chip deadlines rule out slow math models and chatty handshakes.
 
@@ -20,8 +20,8 @@ Physical speed dictates the model class long before learning starts. When tens o
 
 - **Exact condition that breaks it:** Zero-message cable coordination breaks the instant hardware clocks, packet delays, or local traffic counters drift out of sync between the two ends of the cable, causing one side to sleep while the other sends.
 - **Why the fix works:** Running trial-and-score updates directly inside tiny integer decision trees fits comfortably inside two-microsecond network-card budgets, fairness-balanced scoring stops greedy flow starvation, and symmetric local observations synchronize both cable ends without wasting microseconds on coordination traffic.
-- **Where it stops working:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard deterministic fallback rules.
-- **Disproof check:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
+- **Where it stops working:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard fixed fallback rules.
+- **What would show this is wrong:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
 
 ## Measured Lab Check
 - **Measured result:** At 100 billion bits per second, switch buffers fill in two microseconds—so tiny integer decision trees trained directly in tree space react on time with zero packet drops, and identical local views let both cable ends coordinate with zero extra messages.
@@ -32,7 +32,7 @@ Physical speed dictates the model class long before learning starts. When tens o
   - *Common mistake:* Assuming a bigger, more expressive model always performs better on live hardware.
 - **Q:** Why not train a neural network first and copy it into a decision tree afterward?
   - *Direct answer:* Copying smooth neural boundaries into sharp tree splits loses accuracy on abrupt traffic spikes; learning directly inside trees keeps sharp control.
-  - *Common mistake:* Assuming post-training distillation preserves every critical edge-case threshold.
+  - *Common mistake:* Assuming copying a trained network into a smaller tree afterward preserves every critical edge-case threshold.
 - **Q:** Why can two cable ends coordinate timing without sending each other messages?
   - *Direct answer:* Because when both ends observe identical local traffic patterns and follow the identical rule, they make the exact same decision simultaneously.
   - *Common mistake:* Thinking coordination always requires back-and-forth handshakes.
@@ -44,5 +44,5 @@ Physical speed dictates the model class long before learning starts. When tens o
 - **GBRL (Gradient-Boosted RL)** — *running trial-and-score updates directly inside fast integer yes-or-no decision trees*
 - **RTT (Round-Trip Time)** — *the physical travel delay before a sender sees how its sending rate filled a switch queue*
 - **LinkRL symmetry** — *giving both ends of a cable identical local views so they coordinate without sending messages*
-- **Survey:** `research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md` (`5434444099ca3343…`)
+- **Survey:** `research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md` (`306111379cb4ef5f…`)
 - **Primary Sources:** `raw-material/auto-ingested/10.txt, arXiv:2311.12244, arXiv:2402.17217, arXiv:2501.13457, arXiv:2610.27575`

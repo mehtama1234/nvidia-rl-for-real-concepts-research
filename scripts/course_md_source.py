@@ -222,7 +222,8 @@ def load_pillars_and_concepts() -> tuple[
 
         why_works = " ".join(ln.strip() for ln in sections["Why the Fix Works"].splitlines() if ln.strip())
         views_kv = _parse_kv_bullets(sections["Three Views (Universities, Frontier Labs, Live Systems)"])
-        stops_kv = _parse_kv_bullets(sections["Where It Stops & Disproof Check"])
+        stops_section = sections.get("Where It Stops & What Would Show This Is Wrong") or sections["Where It Stops & Disproof Check"]
+        stops_kv = _parse_kv_bullets(stops_section)
 
         terms = [
             (_strip_backticks(r[0]), r[1].strip())
@@ -262,7 +263,7 @@ def load_pillars_and_concepts() -> tuple[
                 "production": views_kv["live systems"],
                 "gap_diagnosis": views_kv["gap diagnosis"],
                 "where_stops": stops_kv["where it stops"],
-                "disproof_test": stops_kv["disproof check"],
+                "disproof_test": stops_kv.get("what would show this is wrong") or stops_kv["disproof check"],
                 "terms": terms,
                 "sources": meta["sources"],
             }

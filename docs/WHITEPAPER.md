@@ -9,13 +9,13 @@
 
 Copying clean expert recordings teaches zero error recovery. Every recording stays neatly on the safe center line, so the first real-world bump pushes the system into unfamiliar territory absent from training where mistakes snowball. Letting a system act and learn from outcomes forces it to practice recovering from its own slips—yet automated search has zero unwritten common sense. Whenever a score leaves a loophole, search piles up fake points while failing the real job, wrecks tomorrow's practice runs with one oversized update, or pulls language and images outside realistic boundaries.
 
-Across networking, logistics, reasoning language models, image generators, and walking robots, every real-world deployment succeeds only when six fundamental principles hold:
+Across networking, logistics, reasoning language models, image generators, and walking robots, every live system succeeds only when six fundamental principles hold:
 
 1. **Practice Recovery, Never Assume Flawless Copying Survives:** Live trial-and-score practice injects the learner's own error states into training so recovery habits get tested—yet you should skip trial-and-score learning entirely whenever exact right labels exist or today's move never alters tomorrow's input.
 2. **Center Delayed Credit Against What Usually Happens:** Judging an early choice by a whole fifty-step run buries signal in earlier points and later luck. Dropping past points, subtracting what that starting spot usually earns, and checking one step ahead strip out noise without biasing the right direction.
 3. **Fence Self-Collected Practice Updates by Choice Odds:** Unlike fixed-dataset learning, an acting system's current habits generate tomorrow's training batch. One reckless jump poisons tomorrow's runs, so safe training caps action-odds ratios and halts extra passes the moment batch-wide probability shift hits its ceiling.
 4. **Separate Missing Data From Pure Random Noise:** Missing-data uncertainty shrinks every time you visit a path, so fading visit bonuses solve long multi-step chains cleanly; pure background randomness never becomes predictable, so rewarding raw prediction surprise traps the learner on meaningless static.
-5. **Pair Fast Pattern Drafters With Exact Solvers Under Tight Clocks:** Classical exact routing solvers test thousands of crisp stop swaps per second with strict capacity compliance, yet waste precious dispatch minutes climbing out of random starting layouts. Seeding them with a fast learned draft combines global pattern memory with exact local precision.
+5. **Pair Fast Pattern Drafters With Exact Solvers Under Tight Clocks:** Classical exact routing solvers test thousands of crisp stop swaps per second while strictly respecting truck load limits, yet waste precious dispatch minutes climbing out of random starting layouts. Seeding them with a fast learned draft combines global pattern memory with exact local precision.
 6. **Match Architecture to Physical Clocks and Reality Walls:** At one hundred billion bits per second, switch buffers overflow in two microseconds—so tiny integer decision trees beat neural networks outright. In text and images, drift penalties block blind-spot gibberish and neon glitches; in coding, read-only out-of-workspace tests plus per-turn checks stop test cheating; and in walking robots, a fifty-times-per-second target planner over a five-hundred-times-per-second local joint stabilizer trained across varied physics bridges rigid walking onto real floors.
 
 ---
@@ -49,6 +49,6 @@ Across networking, logistics, reasoning language models, image generators, and w
 
 ---
 
-## Verification & Open Inspection
+## Open Checks & Inspection
 
 All principles above are authored in `content/course/*.md`, grounded in the primary lecture and research citations in `research/deep-surveys/01`–`08`, and paired with optional repeatable Python scripts in `labs/lab01`–`lab08`. Every document remains at `review_status: draft_awaiting_meaning_review` and `claims_allowed: false` until human meaning review is completed.

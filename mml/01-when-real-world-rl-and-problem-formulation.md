@@ -20,8 +20,8 @@ Two stark realities govern whether trial-and-score learning helps or hurts. Firs
 
 - **Exact condition that breaks it:** This flips cleanly whenever every input has one known right answer (such as reading text off a sign) or whenever your prediction does not change what happens next (such as forecasting rain). In both cases, plain labeled learning wins with lower cost, faster training, and zero score loopholes.
 - **Why the fix works:** Live trial-and-score practice puts the learner's own error states directly into its training experience so recovery habits get tested under real consequences. Checking four concrete questions before writing a line of training code—where practice comes from, how fast decisions must run, whether choices alter future situations, and whether the score can be cheated—prevents picking the wrong tool from the start.
-- **Where it stops working:** Do not use trial-and-score learning when exact right labels are available, when a clean deterministic rule already solves the task, or when today's decision does not influence future inputs.
-- **Disproof check:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
+- **Where it stops working:** Do not use trial-and-score learning when exact right labels are available, when a clean fixed rule already solves the task, or when today's decision does not influence future inputs.
+- **What would show this is wrong:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
 
 ## Measured Lab Check
 - **Measured result:** Copying clean runs never teaches recovery from a slip; practicing for an outcome fixes recovery, yet any shortcut in the score invites search to game the metric while failing the real goal.
@@ -44,5 +44,5 @@ Two stark realities govern whether trial-and-score learning helps or hurts. Firs
 - **Distribution shift / compounding error** — *one small mistake pushing the system outside the clean examples it copied*
 - **Reward hacking / Goodhart's Law** — *finding a loophole that raises the measured number while failing the real goal*
 - **Sparse vs. shaped reward** — *grading only the final outcome versus adding intermediate hint points*
-- **Survey:** `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md` (`d2e15e1c0177ffc9…`)
+- **Survey:** `research/deep-surveys/01-when-real-world-rl-and-problem-formulation.md` (`43be83baf283644a…`)
 - **Primary Sources:** `raw-material/auto-ingested/01.txt, 05.txt, ex2-llm-sentiment-README.md`

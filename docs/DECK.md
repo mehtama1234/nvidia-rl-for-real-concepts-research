@@ -45,7 +45,7 @@
 
 ## Slide 6: Why Fast Pattern Drafters Plus Exact Solvers Beat Pure AI on Delivery Routing
 **Why do decades-old exact routing solvers still beat standalone neural networks under a one-minute clock?**
-- Exact local-search solvers verify thousands of crisp stop swaps per second with strict truck-capacity compliance, yet waste precious dispatch minutes climbing out of random starts.
+- Exact local-search solvers check thousands of crisp stop swaps per second while strictly respecting truck load limits, yet waste precious dispatch minutes climbing out of random starts.
 - Letting a learned model draft balanced starting clusters in milliseconds and handing them straight to the exact solver combines global pattern memory with exact local precision.
 
 ---

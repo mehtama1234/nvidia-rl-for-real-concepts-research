@@ -380,9 +380,9 @@
 
 :root {
   --font-display: Fraunces, Georgia, 'Times New Roman', serif;
-  --font-body: 'Fraunces', 'Source Serif Pro', Georgia, serif;
+  --font-body: 'Source Serif 4', 'Source Serif Pro', Georgia, serif;
   --font-label: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-devanagari: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', system-ui, sans-serif;
   --font-devanagari-title: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', 'Nirmala UI', serif;
   /* Script faces (ScTamil, ScBengali, ScUrdu): loaded per language on demand from Google Fonts (loadScriptFonts). */
@@ -737,18 +737,18 @@
 }
 :lang(ta){
   --font-label:'IBM Plex Sans Condensed', 'Noto Sans Tamil', 'Latha', system-ui, sans-serif;
-  --font-body:'Fraunces', 'Noto Serif Tamil', 'Noto Sans Tamil', Georgia, serif;
+  --font-body:'Source Serif 4', 'Noto Serif Tamil', 'Noto Sans Tamil', Georgia, serif;
   --font-display:Fraunces, 'Noto Serif Tamil', Georgia, serif;
   --script-body-line:1.75;
 }
 :lang(bn){
   --font-label:'IBM Plex Sans Condensed', 'Noto Sans Bengali', 'Vrinda', system-ui, sans-serif;
-  --font-body:'Fraunces', 'Noto Serif Bengali', 'Noto Sans Bengali', Georgia, serif;
+  --font-body:'Source Serif 4', 'Noto Serif Bengali', 'Noto Sans Bengali', Georgia, serif;
   --font-display:Fraunces, 'Noto Serif Bengali', Georgia, serif;
 }
 :lang(hi){
   --font-label:'IBM Plex Sans Condensed', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif;
-  --font-body:'Fraunces', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
+  --font-body:'Source Serif 4', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
   --font-display:Fraunces, 'Tiro Devanagari Hindi', Georgia, serif;
 }
 :lang(ur){
@@ -757,7 +757,7 @@
   --type-body-size:18px;--type-body-line:31px;--type-eyebrow-tracking:0;
   --tag-case:none;--tag-tracking:0;--control-tracking:0;--display-tracking:0;--title-tracking:0;
   --font-label:'IBM Plex Sans Condensed', 'Noto Naskh Arabic', system-ui, sans-serif;
-  --font-body:'Fraunces', 'Noto Naskh Arabic', Georgia, serif;
+  --font-body:'Source Serif 4', 'Noto Naskh Arabic', Georgia, serif;
   --font-display:Fraunces, 'Noto Naskh Arabic', Georgia, serif;
 }
 

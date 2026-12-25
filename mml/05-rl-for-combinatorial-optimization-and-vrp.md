@@ -21,7 +21,7 @@ The two methods excel at completely non-overlapping parts of the search. Exact l
 - **Exact condition that breaks it:** Learned starting drafts add little value on tiny maps where exact solvers already finish in milliseconds on their own, or when each day's routing constraints share zero structural pattern with past days.
 - **Why the fix works:** Remembering global map structure inside a fast learned drafter eliminates wasted cold-start search rounds, while handing those drafts directly to an exact solver preserves airtight truck-capacity rules and crisp local stop swaps.
 - **Where it stops working:** Skip adding a learned drafter whenever an exact solver already finishes comfortably inside your dispatch clock, or when every new instance has completely unrelated structure.
-- **Disproof check:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
+- **What would show this is wrong:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
 
 ## Measured Lab Check
 - **Measured result:** Exact routing solvers check thousands of crisp stop swaps per second yet waste precious dispatch minutes untangling random starts; handing them a fast learned draft on round zero delivers shorter routes far faster.
@@ -44,5 +44,5 @@ The two methods excel at completely non-overlapping parts of the search. Exact l
 - **EARLI** — *using a learned policy to build starting routes for an exact evolutionary or GPU solver (such as NVIDIA cuOpt)*
 - **CVRP (Capacitated Vehicle Routing)** — *assigning limited-capacity trucks to serve every stop at minimum total distance*
 - **MVMoE & solver-in-the-loop** — *multi-expert learned routing drafts and learned constraint pruning inside exact integer solvers*
-- **Survey:** `research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md` (`dc5708da6d86fe06…`)
+- **Survey:** `research/deep-surveys/05-rl-for-combinatorial-optimization-and-vrp.md` (`d5dde4958143bef8…`)
 - **Primary Sources:** `raw-material/auto-ingested/09.txt, arXiv:2405.01029, arXiv:2406.18781`

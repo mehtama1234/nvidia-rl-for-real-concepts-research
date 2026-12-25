@@ -30,7 +30,7 @@ Visit-based bonuses and fixed-target prediction error shrink strictly toward zer
 ## 6. Research, Lab & Production Views (2026)
 - **Universities:** Offline learning research strips spurious correlations out of context encoders so learners distinguish genuine world dynamics from quirks of whichever earlier controller happened to collect the data.
 - **Frontier Labs:** Modern tree-search world models pair learned simulators with structured short-horizon lookahead across both discrete choices and smooth continuous control, cutting real-world data needs sharply on data-limited tasks.
-- **Live Systems:** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to distill the slow planner's best habits into a fast direct controller before shipping.
+- **Live Systems:** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to copy the slow planner's best habits into a fast direct controller before shipping.
 - **Gap Between Papers and Real Use:** Classroom tasks usually run clean, unchanging physics with generous thinking time per move. Live environments combine shifting conditions, unpredictable background noise, and tight reaction budgets.
 
 ## 7. Measured Lab Results
@@ -81,10 +81,10 @@ In real video or continuous robotics, two camera frames are never pixel-for-pixe
 - **Common mistake:** Using next-frame world prediction error instead of a frozen target, which gets trapped by unpredictable random motion.
 - **Where it stops working:** Can still weaken if irrelevant moving background clutter floods the input pixels, or if the predictor adapts too slowly across enormous environments.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Unseen paths (`sample_support`)
 - **Where it stops:** Raw surprise curiosity fails wherever unpredictable background noise appears in observations; multi-step simulator planning fails whenever per-step simulator drift outpaces the lookahead depth.
-- **Disproof check:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
+- **What would show this is wrong:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
 - **Lab script:** `labs/lab04_model_based_rl_and_deep_exploration.py`
 
 **Research paper terminology:**

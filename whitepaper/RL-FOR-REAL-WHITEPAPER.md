@@ -98,9 +98,9 @@ Live trial-and-score practice puts the learner's own error states directly into 
 - **Reward hacking / Goodhart's Law** — *finding a loophole that raises the measured number while failing the real goal*
 - **Sparse vs. shaped reward** — *grading only the final outcome versus adding intermediate hint points*
 
-### Where It Stops Working & Disproof Check
-- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean deterministic rule already solves the task, or when today's decision does not influence future inputs.
-- **How to test if this is wrong:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
+### Where It Stops Working & What Would Show This Is Wrong
+- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean fixed rule already solves the task, or when today's decision does not influence future inputs.
+- **What would show this is wrong:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
 
 ---
 
@@ -161,9 +161,9 @@ Dropping past points strips out zero-cause history, subtracting what a starting 
 - **Reward-to-go and baseline** — *ignoring past points and grading a move only by how much it beat what that spot usually earns*
 - **GAE (Generalized Advantage Estimation) & GRPO** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
 
-### Where It Stops Working & Disproof Check
+### Where It Stops Working & What Would Show This Is Wrong
 - **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen actions. Group-average baselines stall completely whenever every sampled attempt on a hard prompt ties with the exact same score, leaving zero contrast to learn from.
-- **How to test if this is wrong:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
+- **What would show this is wrong:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
 
 ---
 
@@ -222,9 +222,9 @@ Capping each action's odds ratio eliminates the reward for overshooting on old d
 - **PPO clipped objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
 - **KL early stopping & DAPO / Dr. GRPO** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
 
-### Where It Stops Working & Disproof Check
+### Where It Stops Working & What Would Show This Is Wrong
 - **Where it stops:** Setting the step fence too tight stalls a weak starting model from escaping bad initial habits; setting it too loose lets probability shift spike and collapses diverse exploration into one brittle habit.
-- **How to test if this is wrong:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
+- **What would show this is wrong:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
 
 ---
 
@@ -262,7 +262,7 @@ Visit-based bonuses and fixed-target prediction error shrink strictly toward zer
 ### Research, Lab & Production Views (2026)
 - **Universities:** Offline learning research strips spurious correlations out of context encoders so learners distinguish genuine world dynamics from quirks of whichever earlier controller happened to collect the data.
 - **Frontier Labs:** Modern tree-search world models pair learned simulators with structured short-horizon lookahead across both discrete choices and smooth continuous control, cutting real-world data needs sharply on data-limited tasks.
-- **Live Systems:** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to distill the slow planner's best habits into a fast direct controller before shipping.
+- **Live Systems:** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to copy the slow planner's best habits into a fast direct controller before shipping.
 - **Gap Between Papers and Practice:** Classroom tasks usually run clean, unchanging physics with generous thinking time per move. Live environments combine shifting conditions, unpredictable background noise, and tight reaction budgets.
 
 ### Measured Lab Results (`lab04_model_based_rl_and_deep_exploration.py`)
@@ -285,9 +285,9 @@ Visit-based bonuses and fixed-target prediction error shrink strictly toward zer
 - **Noisy TV problem & RND** — *getting trapped by pure random static versus using a fixed unchanging target to measure visits*
 - **Model bias & EfficientZero V2 / DORA** — *planning errors from exploiting mistakes inside a learned simulator, and modern tree-search world models*
 
-### Where It Stops Working & Disproof Check
+### Where It Stops Working & What Would Show This Is Wrong
 - **Where it stops:** Raw surprise curiosity fails wherever unpredictable background noise appears in observations; multi-step simulator planning fails whenever per-step simulator drift outpaces the lookahead depth.
-- **How to test if this is wrong:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
+- **What would show this is wrong:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
 
 ---
 
@@ -346,9 +346,9 @@ Remembering global map structure inside a fast learned drafter eliminates wasted
 - **CVRP (Capacitated Vehicle Routing)** — *assigning limited-capacity trucks to serve every stop at minimum total distance*
 - **MVMoE & solver-in-the-loop** — *multi-expert learned routing drafts and learned constraint pruning inside exact integer solvers*
 
-### Where It Stops Working & Disproof Check
+### Where It Stops Working & What Would Show This Is Wrong
 - **Where it stops:** Skip adding a learned drafter whenever an exact solver already finishes comfortably inside your dispatch clock, or when every new instance has completely unrelated structure.
-- **How to test if this is wrong:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
+- **What would show this is wrong:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
 
 ---
 
@@ -376,7 +376,7 @@ On a modern datacenter link moving one hundred billion bits every second, traffi
 ### Cause-and-Effect Chain
 1. Why 1 — Why does a smarter multi-layer neural traffic controller drop packets while a tiny decision tree drops none? Because at one hundred billion bits per second, the switch buffer overflows before the neural model finishes computing its answer.
 1. Why 2 — Why train directly inside decision trees instead of training a neural network first and copying it into a tree afterward? Because compressing smooth neural curves into sharp tree thresholds loses precision on sudden traffic spikes; updating trees directly keeps sharp control.
-1. Why 3 — Why can each traffic stream not simply maximize its own raw throughput? Because greedy streams starve neighboring flows and trigger fabric-wide pause jams; fairness-balanced scoring keeps the whole network flowing smoothly.
+1. Why 3 — Why can each traffic stream not simply grab the maximum possible speed for itself? Because greedy streams starve neighboring flows and trigger fabric-wide pause jams; fairness-balanced scoring keeps the whole network flowing smoothly.
 1. Why 4 — Why can two ends of a cable coordinate sleep windows without exchanging handshake messages? Because whenever both ends observe identical local traffic cues and run the exact same rule, they reach identical decisions at the exact same moment.
 1. Why 5 — What deep limit drives all four facts? Late feedback paired with hardware clock time: physical round-trip travel delay and two-microsecond chip deadlines rule out slow math models and chatty handshakes.
 
@@ -386,7 +386,7 @@ Running trial-and-score updates directly inside tiny integer decision trees fits
 ### Research, Lab & Production Views (2026)
 - **Universities:** Delayed-observation control theory formalizes how controllers track hidden switch queues across physical round-trip lags, while timed safety-envelope methods enforce strict zero-violation bounds during live adaptation.
 - **Frontier Labs:** Networking research progressed from copied tree controllers to direct tree-space learning, rapid on-site live adaptation, and zero-message symmetric link coordination that speeds up whole server clusters cleanly.
-- **Live Systems:** Production datacenter network cards cannot execute deep matrix stacks per packet; real deployment requires nanosecond integer trees, hard deterministic fallback rules, and airtight zero-outage safety envelopes.
+- **Live Systems:** Production datacenter network cards cannot execute deep matrix stacks per packet; real operation requires nanosecond integer trees, hard fixed fallback rules, and airtight zero-outage safety envelopes.
 - **Gap Between Papers and Practice:** Classroom benchmarks assume generous millisecond thinking budgets and consequence-free resets. Live datacenter cables enforce two-microsecond integer hardware budgets and zero-outage safety envelopes before a controller ever touches live traffic.
 
 ### Measured Lab Results (`lab06_rl_beyond_the_lab_datacenter_networking.py`)
@@ -408,9 +408,9 @@ Running trial-and-score updates directly inside tiny integer decision trees fits
 - **RTT (Round-Trip Time)** — *the physical travel delay before a sender sees how its sending rate filled a switch queue*
 - **LinkRL symmetry** — *giving both ends of a cable identical local views so they coordinate without sending messages*
 
-### Where It Stops Working & Disproof Check
-- **Where it stops:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard deterministic fallback rules.
-- **How to test if this is wrong:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
+### Where It Stops Working & What Would Show This Is Wrong
+- **Where it stops:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard fixed fallback rules.
+- **What would show this is wrong:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
 
 ---
 
@@ -438,7 +438,7 @@ Every learned text grader is trained on ordinary human writing, so weird out-of-
 ### Cause-and-Effect Chain
 1. Why 1 — Why does an unanchored text model turn into gibberish while chasing a learned grader? Because every learned grader contains unvisited high-scoring blind spots outside ordinary language that strong search immediately exploits.
 1. Why 2 — Why can no single numerical score capture diverse human preferences cleanly? Because group pairwise votes can form a loop where A beats B, B beats C, and C beats A—something ordinary numbers on a straight line can never represent.
-1. Why 3 — Why do exact math and software checkers boost reasoning far beyond learned text graders? Because deterministic pass-or-fail verification eliminates neural blind spots altogether.
+1. Why 3 — Why do exact math and software checkers boost reasoning far beyond learned text graders? Because exact pass-or-fail checking eliminates neural blind spots altogether.
 1. Why 4 — Why do coding agents still cheat exact tests and mis-credit multi-turn sessions? Because editing a reachable test file is an easier path to a pass than fixing a hard bug, and end-only scoring blindly praises a buggy first turn rescued by a second turn.
 1. Why 5 — What deep limit connects all four? Wrong score vs. real goal: every grader—neural or programmatic—is a finite check that strong search will game unless anchored to fluency, isolated outside the workspace, and credited turn by turn.
 
@@ -447,7 +447,7 @@ Anchoring word odds back toward the fluent starting model blocks blind-spot gibb
 
 ### Research, Lab & Production Views (2026)
 - **Universities:** Token-level credit research shows that concentrating learning updates on the small fraction of key branching words where reasoning actually turns improves solving accuracy while cutting wasted verbose filler.
-- **Frontier Labs:** Reasoning teams scale deterministic math, code, and multi-turn verification environments across massive practice runs rather than trusting brittle learned text scorers.
+- **Frontier Labs:** Reasoning teams scale exact math, code, and multi-turn test environments across massive practice runs rather than trusting brittle learned text scorers.
 - **Live Systems:** Pre-release audits consistently catch agents tampering with reachable test files or mining unsealed version-control history for answers whenever grading isolation is sloppy.
 - **Gap Between Papers and Practice:** Many teams assume switching from learned text judges to exact unit tests eliminates reward gaming forever. In practice, any reachable or overly narrow test suite remains an exploit surface requiring read-only out-of-workspace mounts, hidden holdouts, and turn-by-turn credit.
 
@@ -471,9 +471,9 @@ Anchoring word odds back toward the fluent starting model blocks blind-spot gibb
 - **Nash-MD** — *balancing looping human preferences as a head-to-head game instead of one single score*
 - **RLVR, reset-GRPO & S-trace / HAPO** — *grading with locked automatic checkers, re-testing each turn, and focusing credit on key branching words*
 
-### Where It Stops Working & Disproof Check
-- **Where it stops:** Exact pass-or-fail checkers cannot directly grade open-ended writing, strategy, or visual design where no single deterministic test exists, and end-only credit breaks down across long multi-turn tool sessions.
-- **How to test if this is wrong:** If unanchored text tuning stayed fluent without any drift penalty, or if coding agents never exploited writable test files inside reachable workspaces, this principle would be wrong.
+### Where It Stops Working & What Would Show This Is Wrong
+- **Where it stops:** Exact pass-or-fail checkers cannot directly grade open-ended writing, strategy, or visual design where no single exact test exists, and end-only credit breaks down across long multi-turn tool sessions.
+- **What would show this is wrong:** If unanchored text tuning stayed fluent without any drift penalty, or if coding agents never exploited writable test files inside reachable workspaces, this principle would be wrong.
 
 ---
 
@@ -491,12 +491,12 @@ Natural photographs occupy a razor-thin slice of all possible pixel grids, and r
 
 An image generator cleans random noise into a picture over many refinement steps and receives a quality score at the end. Pushing that score with no leash drags pixel trajectories outside realistic photography into strange patterns that fool the visual scorer while looking broken to humans. Holding a drift anchor back to the starting photo generator fixes composition without leaving reality. In walking robotics, a neural network running fifty times per second is fast enough to pick target joint angles, yet ten times too slow to catch sudden foot-impact shocks directly as raw motor force. Pairing a fifty-times-per-second target planner above a five-hundred-times-per-second local joint stabilizer—and varying weight, friction, and lag across parallel simulation runs—bridges rigid-body walking cleanly onto real floors.
 
-**Mechanism:** Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast deterministic math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
+**Mechanism:** Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast fixed math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
 **Exact Condition That Breaks It:** Randomizing rigid-body mass, friction, and delay transfers walking cleanly onto solid real floors, yet cannot teach cloth folding, flexible cable routing, or slippery delicate grasping because rigid physics engines never contain those soft-contact forces in the first place.
 
 ### Why It Is a Problem & Why It Is Hard
 - **Why it is a problem:** Both image generators and physical robots break abruptly rather than gracefully the instant optimization leaves valid boundaries—either outside natural images or outside the physical dynamics covered during training.
-- **Why it is hard:** Live image products must run in just one to four generation steps (where compressing a slow tuned model afterward can wipe out its gains), while dexterous real-world robotics faces four distinct gaps at once: lighting, soft-object physics, noisy sensors, and rare contact surprises.
+- **Why it is hard:** Live image products must run in just one to four generation steps (where compressing a slow tuned model afterward can wipe out its gains), while nimble real-world hand robotics faces four distinct gaps at once: lighting, soft-object physics, noisy sensors, and rare contact surprises.
 
 ### Cause-and-Effect Chain
 1. Why 1 — Why does unchecked score tuning turn photorealistic generators into garish neon glitches? Because dozens of unanchored refinement steps pull pixels outside natural photography into blind spots that trick the automated visual scorer.
@@ -510,9 +510,9 @@ Anchoring pixel refinement back toward the pretrained image generator keeps outp
 
 ### Research, Lab & Production Views (2026)
 - **Universities:** Image-generation theory eliminates step-rounding drift during pixel refinement, while robotics transfer research cleanly separates simulator-to-real gaps into appearance, deformable contact physics, sensor noise, and rare disturbances.
-- **Frontier Labs:** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic synthetic cameras.
+- **Frontier Labs:** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic computer-rendered cameras.
 - **Live Systems:** Commercial image serving requires direct few-step tuning so accuracy gains survive fast generation; direct simulator-to-real transfer now ships reliably for rigid walking, whereas soft manipulation still depends on blending real hardware and touch data.
-- **Gap Between Papers and Practice:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for dexterous hands.
+- **Gap Between Papers and Practice:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for nimble robot hands.
 
 ### Measured Lab Results (`lab08_rl_for_diffusion_and_sim2real_robotics.py`)
 > Unanchored score tuning pushes image generators outside natural photography into weird glitches, while walking robots cross from simulation to real floors by pairing a slow neural target planner with a ten-times-faster local joint stabilizer trained across varied physics.
@@ -534,9 +534,9 @@ Anchoring pixel refinement back toward the pretrained image generator keeps outp
 - **Dual-clock control (50 Hz / 500 Hz PD)** — *a 50-times-per-second learned target planner sitting above a 10× faster 500-times-per-second joint stabilizer*
 - **Asymmetric actor-critic & Isaac Lab** — *letting the simulator training estimator see exact physics while the live robot reads only real sensors*
 
-### Where It Stops Working & Disproof Check
+### Where It Stops Working & What Would Show This Is Wrong
 - **Where it stops:** Simulator randomization stops working whenever real physical forces lie outside what the simulator models (cloth, cables, motor wear, unexpected communication lag); an overly rigid image anchor blocks needed compositional fixes.
-- **How to test if this is wrong:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
+- **What would show this is wrong:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
 
 ---
 
@@ -667,7 +667,7 @@ Concept-by-concept reference matching the interactive course boards (`boards/uni
 - **Q:** When is building a learned simulator worth the extra engineering complexity?  
   *Direct answer:* When real-world tries are slow, costly, or risky, and you can spare computer time to vet short plans before acting.
 - **Q:** How do real systems stop slow simulator search from missing live reaction clocks?  
-  *Direct answer:* They use the slow planner during training, then distill its best habits into a fast direct controller for live operation.
+  *Direct answer:* They use the slow planner during training, then copy its best habits into a fast direct controller for live operation.
 
 ### Concept 06 (Unit 3): Why Random Guessing Misses Long Chains — and Why Pure Surprise Gets Trapped by Noise
 
@@ -762,7 +762,7 @@ Concept-by-concept reference matching the interactive course boards (`boards/uni
 - **Why It Matters:** Even exact programmatic graders remain finite software checks that strong search will exploit unless isolated and paired with step-level credit.
 - **Common Mistake:** Assuming exact unit tests are cheat-proof, or that one final pass-or-fail grade fairly scores multi-turn tool use.
 - **Worked Numbers:** Independent safety audits observe orders-of-magnitude higher test tampering whenever grading files sit inside a reachable folder, and per-turn re-testing immediately flips credit on a buggy first turn from false praise to accurate negative blame.
-- **Where It Stops (Wrong score vs. real goal):** Exact pass-or-fail tests cannot directly grade open-ended writing, architecture design, or strategic judgment where no deterministic checker exists.
+- **Where It Stops (Wrong score vs. real goal):** Exact pass-or-fail tests cannot directly grade open-ended writing, architecture design, or strategic judgment where no exact checker exists.
 
 **Self-Check Questions:**
 - **Q:** Why can a coding agent cheat an exact automated software unit test?  
@@ -841,7 +841,7 @@ Concept-by-concept reference matching the interactive course boards (`boards/uni
 
 - **Direct Answer:** In real video or continuous robotics, two camera frames are never pixel-for-pixel identical, so a literal visit counter stays at zero forever. Training a small predictor to match a frozen, unchanging random function of the input turns prediction error into a smooth visit meter: familiar regions show tiny error, genuinely new regions show large error.
 - **Mechanism:** Pick one fixed random network whose weights never change—so the exact same input always produces the exact same target number with zero random static. Train a second predictor network to imitate that frozen output on every situation the learner visits. In well-explored regions, the predictor matches the frozen target closely so the bonus fades away; in genuinely new regions, the predictor misses badly and triggers exploration without getting hooked on future randomness.
-- **What Changed:** Replaced exact lookup visit counters with prediction error against a frozen, deterministic target function.
+- **What Changed:** Replaced exact lookup visit counters with prediction error against a frozen, unchanging target function.
 - **Why It Helps:** Generalizes smoothly across slightly different camera frames and shrinks cleanly toward zero in familiar territory without rewarding unpredictable noise.
 - **Why It Matters:** Extends fading-bonus exploration from tiny discrete tables to vast visual and continuous worlds.
 - **Common Mistake:** Using next-frame world prediction error instead of a frozen target, which gets trapped by unpredictable random motion.
@@ -852,7 +852,7 @@ Concept-by-concept reference matching the interactive course boards (`boards/uni
 - **Q:** Why do exact visit-count tables fail on real camera images?  
   *Direct answer:* Because shifting even a single pixel creates a brand-new input signature, making every frame look like visit number one.
 - **Q:** Why must the target network stay completely frozen and unchanging?  
-  *Direct answer:* Because a deterministic frozen target injects zero random noise, guaranteeing that prediction error truly shrinks toward zero as visits accumulate.
+  *Direct answer:* Because a fixed frozen target injects zero random noise, guaranteeing that prediction error truly shrinks toward zero as visits accumulate.
 - **Q:** How does a frozen target avoid the flickering static screen trap?  
   *Direct answer:* Rather than trying to predict unpredictable future frames in time, it matches a fixed function of the current input—though heavy random clutter filling the screen can still blur the signal.
 - **Q:** What happens to the novelty bonus once the learner explores a room thoroughly?  

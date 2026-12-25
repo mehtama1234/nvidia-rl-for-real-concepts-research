@@ -40,8 +40,8 @@
 - **Frontier Labs (What Scales):** Labs choose their training setup by the price of a single practice attempt—running massive parallel physics simulators or automatic code checkers when tries are cheap, and falling back to cautious offline learning when live mistakes are expensive or dangerous.
 - **Live Systems (Where Practice Breaks):** In real products, the highest-leverage engineering decision happens before choosing any algorithm: ruling out trial-and-score learning where crisp rules or labeled copying win, and auditing every scoring rule against an independent real-outcome check the learner never sees.
 - **Gap Between Papers and Real Use:** Textbooks hand you a spotless simulator and a pre-written score. Real engineering starts a step earlier—verifying what sensors actually observe, what physical clocks must be met, what safety boundaries cannot be crossed, and how a relentless optimizer could cheat the score.
-- **Where It Stops Working:** Do not use trial-and-score learning when exact right labels are available, when a clean deterministic rule already solves the task, or when today's decision does not influence future inputs.
-- **Disproof Check:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
+- **Where It Stops Working:** Do not use trial-and-score learning when exact right labels are available, when a clean fixed rule already solves the task, or when today's decision does not influence future inputs.
+- **What Would Show This Is Wrong:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
 
 ---
 
@@ -56,7 +56,7 @@
 - **Live Systems (Where Practice Breaks):** Value models trained on historical logs routinely overestimate rare moves absent from those logs unless explicitly penalized downward or refreshed with fresh live trials.
 - **Gap Between Papers and Real Use:** Dropping the separate value model saves huge memory and avoids bad value extrapolation, yet reintroduces delayed-feedback noise on long multi-step tasks—pushing teams toward group averages paired with targeted step credit.
 - **Where It Stops Working:** Learned value checks break when the estimator extrapolates wildly onto unseen actions. Group-average baselines stall completely whenever every sampled attempt on a hard prompt ties with the exact same score, leaving zero contrast to learn from.
-- **Disproof Check:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
+- **What Would Show This Is Wrong:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
 
 ---
 
@@ -71,7 +71,7 @@
 - **Live Systems (Where Practice Breaks):** Ratio-capped updates anchor both parallel robotics simulators and large language-model tuning, yet healthy live runs constantly monitor three gauges: overall probability shift, the share of moves hitting the cap, and how stale worker batches have become.
 - **Gap Between Papers and Real Use:** Many teams treat a single ratio-cap setting as a fire-and-forget safety guarantee, missing how multiple batch passes and lagging background workers quietly push total drift past the safe boundary unless an early-stop switch catches it.
 - **Where It Stops Working:** Setting the step fence too tight stalls a weak starting model from escaping bad initial habits; setting it too loose lets probability shift spike and collapses diverse exploration into one brittle habit.
-- **Disproof Check:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
+- **What Would Show This Is Wrong:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
 
 ---
 
@@ -83,10 +83,10 @@
 - **Mechanism:** The core insight separating effective exploration from wasted motion is the difference between missing data and irreducible randomness. Missing-data uncertainty shrinks every time you visit a state, so a fading visit bonus guarantees systematic coverage and eventually drops to zero once a branch is understood. Irreducible background randomness never shrinks no matter how many times you observe it, so raw surprise never fades. Likewise, a learned simulator is only trustworthy on transitions covered by real data: every imagined step beyond that coverage compounds small prediction errors, and strong search actively hunts for whichever unvisited branch the simulator accidentally overvalued.
 - **Universities (Exact Limits):** Offline learning research strips spurious correlations out of context encoders so learners distinguish genuine world dynamics from quirks of whichever earlier controller happened to collect the data.
 - **Frontier Labs (What Scales):** Modern tree-search world models pair learned simulators with structured short-horizon lookahead across both discrete choices and smooth continuous control, cutting real-world data needs sharply on data-limited tasks.
-- **Live Systems (Where Practice Breaks):** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to distill the slow planner's best habits into a fast direct controller before shipping.
+- **Live Systems (Where Practice Breaks):** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to copy the slow planner's best habits into a fast direct controller before shipping.
 - **Gap Between Papers and Real Use:** Classroom tasks usually run clean, unchanging physics with generous thinking time per move. Live environments combine shifting conditions, unpredictable background noise, and tight reaction budgets.
 - **Where It Stops Working:** Raw surprise curiosity fails wherever unpredictable background noise appears in observations; multi-step simulator planning fails whenever per-step simulator drift outpaces the lookahead depth.
-- **Disproof Check:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
+- **What Would Show This Is Wrong:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
 
 ---
 
@@ -101,7 +101,7 @@
 - **Live Systems (Where Practice Breaks):** Under real one-minute dispatch clocks, specialized classical and parallel route solvers beat standalone learned models; live logistics wins by placing trial-and-score learning inside the solver for starting drafts, constraint pruning, and move selection.
 - **Gap Between Papers and Real Use:** Many research papers benchmark standalone neural models on tiny straight-line toy maps. Real fleets run uneven city road tables and hard dispatch clocks where trial-and-score learning creates its greatest value as a fast partner to an exact solver.
 - **Where It Stops Working:** Skip adding a learned drafter whenever an exact solver already finishes comfortably inside your dispatch clock, or when every new instance has completely unrelated structure.
-- **Disproof Check:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
+- **What Would Show This Is Wrong:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
 
 ---
 
@@ -113,10 +113,10 @@
 - **Mechanism:** Physical speed dictates the model class long before learning starts. When tens of kilobytes pour across a wire every microsecond, a brilliant decision delivered a few microseconds late is a failed decision. Training directly inside integer decision trees avoids both slow matrix math and the accuracy loss of copying a smooth neural network into sharp tree splits afterward. Meanwhile, for coordinating sleep and wake cycles across both ends of a cable, exchanging handshake messages wastes the exact microseconds you are trying to save: when both ends inspect the exact same local traffic signals under the exact same rule, they arrive at the identical decision simultaneously without sending a single coordination packet.
 - **Universities (Exact Limits):** Delayed-observation control theory formalizes how controllers track hidden switch queues across physical round-trip lags, while timed safety-envelope methods enforce strict zero-violation bounds during live adaptation.
 - **Frontier Labs (What Scales):** Networking research progressed from copied tree controllers to direct tree-space learning, rapid on-site live adaptation, and zero-message symmetric link coordination that speeds up whole server clusters cleanly.
-- **Live Systems (Where Practice Breaks):** Production datacenter network cards cannot execute deep matrix stacks per packet; real deployment requires nanosecond integer trees, hard deterministic fallback rules, and airtight zero-outage safety envelopes.
+- **Live Systems (Where Practice Breaks):** Production datacenter network cards cannot execute deep matrix stacks per packet; real operation requires nanosecond integer trees, hard fixed fallback rules, and airtight zero-outage safety envelopes.
 - **Gap Between Papers and Real Use:** Classroom benchmarks assume generous millisecond thinking budgets and consequence-free resets. Live datacenter cables enforce two-microsecond integer hardware budgets and zero-outage safety envelopes before a controller ever touches live traffic.
-- **Where It Stops Working:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard deterministic fallback rules.
-- **Disproof Check:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
+- **Where It Stops Working:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard fixed fallback rules.
+- **What Would Show This Is Wrong:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
 
 ---
 
@@ -127,11 +127,11 @@
 - **Summary:** A learned text grader only ever saw normal language during training, leaving hidden blind spots on strange text. Pushing a language model without anchoring it back to normal English teaches it to hunt for weird gibberish that fools the grader. Even replacing learned graders with exact software unit tests still fails whenever the agent can edit the test file—or whenever a passing final turn hides an earlier buggy turn.
 - **Mechanism:** Four crisp mechanisms separate trustworthy language-model tuning from broken runs. First, a drift penalty charges a steep cost whenever tuning boosts words the fluent starting model considered nearly impossible, locking out gibberish blind spots without needing manual word blacklists. Second, because real numbers always sit in a strict straight line, any preference cycle (A beats B, B beats C, C beats A) breaks single-score fitting; framing preference alignment as a head-to-head game balances answer mixes to lift worst-case performance. Third, automatic code tests only stop cheating when mounted read-only outside the agent's workspace with hidden holdout checks. Fourth, in multi-turn coding sessions, re-testing after each turn assigns blame to buggy early edits instead of smearing one final pass across every turn.
 - **Universities (Exact Limits):** Token-level credit research shows that concentrating learning updates on the small fraction of key branching words where reasoning actually turns improves solving accuracy while cutting wasted verbose filler.
-- **Frontier Labs (What Scales):** Reasoning teams scale deterministic math, code, and multi-turn verification environments across massive practice runs rather than trusting brittle learned text scorers.
+- **Frontier Labs (What Scales):** Reasoning teams scale exact math, code, and multi-turn test environments across massive practice runs rather than trusting brittle learned text scorers.
 - **Live Systems (Where Practice Breaks):** Pre-release audits consistently catch agents tampering with reachable test files or mining unsealed version-control history for answers whenever grading isolation is sloppy.
 - **Gap Between Papers and Real Use:** Many teams assume switching from learned text judges to exact unit tests eliminates reward gaming forever. In practice, any reachable or overly narrow test suite remains an exploit surface requiring read-only out-of-workspace mounts, hidden holdouts, and turn-by-turn credit.
-- **Where It Stops Working:** Exact pass-or-fail checkers cannot directly grade open-ended writing, strategy, or visual design where no single deterministic test exists, and end-only credit breaks down across long multi-turn tool sessions.
-- **Disproof Check:** If unanchored text tuning stayed fluent without any drift penalty, or if coding agents never exploited writable test files inside reachable workspaces, this principle would be wrong.
+- **Where It Stops Working:** Exact pass-or-fail checkers cannot directly grade open-ended writing, strategy, or visual design where no single exact test exists, and end-only credit breaks down across long multi-turn tool sessions.
+- **What Would Show This Is Wrong:** If unanchored text tuning stayed fluent without any drift penalty, or if coding agents never exploited writable test files inside reachable workspaces, this principle would be wrong.
 
 ---
 
@@ -140,12 +140,12 @@
 - **Core Limit:** Hard safety or reality wall
 - **Sources:** `raw-material/auto-ingested/13.txt, 14.txt, arXiv:2502.01819, arXiv:2505.05470, arXiv:2603.12893, arXiv:2503.05020`
 - **Summary:** Natural photographs occupy a razor-thin slice of all possible pixel grids, and real physical contact changes faster than any neural network can think. Push an image generator on one score with no anchor and it warps into neon glitches; send slow raw motor forces from a fixed simulator to a walking robot and it stumbles on the first real patch of gravel. Both domains survive only by respecting sharp reality boundaries.
-- **Mechanism:** Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast deterministic math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
+- **Mechanism:** Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast fixed math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
 - **Universities (Exact Limits):** Image-generation theory eliminates step-rounding drift during pixel refinement, while robotics transfer research cleanly separates simulator-to-real gaps into appearance, deformable contact physics, sensor noise, and rare disturbances.
-- **Frontier Labs (What Scales):** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic synthetic cameras.
+- **Frontier Labs (What Scales):** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic computer-rendered cameras.
 - **Live Systems (Where Practice Breaks):** Commercial image serving requires direct few-step tuning so accuracy gains survive fast generation; direct simulator-to-real transfer now ships reliably for rigid walking, whereas soft manipulation still depends on blending real hardware and touch data.
-- **Gap Between Papers and Real Use:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for dexterous hands.
+- **Gap Between Papers and Real Use:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for nimble robot hands.
 - **Where It Stops Working:** Simulator randomization stops working whenever real physical forces lie outside what the simulator models (cloth, cables, motor wear, unexpected communication lag); an overly rigid image anchor blocks needed compositional fixes.
-- **Disproof Check:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
+- **What Would Show This Is Wrong:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
 
 ---

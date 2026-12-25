@@ -53,13 +53,13 @@ Visit-based bonuses and fixed-target prediction error shrink strictly toward zer
 
 - **Universities:** Offline learning research strips spurious correlations out of context encoders so learners distinguish genuine world dynamics from quirks of whichever earlier controller happened to collect the data.
 - **Frontier Labs:** Modern tree-search world models pair learned simulators with structured short-horizon lookahead across both discrete choices and smooth continuous control, cutting real-world data needs sharply on data-limited tasks.
-- **Live Systems:** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to distill the slow planner's best habits into a fast direct controller before shipping.
+- **Live Systems:** Simulator tree search pays off whenever real trials are slow, expensive, or hazardous, yet strict live response clocks often force teams to copy the slow planner's best habits into a fast direct controller before shipping.
 - **Gap Diagnosis:** Classroom tasks usually run clean, unchanging physics with generous thinking time per move. Live environments combine shifting conditions, unpredictable background noise, and tight reaction budgets.
 
-## Where It Stops & Disproof Check
+## Where It Stops & What Would Show This Is Wrong
 
 - **Where it stops:** Raw surprise curiosity fails wherever unpredictable background noise appears in observations; multi-step simulator planning fails whenever per-step simulator drift outpaces the lookahead depth.
-- **Disproof check:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
+- **What would show this is wrong:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
 
 ## Related Deep-Dive Concepts
 
@@ -95,7 +95,7 @@ Visit-based bonuses and fixed-target prediction error shrink strictly toward zer
   - **Direct:** When real-world tries are slow, costly, or risky, and you can spare computer time to vet short plans before acting.
   - **Mistake:** Building a complex learned simulator when fast exact simulation is already cheap.
 - **Q:** How do real systems stop slow simulator search from missing live reaction clocks?
-  - **Direct:** They use the slow planner during training, then distill its best habits into a fast direct controller for live operation.
+  - **Direct:** They use the slow planner during training, then copy its best habits into a fast direct controller for live operation.
   - **Mistake:** Running deep multi-step tree search directly inside a millisecond hardware loop.
 
 ### Why Random Guessing Misses Long Chains — and Why Pure Surprise Gets Trapped by Noise [deep-exploration-and-noisy-tv | u3 | 5]
@@ -173,7 +173,7 @@ Visit-based bonuses and fixed-target prediction error shrink strictly toward zer
 - **Limit:** Unseen paths
 - **Plain answer:** In real video or continuous robotics, two camera frames are never pixel-for-pixel identical, so a literal visit counter stays at zero forever. Training a small predictor to match a frozen, unchanging random function of the input turns prediction error into a smooth visit meter: familiar regions show tiny error, genuinely new regions show large error.
 - **Mechanism:** Pick one fixed random network whose weights never change—so the exact same input always produces the exact same target number with zero random static. Train a second predictor network to imitate that frozen output on every situation the learner visits. In well-explored regions, the predictor matches the frozen target closely so the bonus fades away; in genuinely new regions, the predictor misses badly and triggers exploration without getting hooked on future randomness.
-- **What changed:** Replaced exact lookup visit counters with prediction error against a frozen, deterministic target function.
+- **What changed:** Replaced exact lookup visit counters with prediction error against a frozen, unchanging target function.
 - **Why it helps:** Generalizes smoothly across slightly different camera frames and shrinks cleanly toward zero in familiar territory without rewarding unpredictable noise.
 - **Why it matters:** Extends fading-bonus exploration from tiny discrete tables to vast visual and continuous worlds.
 - **Common mistake:** Using next-frame world prediction error instead of a frozen target, which gets trapped by unpredictable random motion.
@@ -194,7 +194,7 @@ Visit-based bonuses and fixed-target prediction error shrink strictly toward zer
   - **Direct:** Because shifting even a single pixel creates a brand-new input signature, making every frame look like visit number one.
   - **Mistake:** Thinking raw camera frames can simply be tallied in a counter table.
 - **Q:** Why must the target network stay completely frozen and unchanging?
-  - **Direct:** Because a deterministic frozen target injects zero random noise, guaranteeing that prediction error truly shrinks toward zero as visits accumulate.
+  - **Direct:** Because a fixed frozen target injects zero random noise, guaranteeing that prediction error truly shrinks toward zero as visits accumulate.
   - **Mistake:** Thinking the target network should keep mutating to remain surprising.
 - **Q:** How does a frozen target avoid the flickering static screen trap?
   - **Direct:** Rather than trying to predict unpredictable future frames in time, it matches a fixed function of the current input—though heavy random clutter filling the screen can still blur the signal.

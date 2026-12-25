@@ -56,10 +56,10 @@ Dropping past points strips out zero-cause history, subtracting what a starting 
 - **Live Systems:** Value models trained on historical logs routinely overestimate rare moves absent from those logs unless explicitly penalized downward or refreshed with fresh live trials.
 - **Gap Diagnosis:** Dropping the separate value model saves huge memory and avoids bad value extrapolation, yet reintroduces delayed-feedback noise on long multi-step tasks—pushing teams toward group averages paired with targeted step credit.
 
-## Where It Stops & Disproof Check
+## Where It Stops & What Would Show This Is Wrong
 
 - **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen actions. Group-average baselines stall completely whenever every sampled attempt on a hard prompt ties with the exact same score, leaving zero contrast to learn from.
-- **Disproof check:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
+- **What would show this is wrong:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
 
 ## Related Deep-Dive Concepts
 

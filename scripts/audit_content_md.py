@@ -22,11 +22,14 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 BANNED_CLICHES = [
-    "prove", "proven", "proves", "proving", "deployed", "deploying", "deployments",
+    "prove", "proven", "proves", "proving", "deploy", "deployed", "deploying", "deployment", "deployments",
     "journey", "transform", "transforms", "unlock", "unlocks", "unlocking",
     "leverage", "harness", "cutting-edge", "world-class", "seamless", "synergy",
     "paradigm", "robust", "empower", "revolutionary", "game-changer", "holistic",
-    "state-of-the-art", "flagship", "novel",
+    "state-of-the-art", "flagship", "novel", "commoditized", "commoditize",
+    "moat", "moats", "wedge", "wedges", "flywheel", "flywheels", "headroom",
+    "traction", "inflection", "monetize", "incumbent", "incumbents", "enterprise",
+    "workflow", "workflows", "wrapper", "wrappers", "bottleneck", "bottlenecks",
 ]
 
 BANNED_ANALOGIES = [
@@ -49,6 +52,10 @@ BLOCKED_JARGON = [
     "metaheuristics", "exogenous", "observability", "surrogate gradient",
     "deadly triad", "bootstrapping", "natural-image manifold", "business slas",
     "inference latency", "reward fidelity", "training distribution",
+    "deterministic", "distill", "distillation", "throughput", "latency",
+    "dexterous", "tactile", "synthetic", "causal", "verification", "verifier", "verifiers",
+    "disproof", "falsification", "compliance", "adversarial", "sandbox", "sandboxes",
+    "runtime", "guardrails", "hallucinate", "hallucinating", "bellman", "stochastic",
 ]
 
 CLICHE_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(w) for w in BANNED_CLICHES) + r")(?![\w-])", re.I)
@@ -76,10 +83,10 @@ def extract_body_prose(raw: str, is_canonical: bool = False) -> str:
     skip_section = False
     for line in txt.splitlines():
         s = line.strip()
-        if re.match(r"^(?:##\s+(?:Technical Terms Reference|Primary Sources|10\. Primary Sources|7\. Measured Lab Results|Layer 3)|###\s+Layer 3|\*\*Research paper terminology:|\*\*Primary sources:)", s):
+        if re.match(r"^(?:##\s+(?:Technical Terms Reference|Research Terminology & Primary Sources|Primary Sources|10\. Primary Sources|7\. Measured Lab Results|Layer 3)|###\s+(?:Layer 3|Research Terminology)|\*\*Research paper terminology:|\*\*Primary sources:)", s):
             skip_section = True
             continue
-        if skip_section and re.match(r"^##\s+", s) and not re.match(r"^##\s+(?:Technical Terms|Primary Sources|10\.|7\. Measured)", s):
+        if skip_section and re.match(r"^#{2,3}\s+", s) and not re.match(r"^#{2,3}\s+(?:Technical Terms|Research Terminology|Primary Sources|10\.|7\. Measured|Layer 3)", s):
             skip_section = False
         if skip_section:
             continue
@@ -127,8 +134,8 @@ def audit_file(path: Path, is_canonical: bool = False) -> tuple[int, list[str]]:
         whys = re.findall(r"(?m)^\d+\.\s+Why\s+\d+\s+—", raw)
         if len(whys) != 5:
             issues.append(f"{rel}: expected 5 Why-chain items, found {len(whys)}")
-        if "**Disproof check:**" not in raw:
-            issues.append(f"{rel}: missing **Disproof check:**")
+        if "**What would show this is wrong:**" not in raw:
+            issues.append(f"{rel}: missing **What would show this is wrong:**")
         if "## Technical Terms Reference" not in raw:
             issues.append(f"{rel}: missing ## Technical Terms Reference")
 

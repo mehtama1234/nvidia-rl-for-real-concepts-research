@@ -75,7 +75,7 @@
 
 ## Slide 18 (44:00 – 45:00) — Explore the Interactive Course Boards, Whitepaper, and Repeatable Experiments
 - **Section:** `INSPECT & EXPLORE`
-- **Speaker Delivery:** Close with the complete open study kit: interactive tradeoff boards, companion whitepaper, conference slides, and repeatable local verification scripts anyone can inspect directly.
+- **Speaker Delivery:** Close with the complete open study kit: interactive tradeoff boards, companion whitepaper, conference slides, and repeatable local test scripts anyone can inspect directly.
 
 ---
 

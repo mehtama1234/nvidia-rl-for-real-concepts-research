@@ -9,13 +9,13 @@ Natural photographs occupy a razor-thin slice of all possible pixel grids, and r
 An image generator cleans random noise into a picture over many refinement steps and receives a quality score at the end. Pushing that score with no leash drags pixel trajectories outside realistic photography into strange patterns that fool the visual scorer while looking broken to humans. Holding a drift anchor back to the starting photo generator fixes composition without leaving reality. In walking robotics, a neural network running fifty times per second is fast enough to pick target joint angles, yet ten times too slow to catch sudden foot-impact shocks directly as raw motor force. Pairing a fifty-times-per-second target planner above a five-hundred-times-per-second local joint stabilizer—and varying weight, friction, and lag across parallel simulation runs—bridges rigid-body walking cleanly onto real floors.
 
 ## 2. Underlying Mechanism
-Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast deterministic math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
+Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast fixed math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
 
 **Exact condition that breaks it:** Randomizing rigid-body mass, friction, and delay transfers walking cleanly onto solid real floors, yet cannot teach cloth folding, flexible cable routing, or slippery delicate grasping because rigid physics engines never contain those soft-contact forces in the first place.
 
 ## 3. Why It Is a Problem & Why It Is Hard
 - **Why it is a problem:** Both image generators and physical robots break abruptly rather than gracefully the instant optimization leaves valid boundaries—either outside natural images or outside the physical dynamics covered during training.
-- **Why it is hard:** Live image products must run in just one to four generation steps (where compressing a slow tuned model afterward can wipe out its gains), while dexterous real-world robotics faces four distinct gaps at once: lighting, soft-object physics, noisy sensors, and rare contact surprises.
+- **Why it is hard:** Live image products must run in just one to four generation steps (where compressing a slow tuned model afterward can wipe out its gains), while nimble real-world hand robotics faces four distinct gaps at once: lighting, soft-object physics, noisy sensors, and rare contact surprises.
 
 ## 4. Cause-and-Effect Chain
 1. Why 1 — Why does unchecked score tuning turn photorealistic generators into garish neon glitches? Because dozens of unanchored refinement steps pull pixels outside natural photography into blind spots that trick the automated visual scorer.
@@ -29,9 +29,9 @@ Anchoring pixel refinement back toward the pretrained image generator keeps outp
 
 ## 6. Research, Lab & Production Views (2026)
 - **Universities:** Image-generation theory eliminates step-rounding drift during pixel refinement, while robotics transfer research cleanly separates simulator-to-real gaps into appearance, deformable contact physics, sensor noise, and rare disturbances.
-- **Frontier Labs:** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic synthetic cameras.
+- **Frontier Labs:** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic computer-rendered cameras.
 - **Live Systems:** Commercial image serving requires direct few-step tuning so accuracy gains survive fast generation; direct simulator-to-real transfer now ships reliably for rigid walking, whereas soft manipulation still depends on blending real hardware and touch data.
-- **Gap Between Papers and Real Use:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for dexterous hands.
+- **Gap Between Papers and Real Use:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for nimble robot hands.
 
 ## 7. Measured Lab Results
 > Unanchored score tuning pushes image generators outside natural photography into weird glitches, while walking robots cross from simulation to real floors by pairing a slow neural target planner with a ten-times-faster local joint stabilizer trained across varied physics.
@@ -65,10 +65,10 @@ Commanding raw motor forces directly from a slow neural network trained on one f
 - **Common mistake:** Expecting a robot trained to output raw motor forces on one clean simulated floor to stay upright on real terrain.
 - **Where it stops working:** Varying rigid-body mass and friction handles solid-floor walking cleanly, yet fails on soft cloth, flexible cables, or slippery delicate grasping where rigid simulators lack the true contact physics.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Hard safety or reality wall (`boundary_constraint`)
 - **Where it stops:** Simulator randomization stops working whenever real physical forces lie outside what the simulator models (cloth, cables, motor wear, unexpected communication lag); an overly rigid image anchor blocks needed compositional fixes.
-- **Disproof check:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
+- **What would show this is wrong:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
 - **Lab script:** `labs/lab08_rl_for_diffusion_and_sim2real_robotics.py`
 
 **Research paper terminology:**

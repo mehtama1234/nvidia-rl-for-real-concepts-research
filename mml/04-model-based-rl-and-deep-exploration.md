@@ -21,7 +21,7 @@ The core insight separating effective exploration from wasted motion is the diff
 - **Exact condition that breaks it:** In rich visual or continuous settings, no exact situation ever repeats pixel for pixel, so visit counts must be approximated by matching a frozen, unchanging target function—which still struggles if irrelevant random clutter dominates the camera input.
 - **Why the fix works:** Visit-based bonuses and fixed-target prediction error shrink strictly toward zero once a territory is explored, cleanly separating genuine novelty from permanent random static; keeping simulator lookahead short avoids compounding prediction errors while still saving expensive real-world trials.
 - **Where it stops working:** Raw surprise curiosity fails wherever unpredictable background noise appears in observations; multi-step simulator planning fails whenever per-step simulator drift outpaces the lookahead depth.
-- **Disproof check:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
+- **What would show this is wrong:** If blind coin-flip guessing solved deep multi-step chains without exponential slowdown, or if raw prediction-error curiosity ignored pure random static, this principle would be wrong.
 
 ## Measured Lab Check
 - **Measured result:** Random guessing fails exponentially on long chains; fading visit bonuses commit down untouched paths cleanly, whereas rewarding raw prediction surprise traps the learner forever on pure random static.
@@ -37,12 +37,12 @@ The core insight separating effective exploration from wasted motion is the diff
   - *Direct answer:* When real-world tries are slow, costly, or risky, and you can spare computer time to vet short plans before acting.
   - *Common mistake:* Building a complex learned simulator when fast exact simulation is already cheap.
 - **Q:** How do real systems stop slow simulator search from missing live reaction clocks?
-  - *Direct answer:* They use the slow planner during training, then distill its best habits into a fast direct controller for live operation.
+  - *Direct answer:* They use the slow planner during training, then copy its best habits into a fast direct controller for live operation.
   - *Common mistake:* Running deep multi-step tree search directly inside a millisecond hardware loop.
 
 ## Research Terminology & Primary Sources
 - **Optimism under uncertainty / UCB** — *adding a temporary bonus to rarely tried choices that fades as you collect tries*
 - **Noisy TV problem & RND** — *getting trapped by pure random static versus using a fixed unchanging target to measure visits*
 - **Model bias & EfficientZero V2 / DORA** — *planning errors from exploiting mistakes inside a learned simulator, and modern tree-search world models*
-- **Survey:** `research/deep-surveys/04-model-based-rl-and-deep-exploration.md` (`e59eb9078e16d6bf…`)
+- **Survey:** `research/deep-surveys/04-model-based-rl-and-deep-exploration.md` (`c0870a2a05594c5a…`)
 - **Primary Sources:** `raw-material/auto-ingested/06.txt, 07-08.txt, arXiv:2402.11317, arXiv:2403.00564`

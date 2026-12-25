@@ -56,10 +56,10 @@ Capping each action's odds ratio eliminates the reward for overshooting on old d
 - **Live Systems:** Ratio-capped updates anchor both parallel robotics simulators and large language-model tuning, yet healthy live runs constantly monitor three gauges: overall probability shift, the share of moves hitting the cap, and how stale worker batches have become.
 - **Gap Diagnosis:** Many teams treat a single ratio-cap setting as a fire-and-forget safety guarantee, missing how multiple batch passes and lagging background workers quietly push total drift past the safe boundary unless an early-stop switch catches it.
 
-## Where It Stops & Disproof Check
+## Where It Stops & What Would Show This Is Wrong
 
 - **Where it stops:** Setting the step fence too tight stalls a weak starting model from escaping bad initial habits; setting it too loose lets probability shift spike and collapses diverse exploration into one brittle habit.
-- **Disproof check:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
+- **What would show this is wrong:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
 
 ## Related Deep-Dive Concepts
 

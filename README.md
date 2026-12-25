@@ -24,9 +24,9 @@
 
 ---
 
-## Eight Core Puzzles & First-Principles Insights
+## Eight Domains & Measured Lab Results
 
-| # | Core Puzzle | Underlying Wall | First-Principles Mechanism |
+| # | Domain | Core Limit | Measured Lab Result |
 |---|---|---|---|
 | 1 | **Why Flawless Copying Breaks & Easy Scores Backfire** (`Problem Formulation & Score Design`) | Wrong score vs. real goal | Copying clean runs never teaches recovery from a slip; practicing for an outcome fixes recovery, yet any shortcut in the score invites search to game the metric while failing the real goal. |
 | 2 | **Why Late Scores Bury Early Moves — and How Baselines Reveal Signal** (`Delayed Credit & Noise Reduction`) | Late feedback | Grading an early move by the entire run mixes in earlier points and later luck; dropping past points, subtracting what that spot usually earns, and checking one step ahead strip out noise without shifting the right learning direction. |
@@ -42,7 +42,7 @@
 ## Quick Commands
 
 ```bash
-# Run all local verification experiments
+# Run all local repeatable checks
 python3 labs/run_all_labs.py
 
 # Rebuild Whitepaper and Conference Deck and run checks

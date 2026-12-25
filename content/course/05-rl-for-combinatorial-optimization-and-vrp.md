@@ -56,10 +56,10 @@ Remembering global map structure inside a fast learned drafter eliminates wasted
 - **Live Systems:** Under real one-minute dispatch clocks, specialized classical and parallel route solvers beat standalone learned models; live logistics wins by placing trial-and-score learning inside the solver for starting drafts, constraint pruning, and move selection.
 - **Gap Diagnosis:** Many research papers benchmark standalone neural models on tiny straight-line toy maps. Real fleets run uneven city road tables and hard dispatch clocks where trial-and-score learning creates its greatest value as a fast partner to an exact solver.
 
-## Where It Stops & Disproof Check
+## Where It Stops & What Would Show This Is Wrong
 
 - **Where it stops:** Skip adding a learned drafter whenever an exact solver already finishes comfortably inside your dispatch clock, or when every new instance has completely unrelated structure.
-- **Disproof check:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
+- **What would show this is wrong:** If random-start exact search reached target route quality just as quickly as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.
 
 ## Related Deep-Dive Concepts
 

@@ -833,9 +833,9 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
             lines.append(f"- **{term}** — *{anchor}*")
         lines += [
             "",
-            "### Where It Stops Working & Disproof Check",
+            "### Where It Stops Working & What Would Show This Is Wrong",
             f"- **Where it stops:** {p['where_stops']}",
-            f"- **How to test if this is wrong:** {p['disproof_test']}",
+            f"- **What would show this is wrong:** {p['disproof_test']}",
             "",
             "---",
             "",
@@ -1177,7 +1177,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
           <p><b>Practice run</b> = <i>Rollout / Episode</i> (one full try from start to finish).</p>
           <p><b>Stand-in score loophole</b> = <i>Proxy / Reward hacking</i> (getting high points without solving the real goal).</p>
           <p><b>Step-size fence</b> = <i>Trust region / KL bound / PPO clip</i> (stopping one training update from jumping too far).</p>
-          <p><b>Local laptop check</b> = <i>Repeatable verification experiment</i> (runs locally in two seconds without specialized hardware).</p>
+          <p><b>Local laptop check</b> = <i>Repeatable small experiment</i> (runs locally in two seconds without specialized hardware).</p>
         </div>
       </details>
     </section>
@@ -1252,7 +1252,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
       </div>
       <figure class="wp-fig">
         {svg_frontier_horizon()}
-        <figcaption><b>2026–2028 Open Problems:</b> Where current methods still hit hard physical and verification walls.</figcaption>
+        <figcaption><b>2026–2028 Open Problems:</b> Where current methods still hit hard physical and checking walls.</figcaption>
       </figure>
     </section>
   </main>

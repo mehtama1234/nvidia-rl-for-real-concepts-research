@@ -57,10 +57,10 @@ When a long sequence earns one outcome at the end, judging an early move by the 
 - **Common mistake:** Believing that subtracting a spot's usual score biases the learner or throws away useful information.
 - **Where it stops working:** When the usual-score estimator is itself a learned neural network facing unfamiliar states, a bad estimate can inject bias even while making updates look smooth.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Late feedback (`feedback_or_delay`)
 - **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen actions. Group-average baselines stall completely whenever every sampled attempt on a hard prompt ties with the exact same score, leaving zero contrast to learn from.
-- **Disproof check:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
+- **What would show this is wrong:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
 - **Lab script:** `labs/lab02_foundations_bellman_and_value_approximation.py`
 
 **Research paper terminology:**

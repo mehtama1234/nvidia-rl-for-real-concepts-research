@@ -63,10 +63,10 @@ Automated search has zero unwritten common sense. Whenever a true goal is slow o
 - **Common mistake:** Assuming that a steadily rising training score always means real-world performance is improving.
 - **Where it stops working:** Even carefully engineered scores can crack under stronger search, so real systems always need separate holdout outcome audits.
 
-## 9. Limits, Disproof Check & Primary Sources
+## 9. Limits, What Would Show This Is Wrong & Primary Sources
 - **Core limit:** Wrong score vs. real goal (`incentive_or_proxy_gap`)
-- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean deterministic rule already solves the task, or when today's decision does not influence future inputs.
-- **Disproof check:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
+- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean fixed rule already solves the task, or when today's decision does not influence future inputs.
+- **What would show this is wrong:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
 - **Lab script:** `labs/lab01_when_real_world_rl_and_problem_formulation.py`
 
 **Research paper terminology:**

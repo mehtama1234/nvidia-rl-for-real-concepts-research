@@ -28,14 +28,14 @@ An image generator cleans random noise into a picture over many refinement steps
 
 ## Underlying Mechanism
 
-Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast deterministic math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
+Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast fixed math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
 
 **Exact condition that breaks it:** Randomizing rigid-body mass, friction, and delay transfers walking cleanly onto solid real floors, yet cannot teach cloth folding, flexible cable routing, or slippery delicate grasping because rigid physics engines never contain those soft-contact forces in the first place.
 
 ## Why It Is a Problem & Why It Is Hard
 
 - **Why it is a problem:** Both image generators and physical robots break abruptly rather than gracefully the instant optimization leaves valid boundaries—either outside natural images or outside the physical dynamics covered during training.
-- **Why it is hard:** Live image products must run in just one to four generation steps (where compressing a slow tuned model afterward can wipe out its gains), while dexterous real-world robotics faces four distinct gaps at once: lighting, soft-object physics, noisy sensors, and rare contact surprises.
+- **Why it is hard:** Live image products must run in just one to four generation steps (where compressing a slow tuned model afterward can wipe out its gains), while nimble real-world hand robotics faces four distinct gaps at once: lighting, soft-object physics, noisy sensors, and rare contact surprises.
 
 ## Five-Why Chain
 
@@ -52,14 +52,14 @@ Anchoring pixel refinement back toward the pretrained image generator keeps outp
 ## Three Views (Universities, Frontier Labs, Live Systems)
 
 - **Universities:** Image-generation theory eliminates step-rounding drift during pixel refinement, while robotics transfer research cleanly separates simulator-to-real gaps into appearance, deformable contact physics, sensor noise, and rare disturbances.
-- **Frontier Labs:** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic synthetic cameras.
+- **Frontier Labs:** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic computer-rendered cameras.
 - **Live Systems:** Commercial image serving requires direct few-step tuning so accuracy gains survive fast generation; direct simulator-to-real transfer now ships reliably for rigid walking, whereas soft manipulation still depends on blending real hardware and touch data.
-- **Gap Diagnosis:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for dexterous hands.
+- **Gap Diagnosis:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for nimble robot hands.
 
-## Where It Stops & Disproof Check
+## Where It Stops & What Would Show This Is Wrong
 
 - **Where it stops:** Simulator randomization stops working whenever real physical forces lie outside what the simulator models (cloth, cables, motor wear, unexpected communication lag); an overly rigid image anchor blocks needed compositional fixes.
-- **Disproof check:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
+- **What would show this is wrong:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
 
 ## Related Deep-Dive Concepts
 
@@ -90,7 +90,7 @@ Anchoring pixel refinement back toward the pretrained image generator keeps outp
   - **Mistake:** Assuming automated visual scorers know every subtlety of real photography.
 - **Q:** Why does an image generator need small random variations during score tuning?
   - **Direct:** Because outcome-based learning must compare several distinct candidate layouts for the same prompt to learn which arrangements earn better scores.
-  - **Mistake:** Thinking a strictly rigid deterministic path can explore better compositions.
+  - **Mistake:** Thinking a strictly rigid single path can explore better compositions.
 - **Q:** Why do production image systems train directly on one-to-four-step paths instead of fifty-step paths?
   - **Direct:** Live users will not wait for fifty slow passes, and shrinking a fifty-step tuned model down afterward often wipes out its improvements unless tuning runs directly on the fast path.
   - **Mistake:** Assuming fifty-step lab gains automatically survive aggressive step compression.

@@ -16,12 +16,12 @@ An image generator cleans random noise into a picture over many refinement steps
 1. Why 5 — What deep limit unites image generation and physical robotics? Hard safety or reality wall: stepping outside the narrow zone of natural images or modeled physical forces causes sudden collapse.
 
 ## Underlying Mechanism
-Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast deterministic math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
+Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast fixed math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
 
 - **Exact condition that breaks it:** Randomizing rigid-body mass, friction, and delay transfers walking cleanly onto solid real floors, yet cannot teach cloth folding, flexible cable routing, or slippery delicate grasping because rigid physics engines never contain those soft-contact forces in the first place.
 - **Why the fix works:** Anchoring pixel refinement back toward the pretrained image generator keeps outputs realistic while lifting prompt faithfulness; splitting robot control across a fifty-times-per-second learned planner and a five-hundred-times-per-second local joint loop—while letting the training score estimator inspect exact simulator physics as the live controller reads only real sensors—bridges rigid-body walking from simulation to real floors.
 - **Where it stops working:** Simulator randomization stops working whenever real physical forces lie outside what the simulator models (cloth, cables, motor wear, unexpected communication lag); an overly rigid image anchor blocks needed compositional fixes.
-- **Disproof check:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
+- **What would show this is wrong:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
 
 ## Measured Lab Check
 - **Measured result:** Unanchored score tuning pushes image generators outside natural photography into weird glitches, while walking robots cross from simulation to real floors by pairing a slow neural target planner with a ten-times-faster local joint stabilizer trained across varied physics.
@@ -32,7 +32,7 @@ Both problems live right on an abrupt reality wall. In image generation, every c
   - *Common mistake:* Assuming automated visual scorers know every subtlety of real photography.
 - **Q:** Why does an image generator need small random variations during score tuning?
   - *Direct answer:* Because outcome-based learning must compare several distinct candidate layouts for the same prompt to learn which arrangements earn better scores.
-  - *Common mistake:* Thinking a strictly rigid deterministic path can explore better compositions.
+  - *Common mistake:* Thinking a strictly rigid single path can explore better compositions.
 - **Q:** Why do production image systems train directly on one-to-four-step paths instead of fifty-step paths?
   - *Direct answer:* Live users will not wait for fifty slow passes, and shrinking a fifty-step tuned model down afterward often wipes out its improvements unless tuning runs directly on the fast path.
   - *Common mistake:* Assuming fifty-step lab gains automatically survive aggressive step compression.
@@ -44,5 +44,5 @@ Both problems live right on an abrupt reality wall. In image generation, every c
 - **Denoising MDP, Flow-GRPO & DiffusionPOND / FDFO** — *treating each image cleanup step as a choice, adding controlled exploration, and training directly for fast 1–4 step image serving*
 - **Dual-clock control (50 Hz / 500 Hz PD)** — *a 50-times-per-second learned target planner sitting above a 10× faster 500-times-per-second joint stabilizer*
 - **Asymmetric actor-critic & Isaac Lab** — *letting the simulator training estimator see exact physics while the live robot reads only real sensors*
-- **Survey:** `research/deep-surveys/08-rl-for-diffusion-and-sim2real-robotics.md` (`e3c41085ff3ce121…`)
+- **Survey:** `research/deep-surveys/08-rl-for-diffusion-and-sim2real-robotics.md` (`bd154070e1b45382…`)
 - **Primary Sources:** `raw-material/auto-ingested/13.txt, 14.txt, arXiv:2502.01819, arXiv:2505.05470, arXiv:2603.12893, arXiv:2503.05020`

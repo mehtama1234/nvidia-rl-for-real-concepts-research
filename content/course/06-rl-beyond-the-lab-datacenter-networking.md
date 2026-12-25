@@ -41,7 +41,7 @@ Physical speed dictates the model class long before learning starts. When tens o
 
 1. Why 1 — Why does a smarter multi-layer neural traffic controller drop packets while a tiny decision tree drops none? Because at one hundred billion bits per second, the switch buffer overflows before the neural model finishes computing its answer.
 2. Why 2 — Why train directly inside decision trees instead of training a neural network first and copying it into a tree afterward? Because compressing smooth neural curves into sharp tree thresholds loses precision on sudden traffic spikes; updating trees directly keeps sharp control.
-3. Why 3 — Why can each traffic stream not simply maximize its own raw throughput? Because greedy streams starve neighboring flows and trigger fabric-wide pause jams; fairness-balanced scoring keeps the whole network flowing smoothly.
+3. Why 3 — Why can each traffic stream not simply grab the maximum possible speed for itself? Because greedy streams starve neighboring flows and trigger fabric-wide pause jams; fairness-balanced scoring keeps the whole network flowing smoothly.
 4. Why 4 — Why can two ends of a cable coordinate sleep windows without exchanging handshake messages? Because whenever both ends observe identical local traffic cues and run the exact same rule, they reach identical decisions at the exact same moment.
 5. Why 5 — What deep limit drives all four facts? Late feedback paired with hardware clock time: physical round-trip travel delay and two-microsecond chip deadlines rule out slow math models and chatty handshakes.
 
@@ -53,13 +53,13 @@ Running trial-and-score updates directly inside tiny integer decision trees fits
 
 - **Universities:** Delayed-observation control theory formalizes how controllers track hidden switch queues across physical round-trip lags, while timed safety-envelope methods enforce strict zero-violation bounds during live adaptation.
 - **Frontier Labs:** Networking research progressed from copied tree controllers to direct tree-space learning, rapid on-site live adaptation, and zero-message symmetric link coordination that speeds up whole server clusters cleanly.
-- **Live Systems:** Production datacenter network cards cannot execute deep matrix stacks per packet; real deployment requires nanosecond integer trees, hard deterministic fallback rules, and airtight zero-outage safety envelopes.
+- **Live Systems:** Production datacenter network cards cannot execute deep matrix stacks per packet; real operation requires nanosecond integer trees, hard fixed fallback rules, and airtight zero-outage safety envelopes.
 - **Gap Diagnosis:** Classroom benchmarks assume generous millisecond thinking budgets and consequence-free resets. Live datacenter cables enforce two-microsecond integer hardware budgets and zero-outage safety envelopes before a controller ever touches live traffic.
 
-## Where It Stops & Disproof Check
+## Where It Stops & What Would Show This Is Wrong
 
-- **Where it stops:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard deterministic fallback rules.
-- **Disproof check:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
+- **Where it stops:** Zero-message link coordination fails whenever endpoint clocks or local traffic measurements drift apart, and live online learning cannot run safely without hard fixed fallback rules.
+- **What would show this is wrong:** If a slow multi-layer neural controller maintained zero packet drops under bursty high-speed traffic without microsecond reaction speed, or if mismatched endpoint views preserved full cluster coordination gains, this principle would be wrong.
 
 ## Related Deep-Dive Concepts
 
@@ -90,7 +90,7 @@ Running trial-and-score updates directly inside tiny integer decision trees fits
   - **Mistake:** Assuming a bigger, more expressive model always performs better on live hardware.
 - **Q:** Why not train a neural network first and copy it into a decision tree afterward?
   - **Direct:** Copying smooth neural boundaries into sharp tree splits loses accuracy on abrupt traffic spikes; learning directly inside trees keeps sharp control.
-  - **Mistake:** Assuming post-training distillation preserves every critical edge-case threshold.
+  - **Mistake:** Assuming copying a trained network into a smaller tree afterward preserves every critical edge-case threshold.
 - **Q:** Why can two cable ends coordinate timing without sending each other messages?
   - **Direct:** Because when both ends observe identical local traffic patterns and follow the identical rule, they make the exact same decision simultaneously.
   - **Mistake:** Thinking coordination always requires back-and-forth handshakes.

@@ -385,7 +385,7 @@
 
   <div class="st-boundary">
     <div class="st-wrap">
-      <strong>Meaning Review Gate:</strong> <code>review_status: draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code>. All sources are SHA-256 pinned locally; interactive lab sliders run deterministic mathematical models directly in your browser.
+      <strong>Meaning Review Gate:</strong> <code>review_status: draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code>. All sources are SHA-256 pinned locally; interactive lab sliders run repeatable math models directly in your browser.
     </div>
   </div>
 
@@ -426,7 +426,7 @@
     <!-- TAB 2: INTERACTIVE LOCAL CPU LABS -->
     <section class="st-panel" id="panel-labs" role="tabpanel">
       <h2 style="font-family: Fraunces, Georgia, serif; margin-top: 0;">Interactive Local Micro-Labs</h2>
-      <p style="color: var(--st-muted); margin-top: 0;">Drag the levers below to test the exact causal mechanisms behind this course's fundamental limits in real time.</p>
+      <p style="color: var(--st-muted); margin-top: 0;">Drag the levers below to test the exact cause-and-effect rules behind this course's fundamental limits in real time.</p>
       <div class="st-grid-2" id="sim-grid"></div>
       <h3 style="font-family: Fraunces, Georgia, serif; margin-top: 32px;">Checked Math Models Behind the Core Ideas</h3>
       <div class="st-grid" id="labs-cards"></div>
@@ -597,7 +597,7 @@
           <p style="margin:0;"><strong>Everyday Words:</strong> ${esc((mml.everyday_words || []).join(', '))}</p>
           <p style="margin:0;"><strong>Why It Helps:</strong> ${esc(wl.why_it_helps)}</p>
           <p style="margin:0;"><strong>Simple Picture:</strong> ${esc(wl.simple_picture)}</p>
-          <p style="margin:0;"><strong>Disproof Test:</strong> ${esc(wl.disproof_test)}</p>
+          <p style="margin:0;"><strong>What Would Show This Is Wrong:</strong> ${esc(wl.disproof_test)}</p>
         </div>` : ''}
         ${lab ? `<div class="st-card">
           <div class="st-meta">PINNED LOCAL CPU LAB · ${esc(lab.lab_id)}</div>
@@ -781,7 +781,7 @@
       } else if (STUDIO.sim_profile === 'rl') {
         grid.innerHTML = `
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Late Feedback</span><span class="st-pill">Bellman Contraction</span></div>
+            <div class="st-pills"><span class="st-pill">Late Feedback</span><span class="st-pill">One-Step Value Shrinking</span></div>
             <h3>Discount Factor γ &amp; Value-Iteration Convergence</h3>
             <div class="st-slider-row"><label for="rl-g">Discount γ: <strong id="rlv-g">0.90</strong></label><input id="rl-g" type="range" min="50" max="98" value="90" /></div>
             <div class="st-slider-row"><label for="rl-sw">Sweeps k: <strong id="rlv-sw">15</strong></label><input id="rl-sw" type="range" min="1" max="40" value="15" /></div>
@@ -952,7 +952,7 @@
           <div class="st-meta">Target: ${esc(p.target_user)}</div>
           <p style="margin:0; font-size:0.92rem;">${esc(p.mechanism)}</p>
           <div class="st-meta"><strong>North Star:</strong> ${esc(p.north_star)}</div>
-          <div class="st-kill"><strong>What Would Prove This Wrong:</strong> ${esc(p.kill_criteria)}</div>
+          <div class="st-kill"><strong>What Would Show This Is Wrong:</strong> ${esc(p.kill_criteria)}</div>
         </article>
       `).join('');
       document.getElementById('arch-box').textContent = STUDIO.arch_diagram || 'See vision/SYSTEM-DESIGN-ARCHITECTURE.md';
@@ -1015,10 +1015,10 @@
     const SLIDES = [
       () => `<div><div class="st-meta">THE CORE QUESTION</div><h2 style="font-family:Fraunces,Georgia,serif; font-size:2rem;">${esc(STUDIO.platform_name)}</h2><p style="font-size:1.1rem;">${esc(STUDIO.platform_sub)}</p><p>${STUDIO.ledger.papers.length} SHA-256 pinned findings · ${STUDIO.mml_list.length} validated Cause-and-Effect Chains · ${STUDIO.labs.length} passing Zero-GPU labs · ${STUDIO.products.length} interlocking Product North Stars.</p></div>`,
       () => `<div><div class="st-meta">PRIMARY SIGNALS</div><h2 style="font-family:Fraunces,Georgia,serif;">Pinned Primary Signals</h2><ul>${(STUDIO.ledger.papers || []).slice(0, 6).map(p => `<li><strong>${esc(p.title)}</strong> — ${esc(p.measured_delta)}</li>`).join('')}</ul></div>`,
-      () => `<div><div class="st-meta">CHECKED MODELS</div><h2 style="font-family:Fraunces,Georgia,serif;">How Small Bottlenecks Govern Real-World RL</h2><ul>${STUDIO.labs.slice(0, 6).map(l => `<li><code>${esc(l.lab_id)}</code> (${esc(l.fundamental_limit)}): ${esc(l.takeaway)}</li>`).join('')}</ul></div>`,
+      () => `<div><div class="st-meta">CHECKED MODELS</div><h2 style="font-family:Fraunces,Georgia,serif;">How Small Limits Govern Real-World Systems</h2><ul>${STUDIO.labs.slice(0, 6).map(l => `<li><code>${esc(l.lab_id)}</code> (${esc(l.fundamental_limit)}): ${esc(l.takeaway)}</li>`).join('')}</ul></div>`,
       () => `<div><div class="st-meta">APPLIED SYSTEMS</div><h2 style="font-family:Fraunces,Georgia,serif;">Four Interlocking Products (A–D)</h2><div class="st-grid-2">${STUDIO.products.map(p => `<div><strong>${esc(p.code)} · ${esc(p.name)}</strong><div class="st-meta">${esc(p.limits)}</div><p style="margin:4px 0;">${esc(p.north_star)}</p></div>`).join('')}</div></div>`,
       () => `<div><div class="st-meta">FEEDBACK LOOP</div><h2 style="font-family:Fraunces,Georgia,serif;">Closed-Loop Architecture</h2><pre class="st-arch" style="margin:0;">${esc(STUDIO.arch_diagram)}</pre></div>`,
-      () => `<div><div class="st-meta">DISPROOF TESTS</div><h2 style="font-family:Fraunces,Georgia,serif;">Conditions That Would Prove These Explanations Wrong</h2><ul>${STUDIO.products.map(p => `<li><strong>${esc(p.name)}:</strong> ${esc(p.kill_criteria)}</li>`).join('')}</ul></div>`,
+      () => `<div><div class="st-meta">REALITY CHECKS</div><h2 style="font-family:Fraunces,Georgia,serif;">Conditions That Would Show These Explanations Are Wrong</h2><ul>${STUDIO.products.map(p => `<li><strong>${esc(p.name)}:</strong> ${esc(p.kill_criteria)}</li>`).join('')}</ul></div>`,
     ];
     function renderSlide() {
       document.getElementById('slide-stage').innerHTML = SLIDES[slideIdx]() + `<div class="st-meta">review_status: draft_awaiting_meaning_review · claims_allowed: false · ${esc(STUDIO.domain_id)}</div>`;

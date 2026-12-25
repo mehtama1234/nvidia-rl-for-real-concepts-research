@@ -638,27 +638,27 @@
       if (STUDIO.sim_profile === 'cs146s') {
         grid.innerHTML = `
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 03 · information</span><span class="st-pill">Switchyard ADR-0009</span></div>
+            <div class="st-pills"><span class="st-pill">Hidden State</span><span class="st-pill">Switchyard ADR-0009</span></div>
             <h3>Authority Map vs. Stale Docs</h3>
             <div class="st-slider-row"><label for="s-files">Distracting Files: <strong id="v-files">30</strong></label><input id="s-files" type="range" min="0" max="60" value="30" /></div>
             <div id="chart-auth"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 04 · feedback_or_delay</span><span class="st-pill">Immutable Cage</span></div>
+            <div class="st-pills"><span class="st-pill">Late Feedback</span><span class="st-pill">Immutable Cage</span></div>
             <h3>Open-Loop Compounding vs. Verification Cage</h3>
             <div class="st-slider-row"><label for="s-steps">Steps: <strong id="v-steps">10</strong></label><input id="s-steps" type="range" min="2" max="25" value="10" /></div>
             <div class="st-slider-row"><label for="s-fault">Per-Step Fault: <strong id="v-fault">15%</strong></label><input id="s-fault" type="range" min="2" max="30" value="15" /></div>
             <div id="chart-cage"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 05 · incentive_or_proxy_gap</span><span class="st-pill">Faros + Semgrep</span></div>
+            <div class="st-pills"><span class="st-pill">Wrong Score vs. Goal</span><span class="st-pill">Faros + Semgrep</span></div>
             <h3>Reviewer Queue Saturation</h3>
             <div class="st-slider-row"><label for="s-pr">AI PR Volume: <strong id="v-pr">2.0x</strong></label><input id="s-pr" type="range" min="10" max="30" value="20" /></div>
             <div class="st-slider-row"><label for="s-fp">AI Scanner FP: <strong id="v-fp">85%</strong></label><input id="s-fp" type="range" min="0" max="90" value="85" /></div>
             <div id="chart-queue"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 08 · waiting_or_movement</span><span class="st-pill">O(T²) KV Cache</span></div>
+            <div class="st-pills"><span class="st-pill">Clock & Memory Wait</span><span class="st-pill">O(T²) KV Cache</span></div>
             <h3>Multi-Turn Inference Cost Simulator</h3>
             <div class="st-slider-row"><label for="s-turns">Agent Turns: <strong id="v-turns">80</strong></label><input id="s-turns" type="range" min="10" max="120" value="80" /></div>
             <div class="st-slider-row"><label for="s-fast">Fast-Model Share: <strong id="v-fast">60%</strong></label><input id="s-fast" type="range" min="0" max="85" value="60" /></div>
@@ -720,20 +720,20 @@
       } else if (STUDIO.sim_profile === 'cs329a') {
         grid.innerHTML = `
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 01 · sample_support</span><span class="st-pill">Test-Time Compute</span></div>
+            <div class="st-pills"><span class="st-pill">Unseen Paths</span><span class="st-pill">Test-Time Compute</span></div>
             <h3>Pass@K Coverage vs. Sample Redundancy</h3>
             <div class="st-slider-row"><label for="c-k">Parallel Samples K: <strong id="cv-k">16</strong></label><input id="c-k" type="range" min="1" max="32" value="16" /></div>
             <div class="st-slider-row"><label for="c-corr">Redundancy c: <strong id="cv-corr">0.75</strong></label><input id="c-corr" type="range" min="0" max="90" value="75" /></div>
             <div id="chart-passk"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 07 · incentive_or_proxy_gap</span><span class="st-pill">Reliability Cliff</span></div>
+            <div class="st-pills"><span class="st-pill">Wrong Score vs. Goal</span><span class="st-pill">Reliability Cliff</span></div>
             <h3>Long-Horizon 50% → 95% Reliability Cliff</h3>
             <div class="st-slider-row"><label for="c-h50">50% Horizon (min): <strong id="cv-h50">59</strong></label><input id="c-h50" type="range" min="10" max="120" value="59" /></div>
             <div id="chart-cliff"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 08 · waiting_or_movement</span><span class="st-pill">Intelligence/Watt</span></div>
+            <div class="st-pills"><span class="st-pill">Clock & Memory Wait</span><span class="st-pill">Intelligence/Watt</span></div>
             <h3>Local <=20B vs. Cloud Frontier Router</h3>
             <div class="st-slider-row"><label for="c-loc">Local Route Share: <strong id="cv-loc">79%</strong></label><input id="c-loc" type="range" min="0" max="95" value="79" /></div>
             <div id="chart-watt"></div>
@@ -781,14 +781,14 @@
       } else if (STUDIO.sim_profile === 'rl') {
         grid.innerHTML = `
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 01 · feedback_or_delay</span><span class="st-pill">Bellman Contraction</span></div>
+            <div class="st-pills"><span class="st-pill">Late Feedback</span><span class="st-pill">Bellman Contraction</span></div>
             <h3>Discount Factor γ &amp; Value-Iteration Convergence</h3>
             <div class="st-slider-row"><label for="rl-g">Discount γ: <strong id="rlv-g">0.90</strong></label><input id="rl-g" type="range" min="50" max="98" value="90" /></div>
             <div class="st-slider-row"><label for="rl-sw">Sweeps k: <strong id="rlv-sw">15</strong></label><input id="rl-sw" type="range" min="1" max="40" value="15" /></div>
             <div id="chart-bellman"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 04 &amp; 08 · incentive_or_proxy_gap</span><span class="st-pill">RLVR / RLHF KL Leash</span></div>
+            <div class="st-pills"><span class="st-pill">Wrong Score vs. Goal</span><span class="st-pill">RLVR / RLHF KL Leash</span></div>
             <h3>Proxy Hacking vs. True Held-Out Quality</h3>
             <div class="st-slider-row"><label for="rl-b">KL Leash β: <strong id="rlv-b">0.35</strong></label><input id="rl-b" type="range" min="0" max="150" value="35" /></div>
             <div id="chart-kl"></div>
@@ -821,13 +821,13 @@
       } else if (STUDIO.sim_profile === 'game_theory') {
         grid.innerHTML = `
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 03 &amp; 05 · boundary_constraint</span><span class="st-pill">Cournot Cartel</span></div>
+            <div class="st-pills"><span class="st-pill">Hard Reality Wall</span><span class="st-pill">Cournot Cartel</span></div>
             <h3>N-Firm Cournot Markup &amp; Cartel Patience Threshold</h3>
             <div class="st-slider-row"><label for="gt-n">Firms n: <strong id="gtv-n">2</strong></label><input id="gt-n" type="range" min="2" max="12" value="2" /></div>
             <div id="chart-cournot"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 04 · feedback_or_delay</span><span class="st-pill">Rubinstein Bargaining</span></div>
+            <div class="st-pills"><span class="st-pill">Late Feedback</span><span class="st-pill">Rubinstein Bargaining</span></div>
             <h3>Patience δ &amp; First-Mover Share</h3>
             <div class="st-slider-row"><label for="gt-d">Discount δ: <strong id="gtv-d">0.90</strong></label><input id="gt-d" type="range" min="20" max="99" value="90" /></div>
             <div id="chart-rub"></div>
@@ -859,13 +859,13 @@
       } else if (STUDIO.sim_profile === 'gdl') {
         grid.innerHTML = `
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 02 &amp; 05 · boundary_constraint</span><span class="st-pill">Symmetry Sharing</span></div>
+            <div class="st-pills"><span class="st-pill">Hard Reality Wall</span><span class="st-pill">Symmetry Sharing</span></div>
             <h3>Dense Weights vs. Shift-Equivariant Local Kernel</h3>
             <div class="st-slider-row"><label for="gdl-n">Grid Pixels N: <strong id="gdlv-n">36</strong></label><input id="gdl-n" type="range" min="9" max="64" value="36" /></div>
             <div id="chart-gdl-w"></div>
           </div>
           <div class="st-card">
-            <div class="st-pills"><span class="st-pill">Lab 06 · information</span><span class="st-pill">Oversquashing</span></div>
+            <div class="st-pills"><span class="st-pill">Hidden State</span><span class="st-pill">Oversquashing</span></div>
             <h3>Receptive-Field Volume: Binary Tree vs. 2D Grid</h3>
             <div class="st-slider-row"><label for="gdl-h">Hops r: <strong id="gdlv-h">8</strong></label><input id="gdl-h" type="range" min="2" max="10" value="8" /></div>
             <div id="chart-gdl-v"></div>

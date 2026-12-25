@@ -64,7 +64,7 @@ On a hundred-gigabit datacenter cable, data arrives so fast that switch memory o
 
 **Research paper terminology:**
 - **GBRL (Gradient-Boosted RL)** — *running trial-and-score updates directly inside fast integer yes-or-no decision trees*
-- **RTT (Round-Trip Time)** — *the physical travel delay before a sender sees how its sending rate filled a switch queue*
+- **Round-trip network delay** — *the physical travel delay before a sender sees how its sending rate filled a switch queue*
 - **LinkRL symmetry** — *giving both ends of a cable identical local views so they coordinate without sending messages*
 
 **Primary sources:**

@@ -62,12 +62,12 @@ A model trained on a fixed library of photos shrugs off one bad update because t
 - **Lab script:** `labs/lab03_trust_regions_ppo_and_policy_stability.py`
 
 **Research paper terminology:**
-- **Trust region / KL divergence** — *a fence measured by how much choice odds shift, not raw parameter size*
-- **PPO clipped objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
-- **KL early stopping & DAPO / Dr. GRPO** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
+- **Trust region / policy-drift distance** — *a fence measured by how much choice odds shift, not raw parameter size*
+- **step-capped policy objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
+- **drift early stopping & decoupled / unbiased group ranking** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
 
 **Primary sources:**
-- **Primary Source 1:** `raw-material/auto-ingested/04.txt` (Lecture 04: *Don't Move Too Far: Trust regions, PPO, and policy gradients today*, Gal Dalal, NVIDIA Research, Oct 11, 2026; 29 pages)
+- **Primary Source 1:** `raw-material/auto-ingested/04.txt` (Lecture 04: *Don't Move Too Far: Trust regions, step-capped updates, and policy gradients today*, Gal Dalal, NVIDIA Research, Oct 11, 2026; 29 pages)
   - **SHA-256:** `edb38e48786810c7417703fd609d2bfaa8f8a28e383dc5e5c559316beb164f62`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/exercises/ex1-ppo-README.md` (Exercise 1: *Toy PPO — Policy Gradient from REINFORCE to PPO*, Ido Greenberg, NVIDIA Research; 129 lines)

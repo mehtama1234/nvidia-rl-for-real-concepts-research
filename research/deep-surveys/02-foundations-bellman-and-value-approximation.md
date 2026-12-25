@@ -22,7 +22,7 @@ Two clean principles govern credit across time. First, checking each spot's valu
 1. Why 2 — Why do those updates bounce so violently? Because multiplying an early choice by the entire run's score mixes in points earned before the choice ever happened and unrelated randomness from dozens of later steps.
 1. Why 3 — Why do dropping past points and subtracting the usual score quiet the noise without corrupting learning? Because the subtracted terms average to zero across runs, keeping the exact right direction while collapsing spread.
 1. Why 4 — Why can we not simply solve exact one-step value checks for every situation? Because exact lookup tables require visiting and storing every possible state, which explodes impossibly in vision, language, or robotics.
-1. Why 5 — What deep limit forces this trade-off? Late feedback: whenever outcomes arrive many steps after choices, every learner must balance noisy end-to-end truth against imperfect short-step estimates.
+1. Why 5 — What deep limit forces this trade-off? Late feedback: whenever outcomes arrive many steps after choices, every learner must balance noisy start-to-finish truth against imperfect short-step estimates.
 
 ## 5. Why the Fix Works
 Dropping past points strips out zero-cause history, subtracting what a starting spot usually earns turns every update into a clean "better or worse than expected?" comparison, and blending short lookaheads with longer outcomes trades a tiny controlled bias for a dramatic drop in update noise.
@@ -66,7 +66,7 @@ When a long sequence earns one outcome at the end, judging an early move by the 
 **Research paper terminology:**
 - **Bellman contraction** — *each one-step check shrinking the largest value error by at least the discount factor*
 - **Reward-to-go and baseline** — *ignoring past points and grading a move only by how much it beat what that spot usually earns*
-- **GAE (Generalized Advantage Estimation) & GRPO** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
+- **GAE (Generalized Advantage Estimation) & group ranking** — *blending quiet short-step guesses with noisy full-run scores, or using group averages without a value model*
 
 **Primary sources:**
 - **Primary Source 1:** `raw-material/auto-ingested/02.txt` (Lecture 02: *Foundations of Reinforcement Learning*, Shie Mannor, NVR TLV / ECE @ Technion, 2026; 77 pages)

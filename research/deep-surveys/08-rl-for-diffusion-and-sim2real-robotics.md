@@ -72,7 +72,7 @@ Commanding raw motor forces directly from a slow neural network trained on one f
 - **Lab script:** `labs/lab08_rl_for_diffusion_and_sim2real_robotics.py`
 
 **Research paper terminology:**
-- **Denoising MDP, Flow-GRPO & DiffusionPOND / FDFO** — *treating each image cleanup step as a choice, adding controlled exploration, and training directly for fast 1–4 step image serving*
+- **Denoising Step-Chain, Flow-Group-Ranking & DiffusionPOND / FDFO** — *treating each image cleanup step as a choice, adding controlled exploration, and training directly for fast 1–4 step image serving*
 - **Dual-clock control (50 Hz / 500 Hz PD)** — *a 50-times-per-second learned target planner sitting above a 10× faster 500-times-per-second joint stabilizer*
 - **Asymmetric actor-critic & Isaac Lab** — *letting the simulator training estimator see exact physics while the live robot reads only real sensors*
 

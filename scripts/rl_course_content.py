@@ -722,8 +722,8 @@ SLIDE_SCRIPTS: list[dict] = [
     {
         "no": 3,
         "time": "05:00 – 07:30",
-        "kicker": "FIRST-PRINCIPLES METHOD",
-        "title": "Asking 'Why?' Five Times: Six Real Limits Behind Every Failure",
+        "kicker": "SHARED CONSTRAINTS",
+        "title": "Six Real Limits Behind Every Reinforcement Learning Failure",
         "notes": "Explain why vague slogans hide bugs. Asking Why five times lands every failure on one of six real limits: Wrong Score, Late Feedback, Hard Reality Wall, Unseen Paths, Clock Time, or Hidden State.",
     },
     {
@@ -806,9 +806,9 @@ SLIDE_SCRIPTS: list[dict] = [
     {
         "no": 15,
         "time": "38:00 – 40:00",
-        "kicker": "END-TO-END SUMMARY",
-        "title": "All 8 Pillars on One Page: Real Limits, Verified Numbers & Exact Breakpoints",
-        "notes": "Give the room one clean table tying all 8 domains to their underlying limit and verified CPU lab numbers.",
+        "kicker": "SUMMARY MATRIX",
+        "title": "Every Domain on One Page: Active Limits & Measured Breakpoints",
+        "notes": "Give the room one clean table tying all eight domains to their governing limit and repeatable lab measurements.",
     },
     {
         "no": 16,
@@ -827,8 +827,8 @@ SLIDE_SCRIPTS: list[dict] = [
     {
         "no": 18,
         "time": "44:00 – 45:00",
-        "kicker": "REPRODUCIBLE COURSE & BOARDS",
-        "title": "Explore All 8 Course Boards, 16 Deep Concepts & 8 Reproducible Labs",
-        "notes": "Close with the live Coffee & Cream portal: 8 interactive Course Boards, full zero-jargon Whitepaper & Print PDF, 18-Slide Keynote Deck, and 8 reproducible CPU labs anyone can run in two seconds.",
+        "kicker": "INTERACTIVE MATERIALS",
+        "title": "Inspect the Course Boards, Whitepaper, and Repeatable Experiments",
+        "notes": "Close with the live course portal: interactive visual boards, companion whitepaper and print PDF, conference deck, and repeatable CPU experiments anyone can run locally in two seconds.",
     },
 ]

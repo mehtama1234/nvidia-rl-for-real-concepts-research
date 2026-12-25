@@ -7,7 +7,7 @@
 
 A classic planner starts from random routes and spends most of its time fixing obvious mistakes. A learned helper sketches a strong first draft in a fraction of a second, so the search starts close to the best answer. Charging a small fee for wasted truck space keeps routes compact and avoids an extra trip later. If the delivery map changes completely and the draft ignores local roads, the planner still needs extra search to undo a bad detour.
 
-## 2. 5-Rung Why-Ladder
+## 2. Cause-and-Effect Chain
 1. **What changed:** EARLI replaces random initial populations in a Genetic Algorithm (GA) with routes constructed by a Policy-Gradient RL model (GNN/Attention) trained on real delivery distributions with an unused-capacity shaping penalty.
 2. **Why it helps:** Starting evolutionary search from distribution-aware RL tours skips hundreds of early generations spent repairing random crossings, while penalizing unused truck capacity gives dense step-level feedback before a sparse extra-vehicle depot penalty arrives.
 3. **Why that matters:** It directly reduces the waiting_or_movement limit: trucks avoid wasted miles and extra depot returns, and the solver avoids burning wall-clock search time rediscovering basic geographic clusters from scratch on every 500-customer instance.

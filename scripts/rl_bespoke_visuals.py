@@ -231,17 +231,17 @@ def svg_course_ecosystem() -> str:
         iso_box(-94, -26, 38, 188, 52, 20, ox, oy, "paper"),
         # Top Capstone: 18-Slide Conference Keynote (single surgical rust accent, y min = 76)
         iso_box(-66, -18, 58, 132, 36, 22, ox, oy, "rust"),
-        '<text class="svg-kicker-rust" x="340" y="24" text-anchor="middle">18-SLIDE KEYNOTE DECK (16:9 + PDF)</text>',
-        '<text class="svg-sub" x="340" y="42" text-anchor="middle">18 unique bespoke visuals · speaker script</text>',
-        '<text class="svg-kicker" x="88" y="102" text-anchor="middle">PLAIN WHITEPAPER</text>',
-        '<text class="svg-sub" x="88" y="120" text-anchor="middle">16 concepts · 0 analogies</text>',
-        '<text class="svg-kicker" x="592" y="102" text-anchor="middle">8 COURSE BOARDS</text>',
-        '<text class="svg-sub" x="592" y="120" text-anchor="middle">Interactive toys · 64 whys</text>',
-        '<text class="svg-foot" x="340" y="320" text-anchor="middle">Foundation: 488 Verified Slides · 6 Frontier Surveys · 8 Reproducible CPU Labs (2 sec run)</text>',
+        '<text class="svg-kicker-rust" x="340" y="24" text-anchor="middle">CONFERENCE KEYNOTE (16:9 + PDF)</text>',
+        '<text class="svg-sub" x="340" y="42" text-anchor="middle">Domain charts, diagrams &amp; speaker script</text>',
+        '<text class="svg-kicker" x="88" y="102" text-anchor="middle">WHITEPAPER</text>',
+        '<text class="svg-sub" x="88" y="120" text-anchor="middle">Mechanisms &amp; lab tables</text>',
+        '<text class="svg-kicker" x="592" y="102" text-anchor="middle">COURSE BOARDS</text>',
+        '<text class="svg-sub" x="592" y="120" text-anchor="middle">Live sliders &amp; self-checks</text>',
+        '<text class="svg-foot" x="340" y="320" text-anchor="middle">Grounded in NVIDIA RL for Real lectures, 2024–2026 research, and repeatable CPU labs</text>',
     ]
     return (
         '<svg class="sd-art" viewBox="0 0 680 334" role="img" '
-        'aria-label="2.5D four-layer stack showing the 18-slide keynote deck, plain-English whitepaper, and 8 interactive course boards built on 488 verified slides and 8 CPU labs">'
+        'aria-label="Four-layer stack showing the conference deck, technical whitepaper, and interactive course boards built on lectures and CPU labs">'
         + "".join(parts)
         + "</svg>"
     )

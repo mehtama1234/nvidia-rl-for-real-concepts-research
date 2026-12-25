@@ -7,7 +7,7 @@
 
 When a final score arrives after a long delay, waiting until the end fills your feedback with later luck and noise, hiding which early move deserves credit. Instead, you keep a running guess of how good each situation is and compare what happened next against that guess. The answer changes when your running guess is very wrong, because relying too heavily on a bad guess trades away late noise for steady bias.
 
-## 2. 5-Rung Why-Ladder
+## 2. Cause-and-Effect Chain
 1. **What changed:** Moved from tabular Bellman dynamic programming and Q-learning to neural value/policy approximation with reward-to-go, baselines, 1-step advantage, and Generalized Advantage Estimation (GAE) across Lectures 02 and 03.
 2. **Why it helps:** Passing value estimates one step backward via Bellman backups and subtracting a state baseline removes irrelevant past rewards and averages out downstream random events, shrinking the variance of each parameter update.
 3. **Why that matters:** Directly addresses the feedback-or-delay limit: delayed outcomes entangle an early action with every subsequent action and random event, while finite tables cannot store values when state spaces explode.

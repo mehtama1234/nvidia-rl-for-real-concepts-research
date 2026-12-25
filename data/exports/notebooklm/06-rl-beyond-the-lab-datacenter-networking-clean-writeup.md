@@ -7,7 +7,7 @@
 
 Each sender feels the same line delay when a shared lane fills up, so a well-shaped goal makes every sender settle on a fair speed alone. Simple decision trees run inside tiny chip budgets, letting cards keep learning live instead of freezing old rules. Two ends of a cable can also take a power nap together by reading mirror-image quiet gaps with the exact same fixed rule. If the two ends read mismatched clocks or wake too late, messages stall and power savings vanish.
 
-## 2. 5-Rung Why-Ladder
+## 2. Cause-and-Effect Chain
 1. **What changed:** RLCC, GBRL, and LinkRL match the model class to NIC/switch silicon (integer boosted trees at 0.9 us and 9.3K-param INT8 nets at 175 ns), encode fair-equilibrium rewards and symmetric link-end observations for zero-message coordination, and train trees directly on live hardware.
 2. **Why it helps:** Integer trees execute in 0.9 us instead of 450 us for an LSTM so rate cuts happen inside one RTT, training directly in tree space removes iterative distillation drift, and feeding identical symmetric features to a shared deterministic policy forces both link ends to choose sleep or wake together without messaging.
 3. **Why that matters:** It directly mitigates the feedback_or_delay limit: delayed RTT congestion signals and >100 us link wake-up penalties no longer cause incast packet drops, slow-inference oscillations, or desynchronized sleep stalls.

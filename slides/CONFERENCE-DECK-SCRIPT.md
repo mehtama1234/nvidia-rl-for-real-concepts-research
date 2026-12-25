@@ -13,8 +13,8 @@
 - **Section:** `BIG PICTURE · THREE PERSPECTIVES`
 - **Speaker Delivery:** Separate claims from reality across three lenses: Universities establish exact mathematical failure limits, Frontier Labs scale automatic checkers and parallel simulators, and Live Products hit hard speed, safety, and score-loophole walls.
 
-## Slide 03 (05:00 – 07:30) — Asking 'Why?' Five Times: Six Real Limits Behind Every Failure
-- **Section:** `FIRST-PRINCIPLES METHOD`
+## Slide 03 (05:00 – 07:30) — Six Real Limits Behind Every Reinforcement Learning Failure
+- **Section:** `SHARED CONSTRAINTS`
 - **Speaker Delivery:** Explain why vague slogans hide bugs. Asking Why five times lands every failure on one of six real limits: Wrong Score, Late Feedback, Hard Reality Wall, Unseen Paths, Clock Time, or Hidden State.
 
 ## Slide 04 (07:30 – 10:00) — Why Copying Clean Examples Fails After One Small Slip
@@ -61,9 +61,9 @@
 - **Section:** `PILLAR 8B · FROM SIMULATOR TO REAL ROBOTS`
 - **Speaker Delivery:** Show shifted-floor error dropping nearly 3× (from 0.4557 with slow raw motor commands down to 0.1559 with a 500-times-per-second joint stabilizer and varied simulator friction). State honestly what still breaks: soft cloth, cables, and heavy wear require real touch data.
 
-## Slide 15 (38:00 – 40:00) — All 8 Pillars on One Page: Real Limits, Verified Numbers & Exact Breakpoints
-- **Section:** `END-TO-END SUMMARY`
-- **Speaker Delivery:** Give the room one clean table tying all 8 domains to their underlying limit and verified CPU lab numbers.
+## Slide 15 (38:00 – 40:00) — Every Domain on One Page: Active Limits & Measured Breakpoints
+- **Section:** `SUMMARY MATRIX`
+- **Speaker Delivery:** Give the room one clean table tying all eight domains to their governing limit and repeatable lab measurements.
 
 ## Slide 16 (40:00 – 42:00) — Six Concrete Checks Before Using Trial-and-Score Learning
 - **Section:** `ENGINEERING CHECKLIST`
@@ -73,9 +73,9 @@
 - **Section:** `2026–2028 OPEN PROBLEMS`
 - **Speaker Delivery:** Summarize four real open problems: (1) Reliable grading beyond math and code, (2) Pinpointing which exact step helped across 100-turn tool chains, (3) Soft cloth and cable contact using real touch data, and (4) Safe live updates on networks and hardware without outages.
 
-## Slide 18 (44:00 – 45:00) — Explore All 8 Course Boards, 16 Deep Concepts & 8 Reproducible Labs
-- **Section:** `REPRODUCIBLE COURSE & BOARDS`
-- **Speaker Delivery:** Close with the live Coffee & Cream portal: 8 interactive Course Boards, full zero-jargon Whitepaper & Print PDF, 18-Slide Keynote Deck, and 8 reproducible CPU labs anyone can run in two seconds.
+## Slide 18 (44:00 – 45:00) — Inspect the Course Boards, Whitepaper, and Repeatable Experiments
+- **Section:** `INTERACTIVE MATERIALS`
+- **Speaker Delivery:** Close with the live course portal: interactive visual boards, companion whitepaper and print PDF, conference deck, and repeatable CPU experiments anyone can run locally in two seconds.
 
 ---
 

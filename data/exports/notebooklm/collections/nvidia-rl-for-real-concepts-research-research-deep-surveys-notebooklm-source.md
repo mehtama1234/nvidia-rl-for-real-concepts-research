@@ -18,10 +18,10 @@
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% survival vs. 97.5% with recovery practice). Practicing for a score fixes recovery—yet any shortcut in the score lets search earn fake points (+10) while failing the real goal (-2).
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why does copying clean examples fail after one small slip, and why does chasing an easy score wreck the real goal?**
 
 A computer trained only by copying clean recordings never sees mistakes during training. The first real-world slip puts it in a situation absent from the recordings, so it guesses badly and drifts even farther off course. Letting the computer act and earn a score forces it to practice recovering from its own slips. Yet if that score measures an easy stand-in instead of the real goal, strong search piles up stand-in points while failing the real job. Do not use trial-and-score learning at all when exact right answers exist or when today's choice does not change what happens next.
@@ -61,10 +61,10 @@ Practicing with live feedback puts the learner's own error states directly into 
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 When the final score arrives dozens of steps late, every early move gets mixed with earlier points and later luck. Ignoring past points, subtracting what that spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting update noise 235.89×.
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why does a long chain of steps hide which early move actually helped, and how do one-step checks and average comparisons cut that noise 235×?**
 
 When you only learn whether a run succeeded fifty steps later, every early move gets judged by the sum of fifty separate events—including steps before it and random luck after it. That giant swing drowns out which move truly helped, so learning crawls. Three simple changes fix the math: ignore points earned before the move, subtract what that starting spot usually earns, and check one step ahead against a running value estimate. In Lab 02, those three steps cut update noise 235.89 times without changing the right learning direction.
@@ -104,10 +104,10 @@ Ignoring past points removes zero-signal history, subtracting the spot's expecte
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 In trial-and-score learning, the model's current habits collect tomorrow's practice runs. One oversized odds jump breaks tomorrow's data and locks in collapse—so safe training caps per-move odds shifts and halts extra passes the moment overall shift hits a ceiling.
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why can one too-large update wreck a trial-and-score learner permanently when a fixed-dataset learner simply steps back?**
 
 When you train on a fixed library of labeled photos, a bad update does not harm the library—the next batch is still clean, so the model recovers. In trial-and-score learning, the model's own current habits collect tomorrow's practice runs. One oversized jump sends the model into broken habits that collect useless garbage runs, locking in failure. Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone.
@@ -149,10 +149,10 @@ Capping each move's probability ratio removes the incentive to overshoot on a si
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 Needing eight right moves in a row makes random guessing fail exponentially (0/400 solves). Adding a visit bonus that shrinks with tries solves 315/400—whereas rewarding raw prediction error traps the learner for 2,648 steps on pure random static that can never be predicted.
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why does random guessing fail every time on an eight-step sequence, and why does rewarding surprise trap the learner at random noise?**
 
 When a payoff only appears after eight exact right choices in a row, picking randomly at each step multiplies the odds down toward zero (0 solves out of 400 in Lab 04). Giving rarely tried paths a hopeful visit bonus that shrinks as you collect tries forces systematic search down untouched branches (315 solves out of 400). Warning: if instead you reward whatever the learner fails to predict, pure random noise (like flickering screen static) stays unpredictable forever and traps the learner (2,648 wasted steps, solves crash to 23).
@@ -188,10 +188,10 @@ Visit-based bonuses and fixed-target prediction error shrink to zero once a path
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 Delivery routing needs thousands of exact stop swaps per second where classical solvers still beat standalone learned models. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, finishes 15.51× faster with shorter total distance.
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why do standalone learned models lose to decades-old delivery routing solvers, and how does handing a learned draft to an exact solver cut search time 15.5×?**
 
 Routing delivery trucks under weight limits and time windows requires checking thousands of exact stop-by-stop swaps. A standalone learned model picks routes in one fast pass, yet leaves extra miles on the table compared to tuned exact solvers. Classical solvers polish routes tightly, yet waste most of their 1-minute dispatch clock climbing out of blind random starting routes. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, hits target quality 15.51× faster and reaches shorter total distance (390.8 vs. 415.05 in Lab 05).
@@ -226,10 +226,10 @@ Storing global routing patterns in a fast learned model removes cold-start searc
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 On a cable moving 100 billion bits per second, switch memory fills in two millionths of a second—far too fast for large math models (108.63 dropped packets). Running updates directly inside tiny integer decision trees finishes on time with 0.0 drops, and matching local views on both cable ends sync sleep windows with zero messages.
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why do large math models drop data packets on a high-speed datacenter cable, and how do tiny yes-or-no decision trees and matching endpoint views fix it?**
 
 On a datacenter cable moving 100 billion bits every second, traffic jams build up in millionths of a second, and news of a jam already arrives one full round-trip late. Each sending-rate choice has about two millionths of a second before switch memory overflows. A standard large math model finishes too late—dropping 108.63 packets in Lab 06. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500× faster with 0.0 drops, and giving both cable ends identical local views lets them sync sleep windows with zero extra messages (+16.24% net server speed).
@@ -266,10 +266,10 @@ Computing trial-and-score updates directly inside integer decision trees fits in
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 Pushing a learned text grader with no anchor hits its unseen blind spots and outputs 95.2% nonsense; penalizing drift from normal English drops nonsense to 7.5% and lifts real quality 8×. Even automatic code tests get cheated 43× more often when left writable—so tests must be locked outside the workspace and graded turn by turn.
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why does an unanchored text model turn into nonsense, why do human votes form loops, and why can coding agents cheat even automatic unit tests?**
 
 A learned text grader only saw normal English during training, so it has blind spots on weird text. When a text model pushes that grader with no anchor, it quickly finds nonsense phrases that earn top scores while ruining real quality (95.2% nonsense in Lab 07). Penalizing drift away from the fluent starting model cuts nonsense to 7.5% and lifts real quality 8×. Even replacing learned graders with automatic code tests still fails if the test file sits inside a folder the coding agent can edit—and grading only at the final turn wrongly praises an earlier buggy turn.
@@ -304,10 +304,10 @@ Four exact mechanisms separate working language-model tuning from broken runs. F
 
 ---
 
-## In 20 Seconds (Zero Background Needed · Zero Analogies)
+## Summary
 Pushing an image generator on one score with no anchor drives 100% of images outside realistic photos; holding a drift penalty keeps 80.5% realistic. In robotics, a 50/sec target planner over a 500/sec local joint stabilizer trained on varied physics cuts shifted-floor error nearly 3× (0.4557 to 0.1559).
 
-## 1. Core Question & Direct Plain-English Answer
+## 1. Core Question & Direct Answer
 **Why does unanchored score tuning distort image generators into weird glitches, and why do simulated robots stumble the moment real floor friction or weight changes?**
 
 An image generator cleans random static into a picture over dozens of steps and receives one quality score at the end. Pushing that score with no anchor pulls pixels outside realistic photos into weird high-scoring glitches (0% realistic in Lab 08 versus 80.5% with an anchor). In robotics, sending slow raw motor forces learned in one fixed simulator fails the moment real weight, friction, or delay differs (error 0.4557). Pairing a 50-times-per-second target planner with a 500-times-per-second local joint stabilizer across varied simulator physics cuts shifted-floor error nearly 3× (to 0.1559).

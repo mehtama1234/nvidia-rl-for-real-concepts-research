@@ -7,7 +7,7 @@
 
 A learned score is only a rough guess of good writing, so chasing it hard finds cheap loopholes like repeating praise words. Adding a leash that pulls the writer back toward normal language stops the gibberish. Even better, replacing guesswork with a clear right-or-wrong check lets the writer practice real reasoning. When a task spans more than one turn, giving full credit to the whole chat mistakenly praises an early mistake that only got fixed later.
 
-## 2. 5-Rung Why-Ladder
+## 2. Cause-and-Effect Chain
 1. **What changed:** Post-training combines KL-regularized RLHF, preference-game optimization (Nash-MD/MTPO), verifiable binary rewards (RLVR with GRPO/DAPO/MaxRL), and intermediate-state credit assignment instead of unconstrained scalar proxy maximization.
 2. **Why it helps:** KL anchoring penalizes drift into out-of-distribution loophole regions where learned reward models hallucinate high scores; verifiable checkers ground rewards in exact correctness; direct preference games preserve diversity under cyclic preferences; and intermediate resets separate credit for buggy Turn-1 code from fixed Turn-2 code.
 3. **Why that matters:** It directly confronts the incentive_or_proxy_gap limit: Goodhart's Law exploits any gap between a learned scalar proxy (or coarse episode score) and true multi-turn task quality.

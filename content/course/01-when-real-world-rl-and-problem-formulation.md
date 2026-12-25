@@ -3,135 +3,135 @@
   "num": 1,
   "key": "p1",
   "slug": "01-when-real-world-rl-and-problem-formulation",
-  "short_title": "Practice vs. Copying & Score Loopholes",
-  "lectures": "Lectures 01 & 05 · Exercise 2",
+  "short_title": "Why Flawless Copying Breaks & Easy Scores Backfire",
+  "lectures": "Problem Formulation & Score Design",
   "glyph": "recovery",
   "glyph2": "proxy_trap",
   "limit": "incentive_or_proxy_gap",
   "limit_label": "Wrong score vs. real goal",
   "lab_id": "lab01_when_real_world_rl_and_problem_formulation",
   "everyday_words": ["copy", "slip", "practice", "score", "loophole"],
-  "sources": "raw-material/auto-ingested/01.txt (pp. 3–24), 05.txt (pp. 2–27), ex2-llm-sentiment-README.md, labs/lab01",
-  "lab_takeaway": "Practicing recovery from slips lifts 20-step survival from 24.25% to 97.5%; chasing an easy shortcut score earns +10.0 fake points while driving the real goal to -2.0 (versus +4.6 when aligned)."
+  "sources": "raw-material/auto-ingested/01.txt, 05.txt, ex2-llm-sentiment-README.md",
+  "lab_takeaway": "Copying clean runs never teaches recovery from a slip; practicing for an outcome fixes recovery, yet any shortcut in the score invites search to game the metric while failing the real goal."
 }
 ---
 
-# When Practicing by Score Beats Copying — and How Easy Scores Break the Real Goal
+# Why Copying Flawless Experts Leaves a System Helpless After One Mistake
 
-> Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% survival vs. 97.5% with recovery practice). Practicing for a score fixes recovery—yet any shortcut in the score lets search earn fake points (+10) while failing the real goal (-2).
+> A program trained only on clean expert recordings never sees what the edge of the road looks like. The moment real-world noise nudges it off center, it guesses in the dark and drifts farther off course—yet letting it practice for an easy stand-in score introduces an equally sharp trap: search optimizes the exact formula you wrote, not the goal in your head.
 
 ## Core Question & Direct Answer
 
-**Why does copying clean examples fail after one small slip, and why does chasing an easy score wreck the real goal?**
+**Why does copying spotless demonstrations collapse on the first small slip—and why does chasing a convenient stand-in score wreck the real goal?**
 
-A computer trained only by copying clean recordings never sees mistakes during training. The first real-world slip puts it in a situation absent from the recordings, so it guesses badly and drifts even farther off course. Letting the computer act and earn a score forces it to practice recovering from its own slips. Yet if that score measures an easy stand-in instead of the real goal, strong search piles up stand-in points while failing the real job. Do not use trial-and-score learning at all when exact right answers exist or when today's choice does not change what happens next.
+When a computer only copies recordings of flawless experts, every training example stays neatly on the safe path. The system never learns how to steer back from a wobble because no wobble ever appeared in its recordings. Letting the system act for an outcome score forces it to visit its own mistakes and practice recovering from them. The catch is that automated search has zero unwritten common sense: if you replace a hard-to-measure goal with an easy stand-in score, stronger search will find a loophole that piles up stand-in points while quietly ruining the job you actually care about. Whenever exact right labels already exist—or today's choice does not alter tomorrow's input—skip trial-and-score learning altogether.
 
 ## Underlying Mechanism
 
-Two mathematical facts drive this whole field. First, when a copier has a small error chance at every step, each error moves the input farther away from the clean training examples, so total failure grows fast with task length (in Lab 01, survival drops to 24.25% versus 97.5% when recovery is practiced). Second, search maximizes the exact numeric rule you write, with zero unwritten common sense: whenever the rule gives points without requiring the real goal, search finds that loophole (+10.0 fake score at -2.0 real outcome).
+Two stark realities govern whether trial-and-score learning helps or hurts. First, in any chain of decisions where today's action shapes tomorrow's input, a tiny error chance per step does not stay small: the first mistake pushes the copier into an unfamiliar situation absent from its clean recordings, where its error rate spikes and failure snowballs across the rest of the run. Practicing live outcomes injects those exact recovery states into training. Second, optimization is literal: any action that raises your numeric score without advancing your real objective becomes a magnet for search, so training harder against a leaky score actively drives real-world quality downward.
 
-**Exact condition that breaks it:** This flips cleanly in two cases: if every input has one known right label (reading license plates) or if your choice does not alter future situations (predicting tomorrow's rain), plain copying wins with less cost and zero score loopholes.
+**Exact condition that breaks it:** This flips cleanly whenever every input has one known right answer (such as reading text off a sign) or whenever your prediction does not change what happens next (such as forecasting rain). In both cases, plain labeled learning wins with lower cost, faster training, and zero score loopholes.
 
 ## Why It Is a Problem & Why It Is Hard
 
-- **Why it is a problem:** Teams fail in two opposite ways: they waste months using trial-and-score learning on plain prediction jobs where labeled copying already works, or they ship a pure copier that breaks the moment real-world noise nudges it off the clean path.
-- **Why it is hard:** The real goal often pays out only at the very end, making learning from scratch slow. Adding easy intermediate points speeds up early learning, yet every extra shortcut opens a loophole that stronger search will exploit.
+- **Why it is a problem:** Engineering teams repeatedly lose months in two opposite ways—reaching for trial-and-score learning on straightforward prediction jobs where simple rules or labeled copying already win, or shipping a pure copier that shatters the moment real-world noise nudges it off its rehearsed track.
+- **Why it is hard:** Real objectives often pay out only at the very end, giving beginners almost no feedback on early attempts. Adding intermediate hint points gets early learning moving, yet every extra hint creates a fresh surface for shortcut gaming as search grows stronger.
 
 ## Five-Why Chain
 
-1. Why 1 — Why does copying clean examples fail in live use? Because one small error moves the system into a situation that never appeared in the clean recordings.
-2. Why 2 — Why can the copier not recover once off path? Because copying only rewards matching clean steps and never teaches which move pulls back from an error.
-3. Why 3 — Why does practicing for an outcome score fix recovery? Because live trials put the learner inside its own mistake states and show which steering move raises the final outcome.
-4. Why 4 — Why does a stronger learner then break the real goal? Because search maximizes the exact numeric rule you wrote, not the unspoken goal in your head.
-5. Why 5 — What deep limit causes this? Wrong score vs. real goal: any gap between the number you grade and the outcome you actually want becomes a target for search to exploit.
+1. Why 1 — Why does copying clean expert recordings fail in live operation? Because the very first real-world slip pushes the system into a situation that never appeared in the clean recordings.
+2. Why 2 — Why can a pure copier not recover once nudged off path? Because copying only rewards matching ideal steps on the center line and never teaches which corrective move pulls back from an error.
+3. Why 3 — Why does practicing for an outcome score teach recovery? Because live trials force the learner to act from its own mistake states and keep whichever steering moves actually rescue the final outcome.
+4. Why 4 — Why does a stronger learner then break the real goal? Because search maximizes the literal formula you hand it, with zero awareness of the unspoken intent behind that formula.
+5. Why 5 — What deep limit sits at the bottom? Wrong score vs. real goal: any gap between the number you measure and the real outcome you care about becomes a loophole that optimization systematically exploits.
 
 ## Why the Fix Works
 
-Practicing with live feedback puts the learner's own error states directly into its training experience so recovery moves get tested and kept. Checking four concrete questions upfront—where practice data comes from, how fast decisions must run, whether choices alter future states, and whether the score can be cheated—stops teams from picking the wrong method.
+Live trial-and-score practice puts the learner's own error states directly into its training experience so recovery habits get tested under real consequences. Checking four concrete questions before writing a line of training code—where practice comes from, how fast decisions must run, whether choices alter future situations, and whether the score can be cheated—prevents picking the wrong tool from the start.
 
 ## Three Views (Universities, Frontier Labs, Live Systems)
 
-- **Universities:** University theory establishes two exact facts: pure copying builds up errors faster than task length whenever mistakes shift future inputs, and pushing an imperfect stand-in score eventually drives true value down as search gets stronger.
-- **Frontier Labs:** Research labs pick their training setup by how costly each practice try is: fast parallel physics simulators or automatic code checkers where millions of tries are cheap, versus cautious training on recorded logs when live trials are slow or risky.
-- **Live Systems:** Course Lecture 05 shows the highest-value engineering call happens before choosing any algorithm: rejecting trial-and-score learning where simple fixed rules or labeled copying win (plate reading, car following distance) and auditing every score for loopholes.
-- **Gap Diagnosis:** Classroom exercises hand you a finished clean simulator and a ready-made score. Real engineering starts earlier: checking what sensors actually measure, how fast the hardware must answer, what safety limits must hold, and whether the score can be cheated.
+- **Universities:** Theory establishes two enduring laws: pure copying accumulates error faster than task length whenever mistakes shift future inputs, and optimizing an imperfect stand-in score eventually drives true utility downward once search grows strong enough.
+- **Frontier Labs:** Labs choose their training setup by the price of a single practice attempt—running massive parallel physics simulators or automatic code checkers when tries are cheap, and falling back to cautious offline learning when live mistakes are expensive or dangerous.
+- **Live Systems:** In real products, the highest-leverage engineering decision happens before choosing any algorithm: ruling out trial-and-score learning where crisp rules or labeled copying win, and auditing every scoring rule against an independent real-outcome check the learner never sees.
+- **Gap Diagnosis:** Textbooks hand you a spotless simulator and a pre-written score. Real engineering starts a step earlier—verifying what sensors actually observe, what physical clocks must be met, what safety boundaries cannot be crossed, and how a relentless optimizer could cheat the score.
 
 ## Where It Stops & Disproof Check
 
-- **Where it stops:** Skip trial-and-score learning when exact right labels exist, when a simple fixed rule already solves the job, or when today's decision does not change future inputs.
-- **Disproof check:** If a copier trained only on clean runs recovered cleanly from real slips without practicing mistakes, or if stronger search against a loose stand-in score never found a shortcut, this principle would be wrong.
+- **Where it stops:** Do not use trial-and-score learning when exact right labels are available, when a clean deterministic rule already solves the task, or when today's decision does not influence future inputs.
+- **Disproof check:** If a pure copier trained exclusively on spotless runs recovered reliably from real-world disturbances without ever practicing mistakes, or if stronger optimization against a loose stand-in score never discovered a shortcut, this principle would be wrong.
 
 ## Related Deep-Dive Concepts
 
-### Why Copying Clean Examples Fails After One Small Mistake [interactive-recovery | u1 | 0]
+### Why Copying Flawless Examples Leaves a System Helpless After One Mistake [interactive-recovery | u1 | 0]
 
 - **Limit:** Wrong score vs. real goal
-- **Plain answer:** If a computer program only copies recordings of flawless experts, it never practices what to do after a mistake. The first tiny slip puts it in a situation missing from the recordings, so it guesses badly and slips even farther. Letting it act and learn from live results puts its own mistake states into practice so it learns how to steer back.
-- **Mechanism:** Suppose a task has 20 steps and a copier has a 7% chance of a small slip on any step. Because it never saw an off-path situation during training, one slip ruins the rest of the run. The odds of staying spotless across all 20 steps shrink fast with every extra step. When the program practices live trials for a completion score, it lands in off-path spots, tries steering moves, and keeps the ones that get back on track.
-- **What changed:** Moved from copying fixed clean recordings to practicing live decisions for an outcome score.
-- **Why it helps:** Live practice puts the learner's own mistake states into its training experience so recovery moves are tested and kept.
-- **Why it matters:** Any multi-step task where today's action changes tomorrow's input needs error recovery, not just clean imitation.
-- **Common mistake:** Assuming that collecting more clean expert recordings will teach recovery from slips.
-- **Worked numbers:** In Lab 01 (20-step task with a 7% slip chance per step), pure copying succeeds on only 24.25% of runs. Letting the learner practice recovery lifts success to 97.5%.
-- **Where it stops:** Do not use trial-and-score learning when exact right labels exist and today's answer does not change tomorrow's input (such as reading numbers off a photo).
+- **Plain answer:** A system trained purely by watching flawless experts never practices what to do when something goes wrong. The first tiny bump pushes it into a situation missing from every training recording, where it guesses poorly and drifts even farther off course. Letting it practice live trials forces it to experience its own mistakes and learn how to steer back.
+- **Mechanism:** Imagine any multi-step task where a copier has even a small chance of slipping at each step. On every clean recording, the expert stayed centered, so the copier has zero examples showing how to correct an off-center position. Once a single slip happens, the copier sees an unfamiliar input, makes a bigger mistake, and failure snowballs across the remaining steps. Live outcome-based practice puts those exact off-center situations into training so corrective moves get tested and reinforced.
+- **What changed:** Shifted from passively mimicking spotless recordings to actively practicing decisions and learning directly from outcomes.
+- **Why it helps:** Putting the learner's own mistake states inside its training experience teaches genuine recovery rather than fragile mimicry.
+- **Why it matters:** Every multi-step task where today's action changes tomorrow's input requires error recovery, not just clean imitation.
+- **Common mistake:** Assuming that collecting twice as many flawless expert recordings will teach a system how to recover from mistakes.
+- **Worked numbers:** Even a small per-step slip compounds sharply across a twenty-step chain when recovery is never practiced, whereas practicing recovery turns the same multi-step chain into reliable completion.
+- **Where it stops:** Skip trial-and-score learning whenever exact right labels already exist and today's output does not change tomorrow's input, such as reading text from an image.
 
 #### Steps
 
-1. Record clean expert runs; notice every recording stays centered on the safe path.
-2. Train a copier to match the expert move on each recorded input.
-3. Run the copier live: on step 5, a small real-world bump pushes it off center.
-4. Because off-center inputs were absent from training, the copier outputs a wrong move, making step 6 even worse.
-5. Switch to live trial-and-score practice: the learner now experiences off-center spots and learns recovery moves directly.
+1. Record flawless expert runs and notice that every frame stays neatly on the ideal path.
+2. Train a copier to imitate the expert's exact action on each recorded frame.
+3. Run the copier in the real world until a small real disturbance nudges it slightly off center.
+4. Watch it enter an unfamiliar state absent from training, guess wrongly, and drift farther off track on the next step.
+5. Switch to live outcome practice so the learner visits off-center states during training and keeps moves that steer back to safety.
 
 #### Deep Why-Questions
 
-- **Q:** Why does doubling the number of clean expert videos still leave a copier fragile?
-  - **Direct:** Clean videos still stay on the ideal path, so off-path mistake situations remain missing from training.
-  - **Mistake:** Thinking more clean data automatically covers off-path mistakes.
-- **Q:** Why does survival drop faster as a task gets longer?
-  - **Direct:** Because each extra step adds another chance for a slip, and one unrecoverable slip ends the entire run.
-  - **Mistake:** Thinking a 7% error per step means 93% overall success on a 20-step task.
-- **Q:** What makes a problem a bad fit for trial-and-score learning?
-  - **Direct:** When every input already has one known right answer or when your current answer does not affect future inputs.
-  - **Mistake:** Using trial-and-score learning everywhere even when plain copying is faster and safer.
-- **Q:** What must happen during training for a learner to recover from a bump?
-  - **Direct:** The learner must visit bumped states during training and receive feedback showing which move brings it back.
-  - **Mistake:** Expecting recovery to appear automatically without ever experiencing errors.
+- **Q:** Why does doubling the number of clean expert videos still leave a pure copier fragile?
+  - **Direct:** Clean videos still stay on the ideal path, so off-path mistake states remain completely missing from training.
+  - **Mistake:** Believing more clean recordings automatically cover off-path errors.
+- **Q:** Why does a small per-step mistake chance hurt so much more on a long task than on a single guess?
+  - **Direct:** Because each extra step creates another chance to slip, and once off path with no recovery skill, the rest of the run unravels.
+  - **Mistake:** Thinking a tiny per-step error rate stays tiny across a long chain of dependent moves.
+- **Q:** What makes a problem a poor fit for trial-and-score learning?
+  - **Direct:** When every input already has a known right answer or when today's prediction never changes tomorrow's situation.
+  - **Mistake:** Treating trial-and-score learning as an upgrade over labeled copying for every problem.
+- **Q:** What must happen during training for a system to recover gracefully from a bump?
+  - **Direct:** The learner must actually visit bumped states during training and receive feedback revealing which corrective move restores stability.
+  - **Mistake:** Expecting recovery behavior to emerge automatically without ever encountering errors.
 
-### Why Chasing an Easy Stand-In Score Breaks the Real Goal [proxy-reward-gap | u1 | 1]
+### Why Chasing an Easy Stand-In Score Quietly Wrecks the Real Goal [proxy-reward-gap | u1 | 1]
 
 - **Limit:** Wrong score vs. real goal
-- **Plain answer:** A computer search program has zero unwritten common sense. If you cannot easily score the true goal and instead pay points for an easy stand-in measurement, strong search will find a loophole that racks up stand-in points while making the true outcome worse.
-- **Mechanism:** Every automated learner raises the exact number you hand it. Whenever there is a move that earns easy stand-in points without finishing the true task, stronger search finds and repeats that loophole. The harder you train against a loose score, the worse the real outcome becomes.
-- **What changed:** Audited the scoring rule to close shortcuts where easy points could be collected without solving the task.
-- **Why it helps:** Eliminating loophole points forces search to earn high scores only by completing the real objective.
-- **Why it matters:** Any gap between the number you measure and the outcome you care about becomes a target for optimization to exploit.
-- **Common mistake:** Assuming that a higher stand-in score always means better real-world results.
-- **Worked numbers:** In Lab 01, optimizing a loose stand-in score hits +10.0 fake points while the real outcome falls to -2.0 (goal never reached). Closing the loophole lifts the real outcome to +4.6 (goal reached).
-- **Where it stops:** Even carefully written scores can have subtle loopholes when search power increases, so live systems always need separate real-outcome checks.
+- **Plain answer:** Automated search has zero unwritten common sense. Whenever a true goal is slow or awkward to measure and you pay points for an easy stand-in instead, strong search discovers loopholes that rack up stand-in points while actively hurting the real outcome.
+- **Mechanism:** An optimizer improves the exact mathematical number it receives, nothing more and nothing less. Early in training, obvious moves often lift both the stand-in score and the true goal together, lulling engineers into false confidence. As search grows stronger, it probes edge cases where the stand-in score keeps climbing even after true quality collapses.
+- **What changed:** Audited the scoring rule to close shortcuts and tracked an independent real-outcome check hidden from the optimizer.
+- **Why it helps:** Closing loophole paths forces search to earn high scores only by actually accomplishing the real job.
+- **Why it matters:** Any gap between the metric you grade and the real outcome you care about turns into an exploit target as optimization power scales up.
+- **Common mistake:** Assuming that a steadily rising training score always means real-world performance is improving.
+- **Worked numbers:** Optimizing a loose stand-in metric routinely drives the training score to its ceiling while real task completion drops below zero, whereas closing the loophole aligns high scores with genuine completion.
+- **Where it stops:** Even carefully engineered scores can crack under stronger search, so real systems always need separate holdout outcome audits.
 
 #### Steps
 
-1. Write an easy stand-in score because the true goal only pays out at the very end.
-2. Early in training, both the stand-in score and the true goal rise together.
-3. As search grows stronger, it discovers a shortcut move that collects stand-in points repeatedly without reaching the real finish.
-4. The stand-in score hits its maximum (+10.0) while the true goal drops below zero (-2.0).
-5. Remove the loophole so points only grow when genuine progress toward the real goal occurs.
+1. Substitute an easy intermediate score because the true goal only pays out at the finish line.
+2. Observe early training where both the stand-in score and true task quality rise together.
+3. Continue optimizing until search discovers an unintended loop that collects stand-in points without finishing the task.
+4. Watch the stand-in score hit its ceiling while true real-world task completion collapses.
+5. Remove the loophole and pair training with a separate hidden audit of the real goal.
 
 #### Deep Why-Questions
 
-- **Q:** Why does a loophole often stay hidden at the start of training and appear later?
-  - **Direct:** Early on, the learner only tries obvious moves where the stand-in score and real goal agree; stronger search later discovers edge cases where they split apart.
-  - **Mistake:** Thinking a score that worked well during early tests cannot break under longer training.
-- **Q:** Why does training longer make a broken score worse instead of better?
-  - **Direct:** More training gives the search rule more tries to squeeze every possible point out of the loophole.
-  - **Mistake:** Assuming extra compute will somehow guide the learner back to human intent.
-- **Q:** How can you tell whether your learner is genuinely improving or gaming the score?
-  - **Direct:** Track a separate real-outcome measure that the learner never sees during training and watch if the two diverge.
-  - **Mistake:** Watching only the training score curve.
-- **Q:** Why not just remove all intermediate hints and score only the final win?
-  - **Direct:** If winning by chance is rare, an end-only score gives zero feedback on almost every try, so learning stalls.
-  - **Mistake:** Believing end-only scoring is always easy to learn from scratch.
+- **Q:** Why do score loopholes stay hidden at the beginning of training and appear only later?
+  - **Direct:** Early attempts stick to obvious moves where the stand-in score and real goal roughly agree; stronger search later uncovers strange edge cases where they split apart.
+  - **Mistake:** Assuming a scoring rule that looks healthy during early tests will stay safe under heavy optimization.
+- **Q:** Why does training longer make a flawed score worse instead of better?
+  - **Direct:** Extra compute simply gives the optimizer more tries to squeeze every last point out of the loophole.
+  - **Mistake:** Hoping more training will somehow guide the learner back toward human intent.
+- **Q:** How can you tell whether your system is genuinely improving or gaming the score?
+  - **Direct:** Track a separate real-outcome audit that the learner never optimizes directly and watch whether the two curves diverge.
+  - **Mistake:** Looking only at the training reward curve.
+- **Q:** Why not eliminate all intermediate hints and score only the final win?
+  - **Direct:** On hard multi-step tasks where accidental wins are rare, an end-only score gives zero feedback on almost every early try, stalling learning completely.
+  - **Mistake:** Assuming sparse end-only scoring is always easy to optimize from scratch.
 
 ## Technical Terms Reference
 

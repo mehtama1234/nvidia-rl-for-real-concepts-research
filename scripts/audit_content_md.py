@@ -56,6 +56,9 @@ ANALOGY_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(w) for w in BANNED_A
 ACRONYM_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(w) for w in BLOCKED_ACRONYMS) + r")(?![\w-])")
 JARGON_RE = re.compile(r"(?<![\w-])(" + "|".join(re.escape(w) for w in BLOCKED_JARGON) + r")(?![\w-])", re.I)
 DUP_WORD_RE = re.compile(r"\b([a-z]{3,})\s+\1\b", re.I)
+INTERNAL_SPAM_RE = re.compile(
+    r"\b(?:Lab 0[1-8]|Lecture 0?\d|Exercise [1-3]|235\.89|24\.25|97\.5%|0\.6911|0\.0266|315/400|2,648|15\.51|108\.63|16\.24%|95\.22?|0\.4557|0\.1559|73\.35|390\.8|415\.05)\b"
+)
 
 
 def extract_body_prose(raw: str, is_canonical: bool = False) -> str:
@@ -68,15 +71,15 @@ def extract_body_prose(raw: str, is_canonical: bool = False) -> str:
     # Strip trailing concept slug tags [slug | u1 | 0]
     txt = re.sub(r"\s*\[[a-z0-9-]+\s*\|\s*u\d+\s*\|\s*\d+\]\s*$", "", txt, flags=re.M)
 
-    # Cut off Technical Terms Reference / Research paper terminology / Primary sources / Layer 3 blocks
+    # Cut off Technical Terms Reference / Research paper terminology / Primary sources / Measured Lab Results / Layer 3 blocks
     out_lines: list[str] = []
     skip_section = False
     for line in txt.splitlines():
         s = line.strip()
-        if re.match(r"^(?:##\s+(?:Technical Terms Reference|Primary Sources|10\. Primary Sources|Layer 3)|###\s+Layer 3|\*\*Research paper terminology:|\*\*Primary sources:)", s):
+        if re.match(r"^(?:##\s+(?:Technical Terms Reference|Primary Sources|10\. Primary Sources|7\. Measured Lab Results|Layer 3)|###\s+Layer 3|\*\*Research paper terminology:|\*\*Primary sources:)", s):
             skip_section = True
             continue
-        if skip_section and re.match(r"^##\s+", s) and not re.match(r"^##\s+(?:Technical Terms|Primary Sources|10\.)", s):
+        if skip_section and re.match(r"^##\s+", s) and not re.match(r"^##\s+(?:Technical Terms|Primary Sources|10\.|7\. Measured)", s):
             skip_section = False
         if skip_section:
             continue
@@ -115,6 +118,10 @@ def audit_file(path: Path, is_canonical: bool = False) -> tuple[int, list[str]]:
     dups = sorted({m.group(0).lower() for m in DUP_WORD_RE.finditer(body)})
     if dups:
         issues.append(f"{rel}: duplicate adjacent words -> {', '.join(dups)}")
+
+    spam = sorted({m.group(0) for m in INTERNAL_SPAM_RE.finditer(body)})
+    if spam:
+        issues.append(f"{rel}: internal lab/lecture number spam -> {', '.join(spam)}")
 
     if is_canonical and re.match(r"^0[1-8]-", path.name):
         whys = re.findall(r"(?m)^\d+\.\s+Why\s+\d+\s+—", raw)

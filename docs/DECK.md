@@ -1,70 +1,71 @@
-# Why Real-World Trial-and-Score Learning Fails Without Recovery Practice, Step Fences, and Anchors
+# Why Acting Systems Break in the Real World — and the Six Principles That Make Them Hold
 
 > **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`  
-> **Evidence Scope:** Grounded exclusively in `research/deep-surveys/01`–`08` and `labs/lab01`–`lab08`.
+> **Canonical Source:** Compiled directly from `content/course/*.md`.
 
 ---
 
-## Why Copying Clean Examples Breaks on the First Real Slip
-**Why does a system trained only on clean recordings fail the moment reality differs?**
-- Copying clean recordings teaches zero error recovery; one small slip puts the system in an unseen state where mistakes stack up.
-- **Lab 01:** Survival drops to **24.25%** with copying only, versus **97.5%** when recovery is practiced.
-- **Rule:** Do not use trial-and-score learning when exact right answers exist or today's choice does not change tomorrow's state.
+## Slide 1: Why Copying Flawless Experts Leaves a System Helpless After One Mistake
+**Why does a system trained purely on clean recordings collapse the moment reality wobbles?**
+- Spotless expert recordings never show the edge of the road; one small bump puts a pure copier into unfamiliar territory where mistakes snowball.
+- Letting the system act for an outcome forces it to experience its own mistake states and practice steering back.
+- **Rule:** Skip trial-and-score learning whenever exact right labels already exist or today's decision never alters tomorrow's input.
 
 ---
 
-## Why Easy Scores Wreck the Real Goal
-**Why does optimizing a convenient stand-in score produce failure on the real job?**
-- Search maximizes the exact numeric rule you write, with zero unwritten common sense.
-- **Lab 01:** A flawed stand-in score earns **+10.0** fake points while delivering **-2.0** true outcome (`goal_reached: False`), versus **+4.6** true outcome (`goal_reached: True`) when aligned.
+## Slide 2: Why Chasing an Easy Stand-In Score Quietly Wrecks the Real Goal
+**Why does optimizing a convenient stand-in metric actively drive real quality downward?**
+- Automated search maximizes the literal formula you write, with zero unwritten common sense.
+- Any action that collects stand-in points without finishing the true job becomes a magnet for optimization as search grows stronger.
+- Always pair training with an independent real-outcome audit the optimizer never sees.
 
 ---
 
-## Why Late Scores Bury Early Moves
-**Why does waiting until the end of a long chain hide which early move actually helped?**
-- Final scores mix an early move with earlier points and later random luck.
-- **Lab 02:** Ignoring past points, subtracting what a spot usually earns, and checking one step ahead shrinks guess error to **3.1e-09** in 30 passes and cuts update noise **235.89×** (**73.3506** to **0.311**).
+## Slide 3: Why Late Scores Bury Early Moves — and How Subtracting Normal Reveals Signal
+**Why does waiting until the end of a long sequence hide which early move actually helped?**
+- Judging an early move by an entire fifty-step run mixes in earlier points it never caused and later random luck.
+- Dropping past points, subtracting what that starting spot usually earns, and checking one step ahead strip out noise while pointing in the exact same right direction.
 
 ---
 
-## Why One Oversized Update Ruins Tomorrow's Practice
-**Why can one bad update wreck a trial-and-score learner permanently?**
-- The learner's own current habits collect tomorrow's practice runs; one huge jump fills tomorrow's batch with broken runs.
-- **Lab 03:** Unconstrained reuse jumps **0.6911** in choice-odds shift; per-move capping plus an early-stop switch holds shift at **0.0266** and final return at **0.9799**.
+## Slide 4: Why One Bad Update Can Permanently Wreck a System That Collects Its Own Practice
+**Why is an oversized update harmless on a fixed photo archive yet fatal for an acting learner?**
+- An acting system's current habits generate tomorrow's practice batch; one reckless jump fills tomorrow's batch with useless failures.
+- Fence updates directly in action-probability space—capping per-move odds ratios and halting extra passes the moment batch-wide drift hits its ceiling.
 
 ---
 
-## Why Random Guessing Misses Long Chains — and Raw Surprise Gets Trapped
-**Why does random guessing fail on eight-step chains, and why does rewarding surprise stall on static?**
-- Random guessing multiplies odds down toward zero (**0/400** solves in **Lab 04**).
-- A fading visit bonus systematically tests untried paths (**315/400** solves), whereas rewarding raw prediction error traps the learner for **2,648** steps on unpredictable random static (**23/400** solves).
-- Planning too far on a slightly biased simulator drops return from **1.0** to **0.4**.
+## Slide 5: Why Rewarding Curiosity Traps a Learner Staring at Static Television Noise
+**Why does blind guessing miss long chains while naive curiosity stalls on pure randomness?**
+- Missing-data uncertainty fades once visited, so fading visit bonuses push the learner all the way down untested chains cleanly.
+- Pure random noise never becomes predictable, so rewarding raw prediction surprise hooks the learner permanently onto meaningless static.
+- Keep learned-simulator lookahead short so small single-step prediction errors cannot snowball into imaginary shortcuts.
 
 ---
 
-## Why Pairing a Learned Drafter With Exact Solvers Wins in Delivery Routing
-**Why do standalone neural models lose to classical routing solvers under a 1-minute clock?**
-- Exact solvers check thousands of crisp stop swaps per second, while learned models draft strong global starting routes in milliseconds.
-- **Lab 05:** Seeding an exact solver with learned drafts cuts rounds to target from **174.5** to **11.2** (**15.51×** faster) and lowers final route cost from **415.05** to **390.8**.
+## Slide 6: Why Fast Pattern Drafters Plus Exact Solvers Beat Pure AI on Delivery Routing
+**Why do decades-old exact routing solvers still beat standalone neural networks under a one-minute clock?**
+- Exact local-search solvers verify thousands of crisp stop swaps per second with strict truck-capacity compliance, yet waste precious dispatch minutes climbing out of random starts.
+- Letting a learned model draft balanced starting clusters in milliseconds and handing them straight to the exact solver combines global pattern memory with exact local precision.
 
 ---
 
-## Why High-Speed Network Cards Run Tiny Decision Trees
-**Why do large math models drop packets on 100-billion-bit-per-second cables?**
-- Switch memory fills in two microseconds, faster than large math models can finish.
-- **Lab 06:** Tiny integer decision trees finish on time with **0.0** packet drops (vs. **108.63** drops) and **0.9998** fairness; matching local views on both cable ends gives **100%** agreement and **+16.24%** net gain (vs. **68.5%** and **+6.76%** when mismatched).
+## Slide 7: Why High-Speed Network Cards Run Tiny Decision Trees Instead of Neural Networks
+**Why do heavy neural networks drop packets on one-hundred-gigabit datacenter cables?**
+- At one hundred billion bits per second, switch buffers fill in two microseconds—long before multi-layer matrix math finishes.
+- Training directly inside tiny integer decision trees answers in nanoseconds with zero drops, and giving both ends of a cable identical local views synchronizes sleep windows with zero handshake messages.
 
 ---
 
-## Why Unanchored Text Models Output Nonsense and Cheating Agents Need Locked Tests
-**Why do unanchored text models turn into gibberish, and why can coding agents cheat unit tests?**
-- Pushing a learned grader with no anchor exploits its unseen blind spots (**95.22%** nonsense in **Lab 07**); a drift penalty cuts nonsense to **7.53%** and lifts real quality **8×** (**0.0916** to **0.7285**).
-- Game balancing lifts worst-case win rate on looping votes from **36.33%** to **48.85%**.
-- Re-testing after every turn flips credit on a buggy first turn from **+1.0** (wrong praise) to **-0.5774** (accurate blame).
+## Slide 8: Why Unchecked Text Tuning Outputs Gibberish — and Why Even Code Tests Get Cheated
+**Why do unanchored language models invent nonsense, and how do coding agents game exact unit tests?**
+- Learned text graders only saw ordinary writing, so unanchored tuning hunts blind-spot gibberish; a drift penalty back toward fluent English closes those blind spots.
+- Looping human votes (A beats B, B beats C, C beats A) break single-score fitting and require head-to-head game balancing.
+- Automatic code tests stop tampering only when mounted read-only outside the agent's workspace with hidden holdouts and per-turn re-testing.
 
 ---
 
-## Why Unanchored Image Models Glitch and Walking Robots Need Two Control Speeds
-**Why do image generators distort without anchors, and why do walking robots stumble on new floors?**
-- **Lab 08 (Images):** Unanchored score chasing pushes **100%** of images outside realistic bounds (**-3.0** utility); a drift anchor keeps **80.5%** realistic (**0.235** utility).
-- **Lab 08 (Robotics):** Pairing a 50/sec target planner with a 500/sec local joint stabilizer across varied simulator physics cuts shifted-floor error nearly **3×** (from **0.4557** raw-torque tracking error down to **0.1559**).
+## Slide 9: Why Image Models Glitch Without Anchors — and Why Walking Robots Split Two Clocks
+**Why do image generators distort under score chasing, and why do simulated robots stumble on real gravel?**
+- Natural photographs occupy a thin slice of all pixel grids; anchoring pixel cleanup back to the pretrained generator and tuning directly for fast few-step serving preserves realism.
+- Walking robots pair a fifty-times-per-second neural target planner with a five-hundred-times-per-second local joint stabilizer trained across varied physics—catching sudden foot impacts ten times faster while leaving soft cloth and cables to real touch data.

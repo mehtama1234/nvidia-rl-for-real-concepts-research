@@ -3,100 +3,100 @@
   "num": 3,
   "key": "p3",
   "slug": "03-trust-regions-ppo-and-policy-stability",
-  "short_title": "Safe Step Fences & Early Stop Switches",
-  "lectures": "Lecture 04 · Exercise 1",
+  "short_title": "Why One Oversized Update Ruins Tomorrow's Practice",
+  "lectures": "Safe Step Fences & Policy Stability",
   "glyph": "clip_wall",
   "glyph2": "loop",
   "limit": "boundary_constraint",
   "limit_label": "Hard safety or reality wall",
   "lab_id": "lab03_trust_regions_ppo_and_policy_stability",
   "everyday_words": ["step", "jump", "batch", "fence", "stop"],
-  "sources": "raw-material/auto-ingested/04.txt (pp. 1–29), ex1-ppo-README.md, rlvr-credit-assignment-and-verifier-gaming.md (arXiv:2503.20783, arXiv:2605.05965), labs/lab03",
-  "lab_takeaway": "Uncapped batch reuse jumps 25× too far (0.6911 shift); per-move capping holds shift to 0.0317, and adding an early-stop switch holds maximum shift cleanly at 0.0266."
+  "sources": "raw-material/auto-ingested/04.txt, ex1-ppo-README.md, arXiv:2503.20783, arXiv:2605.05965",
+  "lab_takeaway": "Because an acting learner's own habits collect tomorrow's practice runs, one oversized update breaks future data and locks in collapse; capping per-move odds shifts plus an early-stop switch keeps learning inside the safe zone."
 }
 ---
 
-# Why One Oversized Update Ruins Tomorrow's Practice — and How Step Fences Stop It
+# Why One Bad Update Can Permanently Wreck a System That Collects Its Own Practice
 
-> In trial-and-score learning, the model's current habits collect tomorrow's practice runs. One oversized odds jump breaks tomorrow's data and locks in collapse—so safe training caps per-move odds shifts and halts extra passes the moment overall shift hits a ceiling.
+> When a model learns from a fixed archive of labeled photos, one bad update does no lasting harm—tomorrow's photos are still clean. When a system learns by acting, its own habits collect tomorrow's practice runs. One oversized jump breaks those habits, fills tomorrow's batch with garbage, and locks in collapse unless every update sits inside a strict odds-shift fence.
 
 ## Core Question & Direct Answer
 
-**Why can one too-large update wreck a trial-and-score learner permanently when a fixed-dataset learner simply steps back?**
+**Why can a single too-large update permanently wreck a trial-and-score learner when a fixed-dataset learner simply steps back and recovers?**
 
-When you train on a fixed library of labeled photos, a bad update does not harm the library—the next batch is still clean, so the model recovers. In trial-and-score learning, the model's own current habits collect tomorrow's practice runs. One oversized jump sends the model into broken habits that collect useless garbage runs, locking in failure. Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone.
+In fixed-dataset learning, the training archive never changes when the model makes a bad weight update; the next batch is just as clean as the last one. In trial-and-score learning, the model's current habits generate tomorrow's training data. One reckless jump turns its behavior into nonsense, which immediately fills the next practice batch with useless failures that prevent recovery. Measuring step size by how much actual choice probabilities move—and pairing a per-move ratio cap with an early-stop switch—keeps every update inside the zone where the batch's scores remain valid.
 
 ## Underlying Mechanism
 
-A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw internal-number steps does not protect the learner. Safe updates instead measure the odds shift between the old habits that collected the batch and the updated habits. In Lab 03, reusing one batch with no cap jumps 25× too far (shift 0.6911) and breaks; capping each move's odds ratio helps (0.0317), and adding an early-stop switch holds the shift cleanly inside 0.0266.
+Capping raw changes to internal model numbers does not protect behavior, because internal weights map nonlinearly to output choices: a tiny numerical tweak can swing an action's odds from ninety percent down to ten percent overnight. Safe training therefore measures distance directly in action-probability space—comparing updated choice odds against the older odds that actually collected the batch. Flattening extra reward once a move's odds shift past a modest ceiling removes the incentive to overshoot, while an early-stop switch halts extra passes over the same batch the moment overall probability drift reaches its limit.
 
-**Exact condition that breaks it:** A per-move ceiling alone does not guarantee safety across multiple passes over the same batch: individual moves stop getting pushed, yet uncapped moves keep pulling overall choice odds outward unless a total-shift stop switch halts the pass.
+**Exact condition that breaks it:** A per-move ceiling by itself is not airtight across multiple update passes on one batch. Even after some actions hit the cap, the remaining uncapped actions continue pulling overall choice odds outward unless a batch-wide drift stop switch halts the loop.
 
 ## Why It Is a Problem & Why It Is Hard
 
-- **Why it is a problem:** Reusing collected practice runs for several update passes saves costly simulation time, yet pushing too far on old runs makes the update math invalid and collapses performance mid-training.
-- **Why it is hard:** Computing an exact full-model probability fence on a giant model is too slow, while cheap per-move ceilings can still drift, stall rare good ideas, or erase choice variety.
+- **Why it is a problem:** Collecting fresh real-world or simulated runs is expensive, so teams reuse each practice batch for multiple update passes—yet pushing too far on stale runs breaks the math and collapses performance mid-training.
+- **Why it is hard:** Enforcing an exact whole-model probability constraint on giant networks is computationally prohibitive, while cheap per-move ceilings can still drift across passes, suppress rare creative moves, or collapse choice variety into one rigid habit.
 
 ## Five-Why Chain
 
-1. Why 1 — Why can one bad update ruin an entire training run? Because the damaged learner immediately generates broken practice runs for the next round.
-2. Why 2 — Why is capping raw internal weight steps not enough? Because internal numbers map nonlinearly to actions: a tiny tweak can cause a massive jump in action odds.
-3. Why 3 — Why cap the new-to-old action odds ratio instead of solving an exact full-model constraint? Because capping the ratio runs at standard training speed while removing the payoff for pushing any action too far.
-4. Why 4 — Why can a per-move ratio cap alone still drift past the safe limit across several passes? Because even after some actions hit the cap, the remaining uncapped actions keep shifting overall choice odds.
-5. Why 5 — What deep limit governs this? Hard safety or reality wall: a batch of practice runs is only mathematically valid near the choice odds that collected it; crossing that boundary breaks the update.
+1. Why 1 — Why can a single bad update derail an entire trial-and-score training run? Because the damaged learner immediately generates broken practice runs for the very next training round.
+2. Why 2 — Why is shrinking the raw weight learning rate not enough to guarantee small behavioral changes? Because internal parameters map nonlinearly to choices, so a tiny weight tweak can trigger a huge jump in action odds.
+3. Why 3 — Why cap each move's new-to-old odds ratio instead of solving an exact full-model constraint? Because ratio capping runs at standard training speed while removing the incentive to push any single action too far on one batch.
+4. Why 4 — Why can a per-move cap alone still drift outside the safe zone across repeated passes? Because uncapped actions keep shifting overall probability mass outward until total drift exceeds the safe neighborhood.
+5. Why 5 — What deep limit governs this? Hard safety or reality wall: a batch of practice runs is only mathematically valid near the choice odds that collected it; crossing that fence breaks the update.
 
 ## Why the Fix Works
 
-Capping each move's probability ratio removes the incentive to overshoot on a single batch, and halting extra passes the moment measured overall odds shift crosses a fixed limit (0.0266 in Lab 03) keeps tomorrow's data collection healthy.
+Capping each action's odds ratio eliminates the reward for overshooting on old data, and halting extra passes the moment measured batch-wide probability shift hits a ceiling preserves clean future data collection without sacrificing training speed.
 
 ## Three Views (Universities, Frontier Labs, Live Systems)
 
-- **Universities:** Optimization theory shows that keeping new choice odds close to the data-collecting odds guarantees steady improvement bounds. 2025–2026 studies also show that symmetric caps and careless length division can unfairly favor short wrong answers or starve rare creative moves.
-- **Frontier Labs:** Modern language and image training recipes widen the upper ratio cap slightly so rare good ideas can still grow, while keeping strict shift monitoring active on every pass.
-- **Live Systems:** Capped probability updates power both parallel robotics simulators and language-model tuning, yet live training jobs must watch three meters continuously: measured overall odds shift, how many moves hit the cap, and how old worker batches are.
-- **Gap Diagnosis:** Many teams assume setting one step-cap limit guarantees safety, overlooking that multiple passes and slow background workers quietly push overall shift past the safe limit unless an early-stop switch catches it.
+- **Universities:** Optimization theory shows that staying inside a narrow probability neighborhood of the data-collecting habits guarantees steady improvement bounds, while recent studies show symmetric caps and careless length normalization can unfairly favor short wrong answers or starve rare good discoveries.
+- **Frontier Labs:** Modern language and image training stacks slightly widen the upper odds cap so rare high-value moves can still grow, while keeping continuous batch-wide drift alarms active on every pass.
+- **Live Systems:** Ratio-capped updates anchor both parallel robotics simulators and large language-model tuning, yet healthy live runs constantly monitor three gauges: overall probability shift, the share of moves hitting the cap, and how stale worker batches have become.
+- **Gap Diagnosis:** Many teams treat a single ratio-cap setting as a fire-and-forget safety guarantee, missing how multiple batch passes and lagging background workers quietly push total drift past the safe boundary unless an early-stop switch catches it.
 
 ## Where It Stops & Disproof Check
 
-- **Where it stops:** If the fence is set too tight, a weak starting model cannot move fast enough to discover better habits; if set too loose, odds shift spikes and variety collapses into one rigid habit.
-- **Disproof check:** If reusing a practice batch for many uncapped updates never caused probability-shift spikes or score collapse, step fences and early-stop switches would be unnecessary.
+- **Where it stops:** Setting the step fence too tight stalls a weak starting model from escaping bad initial habits; setting it too loose lets probability shift spike and collapses diverse exploration into one brittle habit.
+- **Disproof check:** If reusing one practice batch for many uncapped updates never caused sudden probability-shift spikes or training collapse, step fences and early-stop switches would be unnecessary.
 
 ## Related Deep-Dive Concepts
 
 ### Why One Oversized Update Ruins Tomorrow's Practice Data [ppo-trust-region | u2 | 3]
 
 - **Limit:** Hard safety or reality wall
-- **Plain answer:** When a program learns from a fixed library of labeled photos, one bad update does no lasting harm because the photo library stays clean. When a program learns by acting, its own current habits collect tomorrow's practice runs. One huge jump breaks its habits, fills tomorrow's practice batch with garbage, and locks in collapse—so safe updates cap how much choice odds can move on any batch.
-- **Mechanism:** Measuring update size by how much internal model numbers change is unreliable because a tiny tweak to those numbers can swing a choice's odds from 90% down to 10%. Safe training instead tracks how much the actual choice probabilities shift between the old habits that collected the batch and the updated habits. Capping each move's odds change and stopping extra passes the moment overall shift crosses a fixed limit keeps tomorrow's practice healthy.
-- **What changed:** Limited updates by actual shift in choice probabilities instead of raw changes to internal model numbers, and added an early-stop switch.
-- **Why it helps:** Keeping updated habits close to the habits that collected the batch prevents broken runs from poisoning the next round of training.
-- **Why it matters:** Because the learner generates its own future data, leaving the safe update zone invalidates the math and causes irreversible collapse.
-- **Common mistake:** Thinking a small raw learning rate guarantees a small shift in behavior, or that per-move capping alone prevents drift across many passes.
-- **Worked numbers:** In Lab 03, reusing a batch with no cap jumps 25× too far (shift 0.6911). Per-move capping holds shift to 0.0317, and adding an early-stop switch holds it cleanly at 0.0266.
-- **Where it stops:** Setting the safety limit too tight slows down learning when starting habits are weak; setting it too loose lets choice variety collapse into one rigid habit.
+- **Plain answer:** A model trained on a fixed library of photos shrugs off one bad update because the photo library stays clean. A model trained by acting collects tomorrow's practice runs with today's habits—so one reckless jump fills tomorrow's batch with broken runs and locks in failure unless updates are fenced by actual odds shift.
+- **Mechanism:** Raw weight distance is a poor guide to behavior because tiny internal tweaks can flip choice probabilities dramatically. Safe updates compare updated choice odds directly against the habits that gathered the batch, flatten extra credit once an action shifts past a set ratio cap, and stop extra passes over the batch as soon as total probability drift hits a safety ceiling.
+- **What changed:** Measured step size by real shift in choice probabilities instead of raw internal weight movement, and added a batch-wide early-stop switch.
+- **Why it helps:** Holding updated habits near the habits that gathered the batch stops broken practice runs from poisoning the next round.
+- **Why it matters:** Because an acting learner authors its own future training data, leaving the safe update neighborhood breaks the math and causes irreversible collapse.
+- **Common mistake:** Assuming a tiny learning rate guarantees a tiny behavior shift, or believing per-move capping alone blocks drift across repeated passes.
+- **Worked numbers:** Uncapped reuse of one practice batch routinely jumps more than an order of magnitude farther than safe limits allow, whereas per-move capping paired with an early-stop switch holds probability shift tightly inside the safe fence.
+- **Where it stops:** An overly tight fence makes weak starting habits crawl; an overly loose fence invites sudden collapse into one rigid behavior.
 
 #### Steps
 
-1. Collect a batch of practice runs using the current habits.
-2. Compute an update to favor moves that beat expectations.
-3. Measure the ratio between each move's new odds and old odds on that batch.
-4. Flatten extra payoff once a move's odds shift past the allowed ceiling (for example, ±20%).
-5. Check overall probability shift across the whole batch after each pass; stop early if shift hits the safety limit.
+1. Gather a batch of practice runs using the learner's current habits.
+2. Score which moves beat expectations for their starting spots.
+3. Compare each move's updated choice odds against the older odds that gathered the batch.
+4. Flatten extra update credit once any move's odds shift reaches the allowed ceiling.
+5. Measure overall probability drift across the batch after each pass and halt early if drift reaches the limit.
 
 #### Deep Why-Questions
 
-- **Q:** Why is an oversized update far more dangerous in trial-and-score learning than in labeled photo learning?
-  - **Direct:** Because a labeled dataset stays fixed after a bad step, whereas a broken acting system immediately collects broken future training data.
-  - **Mistake:** Assuming the next training round will automatically undo a bad step.
-- **Q:** Why does capping raw weight changes fail to keep behavior steady?
-  - **Direct:** Because small changes to internal weights can produce sudden, massive swings in the output choice odds.
-  - **Mistake:** Assuming weight distance equals behavior distance.
-- **Q:** Why is an early-stop switch still needed even when each individual move is capped?
-  - **Direct:** Moves that have not yet hit the cap keep pulling the overall odds outward across repeated passes until total shift crosses the safe limit.
-  - **Mistake:** Assuming a per-move cap automatically caps total drift.
-- **Q:** What happens if you reuse one practice batch for too many passes?
-  - **Direct:** The new habits drift far away from the old habits that collected the batch, making the batch's scores invalid for the new habits.
-  - **Mistake:** Thinking more passes over old practice runs always squeeze out more learning.
+- **Q:** Why is one oversized update far more destructive in trial-and-score learning than in labeled photo classification?
+  - **Direct:** Because a fixed photo archive stays untouched after a bad step, whereas a damaged acting system immediately gathers broken future practice runs.
+  - **Mistake:** Expecting the next training round to automatically wash out a bad update.
+- **Q:** Why does capping raw weight changes fail to keep behavior smooth?
+  - **Direct:** Because output odds respond nonlinearly to internal weights: a tiny weight step can trigger an abrupt jump in action probabilities.
+  - **Mistake:** Assuming weight distance equals behavioral distance.
+- **Q:** Why is an early-stop switch still needed when every individual action already has a ratio cap?
+  - **Direct:** Actions that have not yet hit the cap keep shifting overall choice probabilities across extra passes until batch-wide drift crosses the safe wall.
+  - **Mistake:** Assuming a per-move cap automatically caps overall drift.
+- **Q:** What goes wrong when you squeeze too many update passes out of one practice batch?
+  - **Direct:** The updated habits drift far from the old habits that collected those runs, turning the batch's scores into misleading guidance for the new habits.
+  - **Mistake:** Thinking more passes over old practice runs always extract more useful learning.
 
 ## Technical Terms Reference
 

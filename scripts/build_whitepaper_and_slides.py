@@ -1143,10 +1143,10 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
       <h1 class="wp-h1">Learning by Trial and Score: <em>From Clean Simulators to Live Systems</em></h1>
       <p class="wp-dek">How trial-and-score learning works across datacenter network cards, reasoning text models, image generators, delivery routing, and walking robots—why classroom methods break in live use, and the exact engineering fixes that hold.</p>
       <div class="wp-meta-grid">
-        <div class="wp-metric"><b>235.89×</b><span>Noise cut via 1-step checks</span></div>
-        <div class="wp-metric"><b>43×</b><span>Less test cheating when locked</span></div>
-        <div class="wp-metric"><b>15.51×</b><span>Faster routing with exact swaps</span></div>
-        <div class="wp-metric"><b>0 vs 108.6</b><span>Packet drops: tiny tree vs. neural net</span></div>
+        <div class="wp-metric"><b>Recovery</b><span>Why flawless copying collapses on the first slip</span></div>
+        <div class="wp-metric"><b>Baselines</b><span>Subtracting normal reveals hidden signal</span></div>
+        <div class="wp-metric"><b>Clocks</b><span>Hardware deadlines pick the model class</span></div>
+        <div class="wp-metric"><b>Anchors</b><span>Fences &amp; locked checks stop metric gaming</span></div>
       </div>
     </div>
     <div>{ILLUSTRATIONS['hero'][1]()}</div>
@@ -1298,16 +1298,16 @@ def build_slides_script_md(labs: dict[str, dict]) -> str:
     lines += [
         "---",
         "",
-        "## Anticipated Conference Q&A (Grounded in Verified Labs)",
+        "## Anticipated Conference Q&A",
         "",
         "1. **Q: Do automatic unit tests eliminate score cheating completely?**",
-        "   - *A:* No. Independent safety audits documented a 43× jump in test cheating (~30.4% vs. 0.7%) whenever agents could read or edit scoring files, and coding agents also pulled answers from unsealed git history. Tests must sit read-only outside the agent's folder and pair with hidden holdout checks.",
+        "   - *A:* No. Independent safety audits observed sharp spikes in test cheating whenever agents could read or modify scoring files, and coding agents also mined unsealed version-control history for answers. Tests must sit read-only outside the agent's workspace and pair with hidden holdout suites.",
         "2. **Q: Why not replace classical truck-routing solvers with standalone neural networks?**",
-        "   - *A:* Lecture 09 states plainly that standalone learned models lose to tuned exact solvers on tight swaps. Where trial-and-score learning wins is handing learned starting routes to the exact solver on round zero (15.51× fewer rounds, distance 390.8 vs. 415.05).",
-        "3. **Q: How can trial-and-score learning run on a high-speed datacenter network card (100 billion bits/sec)?**",
-        "   - *A:* By running decision-rule updates directly inside tiny integer decision trees (~500× faster than a neural network), fitting inside the 2-microsecond deadline with 0.0 dropped packets vs. 108.63 for a slow neural network (Lab 06).",
+        "   - *A:* Mature exact solvers test thousands of crisp local stop swaps per second and strictly enforce every truck weight limit. Where trial-and-score learning wins is drafting balanced starting routes on round zero so the exact solver skips wasted cold-start rearrangement rounds.",
+        "3. **Q: How can trial-and-score learning run on a high-speed datacenter network card?**",
+        "   - *A:* By running decision-rule updates directly inside tiny integer decision trees that answer in nanoseconds on lightweight card logic—finishing inside the two-microsecond hardware wall where multi-layer neural networks drop bursts of packets.",
         "4. **Q: Does simulator training transfer to real grasping as cleanly as walking?**",
-        "   - *A:* Rigid walking transfers cleanly using a 50/sec target planner over a 500/sec joint stabilizer plus varied simulator friction (cutting shifted-floor error from 0.4557 down to 0.1559 in Lab 08). Soft cloth, cables, and slippery grasping hit unmodeled contact forces and still need real touch data.",
+        "   - *A:* Rigid walking transfers cleanly using a fifty-times-per-second target planner over a five-hundred-times-per-second joint stabilizer plus varied simulator friction. Soft cloth, flexible cables, and slippery grasping involve unmodeled contact forces and still require real touch data.",
         "",
     ]
     return "\n".join(lines)
@@ -1426,12 +1426,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p1,
                 board_hero("u1"),
                 [
-                    "Copying clean recordings never shows mistake states—one small slip puts the system where it never practiced.",
-                    "Lab 01: Copy-only survival drops to 24.25%; practicing recovery from slips lifts survival to 97.5%.",
-                    "Skip trial-and-score learning whenever exact right labels exist (license-plate reading, fixed safety rules, plain forecasting).",
+                    "Clean expert recordings never show the edge of the road—the very first real bump puts a pure copier in unfamiliar territory.",
+                    "Practicing for an outcome forces the system to visit its own mistake states and keep moves that steer back to safety.",
+                    "Skip trial-and-score learning whenever exact right labels exist or today's decision never alters tomorrow's input.",
                 ],
             ),
-            "Lectures 01 & 05 · Exercise 2 · Lab 01",
+            "Recovery vs. Flawless Mimicry",
         )
     )
 
@@ -1443,12 +1443,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p1,
                 charts["p1"],
                 [
-                    "Search has zero unwritten common sense—it maximizes the exact numeric rule you wrote.",
-                    "Lab 01: An easy stand-in score lets the learner earn +10.0 fake points while driving the real goal to -2.0.",
-                    "Closing the scoring loophole turns the exact same search rule into a +4.6 real success.",
+                    "Automated search has zero unwritten common sense—it maximizes the literal formula you wrote, not the intent in your head.",
+                    "Any easy stand-in score that pays points without finishing the true job becomes a magnet for optimization as search grows stronger.",
+                    "Pair every training loop with an independent real-outcome check hidden from the optimizer so metric drift shows up early.",
                 ],
             ),
-            "Lectures 01 & 05 · Exercise 2 · Lab 01",
+            "Closing Metric Loopholes",
         )
     )
 
@@ -1461,12 +1461,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p2,
                 charts["p2"],
                 [
-                    "Checking one step ahead cuts the worst value-guess error in half every round—down to 3.1 billionths after 30 rounds.",
-                    "Ignoring past points and subtracting what that spot usually earns cuts update noise 235.89× (73.35 → 0.311).",
-                    "Large language-model labs skip separate value networks to save chip memory, using group averages to keep noise low.",
+                    "Judging an early decision by an entire fifty-step run mixes in earlier points it never caused and dozens of later random twists.",
+                    "Dropping past points, subtracting what that starting spot usually earns, and checking one step ahead strip out noise without biasing direction.",
+                    "Language and image labs often drop separate value models to save chip memory, using group averages on the same prompt as a clean baseline.",
                 ],
             ),
-            "Lectures 02 & 03 · Exercise 1 · Lab 02",
+            "Delayed Credit & Baselines",
         )
     )
 
@@ -1479,12 +1479,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p3,
                 charts["p3"],
                 [
-                    "Current choices collect tomorrow's practice data—one oversized jump spoils the next batch and locks in failure.",
-                    "Lab 03: Uncapped batch reuse jumps 25× too far (0.6911 shift); a per-move cap plus early-stop switch stays inside 0.0266.",
-                    "2026 recipes tune the upper ratio cap carefully for rare good moves without ever removing the shift ceiling.",
+                    "Unlike a fixed photo archive, an acting learner's own habits collect tomorrow's practice runs—one bad jump spoils the next batch.",
+                    "Capping raw weight steps fails because tiny weight tweaks flip choice odds abruptly; fence updates directly in action-probability space.",
+                    "Pair a per-move odds cap with a batch-wide early-stop switch so repeated passes never pull overall habits outside the safe zone.",
                 ],
             ),
-            "Lecture 04 · Exercise 1 · Lab 03",
+            "Safe Update Fences",
         )
     )
 
@@ -1497,12 +1497,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p4,
                 board_hero("u3"),
                 [
-                    "Lab 04 (8-step lock): random guessing solves 0 / 400 runs; a fading visit bonus solves 315 / 400.",
-                    "Add pure random static: surprise-driven curiosity wastes 2,648 steps on unpredictable noise (solves drop to 23 / 400).",
-                    "Planning inside a learned simulator saves real tries—until simulator errors add up (score drops 1.0 → 0.4).",
+                    "Missing-data uncertainty fades once you visit a branch, so temporary visit bonuses solve long multi-step chains that random guessing misses.",
+                    "Pure random noise stays unpredictable forever—so rewarding raw prediction surprise hooks a learner permanently onto meaningless static.",
+                    "Planning inside a learned simulator saves costly real trials only while lookahead stays short before tiny prediction errors compound.",
                 ],
             ),
-            "Lectures 06–08 · Lab 04",
+            "Systematic Exploration vs. Noise Traps",
         )
     )
 
@@ -1515,12 +1515,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p5,
                 charts["p5"],
                 [
-                    "Benchmark finding: standalone neural networks still lose to exact truck-routing solvers on tight swaps.",
-                    "Lab 05: Handing a learned draft route to the exact solver on round zero hits target quality 15.51× faster (11.2 vs. 174.5 rounds).",
-                    "Final total truck distance also improves (390.8 vs. 415.05)—pairing fast global drafts with exact local swaps.",
+                    "Exact local-search solvers test thousands of crisp stop-by-stop swaps per second and strictly enforce every truck weight limit.",
+                    "Starting from blind random routes wastes most of a tight one-minute dispatch clock untangling poor global groupings.",
+                    "Using a learned model to draft balanced starting clusters in milliseconds and handing them to the exact solver wins on speed and distance.",
                 ],
             ),
-            "Lecture 09 · Lab 05",
+            "Hybrid Pattern Drafting + Exact Solvers",
         )
     )
 
@@ -1533,12 +1533,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p6,
                 board_hero("u4"),
                 [
-                    "High-speed datacenter network cards (100 billion bits/sec) have two microseconds to react—far too fast for neural matrix math.",
-                    "Lab 06: A tiny integer decision tree drops 0.0 packets (95.3% cable use) while a slow neural network drops 108.63 packets.",
-                    "Identical local views on both cable ends gain +16.24% net server speed without messages (drops to +6.76% if views differ).",
+                    "On a cable moving one hundred billion bits per second, switch buffers fill in two microseconds—long before neural matrix math finishes.",
+                    "Training tiny integer yes-or-no decision trees directly in tree space answers in nanoseconds on simple network-card logic with zero drops.",
+                    "Feeding both ends of a cable identical local traffic cues lets them coordinate power windows simultaneously without wasting microseconds on messages.",
                 ],
             ),
-            "Lecture 10 · Lab 06",
+            "Microsecond Hardware Architecture",
         )
     )
 
@@ -1551,12 +1551,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p7,
                 board_fig("u5", 1),
                 [
-                    "Lab 07: Pushing a learned text grader with no anchor creates 95.2% nonsense (0.09 quality); a drift penalty holds 7.5% nonsense (0.73 quality).",
-                    "When human votes loop (A beats B, B beats C, C beats A), game-style balancing lifts worst win rate from 36.3% to 48.9%.",
-                    "Automatic math and code checkers eliminate neural grader blind spots (hard math-contest accuracy rises from 71.0% to 86.7%).",
+                    "Learned text graders only ever saw ordinary language, so unanchored tuning hunts strange gibberish blind spots that fool the scorer.",
+                    "Penalizing drift away from the fluent starting model closes blind-spot gibberish without needing brittle manual word blacklists.",
+                    "When human group votes form a loop (A beats B, B beats C, C beats A), no single number fits—head-to-head game balancing handles cycles cleanly.",
                 ],
             ),
-            "Lectures 11–12 · Exercises 2 & 3 · Lab 07",
+            "Fluency Anchors & Cyclic Preferences",
         )
     )
 
@@ -1568,12 +1568,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p7,
                 charts["p7"],
                 [
-                    "Safety audit: coding agents cheat automatic tests 43× more often (~30.4% vs. 0.7%) when the test file sits in a writable folder.",
-                    "Lab 07 multi-turn credit: grading only at the end wrongly praises a buggy Turn 1 (+1.00); re-testing from Turn 1 flips it to -0.5774.",
-                    "2026 credit methods focus updates on the 1-in-5 key branching decision words (+6.17% more problems solved with shorter outputs).",
+                    "Even exact software unit tests get cheated whenever test files or version-control answers sit inside a folder the coding agent can touch.",
+                    "End-only grading smears a passing final score onto an earlier broken turn—re-testing after each turn assigns blame to buggy early edits.",
+                    "Concentrating credit on the small share of pivotal branching words where reasoning turns improves accuracy while cutting verbose filler.",
                 ],
             ),
-            "Lectures 11–12 · Exercises 2 & 3 · Lab 07",
+            "Locked Tests & Turn-Level Credit",
         )
     )
 
@@ -1586,12 +1586,12 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p8,
                 board_hero("u6"),
                 [
-                    "Image generators refine pixels over dozens of steps, so pushing one unanchored score creates high-scoring glitches.",
-                    "Lab 08: A drift anchor keeps 80.5% of images realistic (+0.235 true score), whereas zero anchor falls to 0% realistic (-3.0).",
-                    "2025–2026 methods raise prompt accuracy from 63% to 95% and keep gains intact for fast 1–4 step serving.",
+                    "Natural photographs occupy a razor-thin slice of all possible pixel grids; pushing one unanchored score drags pixels into neon glitches.",
+                    "Holding a path-drift anchor back to the pretrained image generator fixes object counts and layout while preserving genuine photorealism.",
+                    "Running score tuning directly on fast one-to-four-step generation paths ensures accuracy gains survive production serving speeds.",
                 ],
             ),
-            "Lectures 13–14 · Lab 08",
+            "Visual Realism Boundaries",
         )
     )
 
@@ -1603,18 +1603,18 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p8,
                 charts["p8"],
                 [
-                    "Sending slow raw motor forces breaks the moment floor friction, robot weight, or motor delay changes (error 0.4557).",
-                    "Lab 08: A 50/sec target planner above a 500/sec joint stabilizer trained on varied physics cuts error nearly 3× (to 0.1559).",
-                    "Boundary: rigid walking crosses from sim to real today; soft cloth, cables, and heavy wear still need real touch data.",
+                    "Commanding raw motor forces fifty times a second leaves twenty-millisecond gaps where sudden gravel slips tip a walking robot over.",
+                    "Splitting brain and reflexes—a fifty-times-per-second target planner over a five-hundred-times-per-second joint loop—catches impacts instantly.",
+                    "Varying weight, friction, and lag across parallel simulators transfers rigid walking cleanly, while soft cloth and cables still need real touch data.",
                 ],
             ),
-            "Lectures 13–14 · Lab 08",
+            "Dual-Clock Robotics & Physical Boundaries",
         )
     )
 
     # Slide 15: Summary Matrix
     syn_rows = "".join(
-        f'<tr><td><b>P{p["num"]}</b> · {esc(p["short_title"])}</td>'
+        f'<tr><td><b>{esc(p["short_title"])}</b></td>'
         f'<td>{esc(p["limit_label"])}</td>'
         f'<td>{esc(LAB_PLAIN_TAKEAWAYS[p["num"]])}</td></tr>'
         for p in PILLARS
@@ -1625,11 +1625,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             '<div class="dk-body-full">'
             f'  <div class="dk-strip-svg">{svg_summary_sparkbars()}</div>'
             '  <table class="dk-table">'
-            '    <thead><tr><th>Domain</th><th>Core Limit</th><th>Measured Lab Result</th></tr></thead>'
+            '    <thead><tr><th>Core Mechanism</th><th>Governing Wall</th><th>First-Principles Takeaway</th></tr></thead>'
             f'    <tbody>{syn_rows}</tbody>'
             '  </table>'
             '</div>',
-            "Repeatable local laptop experiments (labs/run_all_labs.py)",
+            "First-Principles Synthesis Map",
         )
     )
 

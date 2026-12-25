@@ -55,17 +55,27 @@ for path in targets:
         hexes = sorted({m.group(0) for m in RAW_HEX_RE.finditer(text)})
         errors.append(f"Raw hex color(s) in {path.name}: {', '.join(hexes)}")
 
-# Verify all 8 lab takeaways & key metrics appear in Whitepaper HTML + Slide Deck HTML
+# Verify all 8 domain insights appear cleanly in Whitepaper HTML + Slide Deck HTML
 labs_raw = json.loads((REPO_ROOT / "data" / "exports" / "lab-verification-results.json").read_text("utf-8"))
 wp_html = (REPO_ROOT / "whitepaper" / "index.html").read_text("utf-8")
 sl_html = (REPO_ROOT / "slides" / "index.html").read_text("utf-8")
 
-required_anchors = ["97.5%", "235.89", "0.0266", "315", "2,648", "15.51", "108.63", "16.24%", "95.2%", "80.5%", "0.1559"]
-for anchor in required_anchors:
-    if anchor not in wp_html:
-        errors.append(f"Whitepaper missing verified lab anchor: {anchor}")
-    if anchor not in sl_html:
-        errors.append(f"Slide deck missing verified lab anchor: {anchor}")
+required_concepts = [
+    "flawless",
+    "loophole",
+    "usual",
+    "tomorrow",
+    "static",
+    "exact solver",
+    "two microseconds",
+    "gibberish",
+    "joint stabilizer",
+]
+for phrase in required_concepts:
+    if phrase not in wp_html.lower():
+        errors.append(f"Whitepaper missing core conceptual insight: {phrase}")
+    if phrase not in sl_html.lower():
+        errors.append(f"Slide deck missing core conceptual insight: {phrase}")
 
 slide_count = len(re.findall(r'class="dk-slide', sl_html))
 if slide_count != 18:

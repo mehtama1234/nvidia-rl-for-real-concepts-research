@@ -1,154 +1,93 @@
 # nvidia-rl-for-real-concepts-research — How do you discover a rare winning path when real trials are too costly to guess blindly?
 
-# Why Random Guessing Misses Long Chains — and Why Raw Surprise Gets Trapped by Noise
+# Deep Survey 04: Model-Based RL, Planning, and Deep Exploration
 
-## Summary
-Needing eight right moves in a row makes random guessing fail exponentially (0/400 solves). Adding a visit bonus that shrinks with tries solves 315/400—whereas rewarding raw prediction error traps the learner for 2,648 steps on pure random static that can never be predicted.
-
-## 1. Core Question & Direct Answer
-**Why does random guessing fail every time on an eight-step sequence, and why does rewarding surprise trap the learner at random noise?**
-
-When a payoff only appears after eight exact right choices in a row, picking randomly at each step multiplies the odds down toward zero (0 solves out of 400 in Lab 04). Giving rarely tried paths a hopeful visit bonus that shrinks as you collect tries forces systematic search down untouched branches (315 solves out of 400). Warning: if instead you reward whatever the learner fails to predict, pure random noise (like flickering screen static) stays unpredictable forever and traps the learner (2,648 wasted steps, solves crash to 23).
-
-## 2. Underlying Mechanism
-Two completely different kinds of unknowns exist. Missing-data uncertainty shrinks every time you visit a path—so adding a fading visit bonus guarantees you test every promising branch without getting stuck. Pure background randomness never shrinks no matter how many times you watch it—so rewarding raw prediction error creates an infinite false bonus. Likewise, planning ahead inside a learned simulator saves real tries only while the simulator is accurate; planning too far inside a slightly wrong simulator exploits its errors (return drops from 1.0 to 0.4 in Lab 04).
-
-**Exact condition that breaks it:** In large continuous or visual spaces, no exact state ever repeats, so visit counts must be estimated by matching a fixed unchanging target function—which still struggles if unrelated random clutter fills the input.
-
-## 3. Why It Is a Problem & Why It Is Hard
-- **Why it is a problem:** Hard real jobs—multi-step math proofs, long software tool chains, multi-part robot assembly—give zero score until an entire sequence succeeds, leaving random guessing completely blind.
-- **Why it is hard:** Real settings mix genuine untested paths with unpredictable background noise, while learned simulators accumulate small prediction errors on every imagined step forward.
-
-## 4. Cause-and-Effect Chain
-1. Why 1 — Why does occasional random guessing solve 0 out of 400 runs on an 8-step lock? Because needing eight consecutive right moves under random slips cuts the chance of reaching the end exponentially.
-1. Why 2 — Why does a fading visit bonus solve 315 out of 400 runs? Because raising the score of untried branches makes the learner follow one whole untested path to its end instead of flipping coins halfway.
-1. Why 3 — Why does adding a random flickering screen crash surprise-driven curiosity from 315 down to 23 solves (wasting 2,648 steps)? Because true random static can never be predicted, so surprise error never drops to zero.
-1. Why 4 — Why does learning a simulator not remove all exploration error? Because planning many steps ahead inside an inaccurate simulator finds fake high-scoring shortcuts that fail in reality (1.0 drops to 0.4).
-1. Why 5 — What deep limit binds both? Unseen paths: wherever you lack real data, both value estimates and learned simulators are guessing in the dark.
-
-## 5. Why the Fix Works
-Visit-based bonuses and fixed-target prediction error shrink to zero once a path is known, separating untested paths from pure random noise; short-horizon planning inside accurate learned simulators saves expensive real-world tries.
-
-## 6. Research, Lab & Production Views (2026)
-- **Universities:** Recent offline learning research filters out spurious correlations in context encoders so learners distinguish genuine world changes from quirks of whichever old controller collected the data.
-- **Frontier Labs:** Modern tree-search world models combine learned simulators with structured lookahead across both discrete choices and smooth motor control, beating older simulator methods on 50 of 66 data-limited benchmarks.
-- **Live Systems:** Learned-simulator tree search pays off when live trials are expensive or slow, yet its per-step thinking time often forces teams to copy the slow planner's best habits into a fast direct controller before live use.
-- **Gap Between Papers and Real Use:** Lab benchmarks usually run clean, unchanging physics with generous thinking time per step. Live settings contain shifting conditions, unrelated background noise, and strict response clocks.
-
-## 7. Measured Lab Results
-> Fading visit bonuses cut wasted tries from 157.9 down to 45.1 and solve 315/400 eight-step locks (versus 0/400 random); random screen static hijacks raw surprise for 2,648 steps (solves drop to 23).
-
-| Measured Quantity | Value |
-|---|---|
-| Wasted tries using a fading uncertainty bonus | `45.13` |
-| Wasted tries using 10% random guesses | `157.92` |
-| Wasted tries using pure random guessing | `976.47` |
-| 8-step lock solves (out of 400) with random guesses | `0` |
-| 8-step lock solves (out of 400) with fading visit bonus | `315` |
-| 8-step lock solves (out of 400) when random static distracts curiosity | `23` |
-| Steps wasted staring at random screen static | `2648` |
-| Final score when planning inside an accurate simulator | `1.0` |
-| Final score when planning inside a slightly wrong simulator | `0.4` |
-
-## 8. Related Concepts & Self-Check Questions
-### Why Planning Inside a Learned Simulator Works Only Until Small Errors Add Up
-If real-world tries are slow or costly, a learner can build a rough simulator of how the world reacts and test plans inside it first. Short lookaheads save many real tries—yet every imagined step adds a tiny simulator error, and planning too far ahead finds fake shortcuts inside the simulator's mistakes.
-
-- **Mechanism:** A learned simulator predicts the next situation and score from the current situation and move. On situations well covered by real data, those predictions are accurate, so testing 2 to 5 moves ahead finds better choices without real-world cost. On rarely visited situations, the simulator guesses; strong search inside the simulator immediately favors spots where the simulator accidentally predicts an overly high score.
-- **Worked numbers:** In Lab 04, planning inside an accurate simulator earns a full 1.0 score, while planning inside a slightly biased simulator drops real-world return from 1.0 down to 0.4.
-- **Common mistake:** Assuming longer imagined lookaheads inside a learned simulator always produce better real-world plans.
-- **Where it stops working:** Fails whenever real-world rules shift over time or when strict response deadlines leave no time for multi-step tree search.
-
-### Why Random Guessing Misses Long Chains — and Why Pure Surprise Gets Trapped by Noise
-If a reward only appears after eight exact right choices in a row, picking randomly at each step almost never reaches the end. Adding a fading visit bonus to rarely tried branches solves the chain cleanly—yet rewarding raw surprise traps the learner staring forever at unpredictable random static.
-
-- **Mechanism:** There are two completely different kinds of unknowns. An untested branch becomes known once you visit it, so a visit bonus shrinks to zero after enough tries and moves the learner on to the next branch. Pure random noise (like screen static) stays unpredictable forever, so any system rewarded for prediction error stays stuck watching static instead of solving the task.
-- **Worked numbers:** In Lab 04 (8-step lock, 400 runs), random guessing solves 0/400, fading visit bonuses solve 315/400, and surprise curiosity with random static wastes 2,648 steps and drops to 23/400.
-- **Common mistake:** Thinking any bonus for 'surprise' automatically creates smart exploration.
-- **Where it stops working:** In huge settings where exact situations never repeat, estimating visit counts still requires filtering out unrelated background motion.
-
-### Why Being Hopeful About Barely Tried Choices Beats Both Greedy Picking and Random Guessing
-If you always pick whichever option has the highest average so far, one unlucky early try can make you abandon the true best option forever. Adding a temporary uncertainty bonus to rarely tried options—and shrinking that bonus as you gather more tries—finds the best option quickly while wasting very few tries.
-
-- **Mechanism:** Every option's score is split into two concrete parts: its average payoff seen so far, plus an uncertainty bonus that is large when the option has been tried only once or twice and shrinks steadily as its try count grows. A good option that had one unlucky start still keeps a high bonus until tried again, while a genuinely weak option's bonus shrinks until its low average stops it from being picked.
-- **Worked numbers:** In Lab 04 (1,000-round choice test), fading uncertainty bonuses waste only 45.13 points versus 157.92 for 10% random guessing and 976.33 for pure guessing.
-- **Common mistake:** Picking whichever choice scored highest on its first try, or keeping a fixed 10% random guessing rate even after weak choices are clearly ruled out.
-- **Where it stops working:** Requires knowing how many times each option was tried; when situations are continuous and never repeat exactly, visit counts must be estimated.
-
-### How to Estimate How Often You Visited a Spot When Exact Situations Never Repeat
-In real video or continuous robotics, two camera frames are never pixel-for-pixel identical, so a simple visit counter stays at zero forever. Training a small predictor to match a fixed, unchanging random function of the input turns prediction error into a smooth visit meter: familiar regions have tiny error, genuinely new regions have large error.
-
-- **Mechanism:** Pick one fixed random network whose weights never change—so the exact same input always produces the exact same target number (zero random static!). Train a second network to predict that fixed output on every situation the learner visits. In familiar areas visited many times, the predictor matches the fixed target closely (tiny bonus); in genuinely unexplored areas, the predictor misses badly (large bonus), without getting trapped by pure background randomness.
-- **Worked numbers:** In Course Lecture 07–08, fixed-target prediction error solves deep end-only exploration benchmarks where exact visit tables are impossible and raw next-frame curiosity stalls on random distractors.
-- **Common mistake:** Using next-frame world prediction error instead of a fixed target, which gets trapped by unpredictable random motion.
-- **Where it stops working:** Can still weaken if irrelevant changing background clutter shifts the input heavily, or if the predictor memorizes slowly across huge environments.
-
-## 9. Limits, Disproof Check & Primary Sources
-- **Core limit:** Unseen paths (`sample_support`)
-- **Where it stops:** Raw prediction-error curiosity breaks wherever unpredictable random noise exists in the observations; multi-step simulator planning breaks whenever simulator error grows faster than the lookahead depth.
-- **Disproof check:** If random coin-flip guessing solved long multi-step locks without exponential slowdown, or if raw surprise curiosity ignored pure random static, this principle would be wrong.
-- **Lab script:** `labs/lab04_model_based_rl_and_deep_exploration.py`
-
-**Research paper terminology:**
-- **Optimism under uncertainty / UCB** — *adding a temporary bonus to rarely tried choices that fades as you collect tries*
-- **Noisy TV problem & RND** — *getting trapped by pure random static versus using a fixed unchanging target to measure visits*
-- **Model bias & EfficientZero V2 / DORA** — *planning errors from exploiting mistakes inside a learned simulator, and modern tree-search world models*
-
-**Primary sources:**
+## Provenance & Inspection Scope
 - **Primary Source 1:** `raw-material/auto-ingested/06.txt` (Lecture 06: *Model-Based Reinforcement Learning*, Assaf Hallak, NVIDIA; 15 pages)
   - **SHA-256:** `17dddd8465e65be4df7eec526de258b07715d0bb0b9f5f0643ebb92f3bbbee56`
   - **Inspection Scope:** `complete_source_read`
 - **Primary Source 2:** `raw-material/auto-ingested/07-08.txt` (Lecture 07–08: *Exploration in Reinforcement Learning: From Bandits to Deep Exploration*, Yonathan Efroni, Tel Aviv University / DoubleAI, & Claude, Anthropic; 51 pages)
   - **SHA-256:** `f4f7e5c3bc4ebce72d3803e91895d91054828778f69d8c8c415cfcde77d8a1cc`
   - **Inspection Scope:** `complete_source_read`
+- **Core Fundamental Limit:** `sample_support`
 
 ---
 
-# Why does random guessing fail every time on an eight-step sequence, and why does rewarding surprise trap the learner at random noise?
+## 1. Inductive Bias and the Model-Based RL Tradeoff
+Lecture 06 (`06.txt`, Pages 2–6, 15) frames RL algorithms along a spectrum of structural assumptions (**inductive bias**):
+- **Policy search (REINFORCE, TRPO):** Assumes almost nothing (neither Markov property nor full observability) and applies fixed compute per decision, regardless of difficulty. Cost: massive real data requirements, high gradient variance, and hard debugging (`06.txt`, Page 2). Playing chess via pure policy gradients means waiting to lose at the end of a game before learning something went wrong (`06.txt`, Page 3).
+- **Value-based (Q-learning, DQN):** Assumes full observability to enable iterative Bellman backups (`06.txt`, Page 5).
+- **Model-based (MCTS, MuZero, Dreamer):** Assumes the Markov property and fits or uses a world model $\hat{p}(s_{t+1}, r_t \mid s_t, a_t)$ predicting next state and reward (`06.txt`, Pages 5–6).
+- **Core tradeoff (`06.txt`, Pages 4, 15):** Stronger world assumptions increase data efficiency and allow lookahead planning, *provided the assumptions match reality*. Wrong assumptions introduce systematic **model bias**. In summary: *Model-based RL trades model bias and planning compute for sample efficiency and lookahead.*
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Key terms:** guess, chain, bonus, static, simulator
+---
 
-## Summary
-Needing eight right moves in a row makes random guessing fail exponentially (0/400 solves). Adding a visit bonus that shrinks with tries solves 315/400—whereas rewarding raw prediction error traps the learner for 2,648 steps on pure random static that can never be predicted.
+## 2. Planning, MPC, MCTS, AlphaZero, MuZero, and Dreamer
+Lecture 06 (`06.txt`, Pages 7–14) walks through five canonical ways to exploit a model:
+1. **Planning knobs (`06.txt`, Page 7):** Simulating *more trajectories* covers more possible futures and softens modeling errors; deeper *lookahead* shifts weight from an imperfect value estimate toward actual simulated rewards.
+2. **Model Predictive Control (MPC, `06.txt`, Page 8):** Observe current state $\rightarrow$ imagine candidate action sequences $\rightarrow$ score predicted returns $\rightarrow$ **execute only the first action** $\rightarrow$ re-plan on the new observation. Closed-loop re-planning corrects model drift online.
+3. **Monte Carlo Tree Search (MCTS) & AlphaZero (`06.txt`, Pages 9–11):** Repeatedly Select, Expand, Simulate, and Backpropagate value. AlphaZero replaces random rollouts with a learned value network and uses a policy network as PUCT action priors over known game rules (Go, Chess, Shogi), training the policy on MCTS visit counts $N(s, a)^{1/\tau}$ and value on game outcomes.
+4. **MuZero (`06.txt`, Page 12):** Removes the need for a known simulator by learning three planning-specific latent mappings: representation $h_\theta$ (observation history $\to$ latent state), dynamics $g_\theta$ (latent state + action $\to$ next latent state + reward), and prediction $f_\theta$ (latent state $\to$ policy + value). The latent state does not need pixel-perfect reconstruction — only reward, policy, and value fidelity.
+5. **Dreamer & DayDreamer (`06.txt`, Pages 13–14):** Trains an actor-critic entirely inside imagined latent trajectories generated by a learned world model. Lecture 06 explicitly separates hardware evidence from simulation studies (`06.txt`, Page 14):
+   - *Real hardware:* **DayDreamer** (Wu et al., CoRL 2022) trained a physical quadruped to stand and walk in about 1 hour without a simulator.
+   - *Simulation / theoretical studies:* UA-MBRL autonomous driving (Wu, Huang & Lv, IEEE T-IV 2022), Propofol PK–PD dosing (explicitly a theoretical case study, Clinical and Translational Science, 2023), and CLUE HVAC control on a simulated five-zone office building (Ding et al., ACM BuildSys 2023).
 
-## Direct Answer
-When a payoff only appears after eight exact right choices in a row, picking randomly at each step multiplies the odds down toward zero (0 solves out of 400 in Lab 04). Giving rarely tried paths a hopeful visit bonus that shrinks as you collect tries forces systematic search down untouched branches (315 solves out of 400). Warning: if instead you reward whatever the learner fails to predict, pure random noise (like flickering screen static) stays unpredictable forever and traps the learner (2,648 wasted steps, solves crash to 23).
+---
 
-## Cause-and-Effect Chain (Core Limit: Unseen paths)
-1. Why 1 — Why does occasional random guessing solve 0 out of 400 runs on an 8-step lock? Because needing eight consecutive right moves under random slips cuts the chance of reaching the end exponentially.
-1. Why 2 — Why does a fading visit bonus solve 315 out of 400 runs? Because raising the score of untried branches makes the learner follow one whole untested path to its end instead of flipping coins halfway.
-1. Why 3 — Why does adding a random flickering screen crash surprise-driven curiosity from 315 down to 23 solves (wasting 2,648 steps)? Because true random static can never be predicted, so surprise error never drops to zero.
-1. Why 4 — Why does learning a simulator not remove all exploration error? Because planning many steps ahead inside an inaccurate simulator finds fake high-scoring shortcuts that fail in reality (1.0 drops to 0.4).
-1. Why 5 — What deep limit binds both? Unseen paths: wherever you lack real data, both value estimates and learned simulators are guessing in the dark.
+## 3. From Multi-Armed Bandits to Optimism Under Uncertainty (UCB)
+Lecture 07–08 (`07-08.txt`, Pages 4–32) develops the theory of directed exploration under limited sample support:
+- **Why naive strategies fail (`07-08.txt`, Page 7):** Uniform random sampling wastes budget on bad arms; pure greedy can lock onto a suboptimal arm after one lucky/unlucky pull; $\epsilon$-greedy explores undirectedly without tracking uncertainty.
+- **Offline identification (`07-08.txt`, Pages 9–13):** With $n$ samples per arm and gap $\Delta = |\mu_1 - \mu_2|$, Hoeffding's inequality yields confidence width $\sqrt{\log(4/\delta)/(2n)}$. If $n > 2\log(4/\delta)/\Delta^2$, confidence intervals separate and suboptimality is $0$; otherwise suboptimality is $O(1/\sqrt{n})$.
+- **Online Regret and Optimism (`07-08.txt`, Pages 14–25):** Minimizing cumulative regret $R_T = \sum_{t=1}^T (\mu^* - \mu_{a_t})$ requires **Optimism in the Face of Uncertainty (OFU)**. **UCB1** (Auer et al., 2002) selects:
+  $$a_t = \arg\max_i \left(\hat{\mu}_i(t) + \sqrt{\frac{2\ln t}{n_i(t)}}\right)$$
+  The bonus shrinks as pulls $n_i(t)$ grow and grows slowly with $\ln t$ while an arm is ignored, ensuring no arm is permanently abandoned.
+- **Regret bounds (`07-08.txt`, Pages 25–31):** Each suboptimal arm $i$ is pulled at most $O(\ln T / \Delta_i^2)$ times, yielding problem-dependent regret $O\big(\sum_{\Delta_i > 0} \frac{\ln T}{\Delta_i} + K\sum_i \Delta_i\big)$ and worst-case regret $O(\sqrt{KT\ln T})$ — exponentially better than linear regret for non-adaptive strategies.
 
-## Underlying Mechanism
-Two completely different kinds of unknowns exist. Missing-data uncertainty shrinks every time you visit a path—so adding a fading visit bonus guarantees you test every promising branch without getting stuck. Pure background randomness never shrinks no matter how many times you watch it—so rewarding raw prediction error creates an infinite false bonus. Likewise, planning ahead inside a learned simulator saves real tries only while the simulator is accurate; planning too far inside a slightly wrong simulator exploits its errors (return drops from 1.0 to 0.4 in Lab 04).
+---
 
-- **Exact condition that breaks it:** In large continuous or visual spaces, no exact state ever repeats, so visit counts must be estimated by matching a fixed unchanging target function—which still struggles if unrelated random clutter fills the input.
-- **Why the fix works:** Visit-based bonuses and fixed-target prediction error shrink to zero once a path is known, separating untested paths from pure random noise; short-horizon planning inside accurate learned simulators saves expensive real-world tries.
-- **Where it stops working:** Raw prediction-error curiosity breaks wherever unpredictable random noise exists in the observations; multi-step simulator planning breaks whenever simulator error grows faster than the lookahead depth.
-- **Disproof check:** If random coin-flip guessing solved long multi-step locks without exponential slowdown, or if raw surprise curiosity ignored pure random static, this principle would be wrong.
+## 4. Deep Exploration, Combination Locks, and Random Network Distillation (RND)
+Lecture 07–08 (`07-08.txt`, Pages 33–48) extends optimism from single-state bandits to long-horizon MDPs and continuous/pixel state spaces:
+- **Why random exploration collapses in MDPs (`07-08.txt`, Page 34):** On a **Combination Lock** of horizon $H$ where one wrong action traps the agent in a zero-reward absorbing chain, random / $\epsilon$-greedy succeeds with probability $|A|^{-H}$, requiring $\Omega(|A|^H)$ episodes (exponential in $H$).
+- **Optimistic Q-Learning (`07-08.txt`, Page 35):** Adding a count bonus $b_n \propto 1/\sqrt{n_h(s, a)}$ inside the Bellman update propagates optimism backward across timesteps (**deep exploration**), cutting regret to $\tilde{O}(\text{poly}(H)\sqrt{SAT})$ (Jin et al., 2018).
+- **Large state spaces break exact counts (`07-08.txt`, Pages 36–39):** In Atari ($256^{210\times 160\times 3}$) or continuous robotics ($\infty$), states almost never repeat, so $n(s, a) = 0$ almost everywhere. **Random Network Distillation (RND)** (Burda et al., 2019) fixes a random target network $f^*: S \to \mathbb{R}^d$, trains a predictor $\hat{f}_\theta$ on visited states, and sets intrinsic reward $r_{\text{int}}(s) = \|\hat{f}_\theta(s) - f^*(s)\|^2$ (or norm $\|\cdot\|$ to match $1/\sqrt{n(s)}$).
+- **Why prediction error approximates counts (`07-08.txt`, Pages 40–43):** Under a linear model $y = w^{*\top}\phi(s) + \varepsilon$ with noise variance $\sigma^2$ and design covariance $\Sigma = \sum_t \phi(s_t)\phi(s_t)^\top$, expected squared prediction error equals $\sigma^2 \|\phi(s)\|_{\Sigma^{-1}}^2$, which reduces to $\sigma^2/n(s)$ in the tabular case; summing across $d$ independent targets concentrates around $d\sigma^2/n(s)$.
+- **Diabolical Combination Lock experiment (`07-08.txt`, Pages 44–45):** With Hadamard-rotated noisy observations and a misleading $0.1 \times \text{Ber}(1/2)$ reward for entering the bad chain (Misra et al., 2020), $\epsilon$-greedy DQN fails for $H \ge 5$, whereas RND + DQN systematically explores and solves longer horizons.
+- **Fundamental failure mode — The Noisy TV Problem (`07-08.txt`, Page 46):** A screen showing random static is eternally unpredictable, so $r_{\text{int}} \gg 0$ forever and the agent stares at static instead of exploring meaningful structure. Filtering exogenous distractors remains an active open problem (citing Efroni et al., 2022), alongside diversity-preserving exploration in LLMs and vision-language agents (`07-08.txt`, Page 47).
 
-## Measured Lab Check
-- **Measured result:** Fading visit bonuses cut wasted tries from 157.9 down to 45.1 and solve 315/400 eight-step locks (versus 0/400 random); random screen static hijacks raw surprise for 2,648 steps (solves drop to 23).
+---
 
-## Self-Check Questions
-- **Q:** Why does a tiny 5% simulator error ruin a 20-step imagined plan?
-  - *Direct answer:* Because step 2 starts from step 1's slightly wrong prediction, so errors stack up on every imagined step until the plan describes an imaginary world.
-  - *Common mistake:* Thinking small single-step errors cancel out over long plans.
-- **Q:** Why does strong search make simulator bias worse?
-  - *Direct answer:* Search actively hunts for the highest predicted score, which reliably lands on whichever spots the simulator overestimated.
-  - *Common mistake:* Thinking search will naturally avoid the simulator's blind spots.
-- **Q:** When is building a learned simulator worth the extra effort?
-  - *Direct answer:* When real-world trials are slow, expensive, or risky, and you can spare computer time to test plans before acting.
-  - *Common mistake:* Building a slow simulator when real simulation is already fast and cheap.
-- **Q:** How do real systems keep simulator speed from slowing down live decisions?
-  - *Direct answer:* They use the slow planner during training, then copy its best choices into a fast direct controller for live use.
-  - *Common mistake:* Running deep tree search directly inside a millisecond control loop.
+## 5. Evidence Boundaries
+- Lecture 06 explicitly cautions that published MBRL results span physical robots (DayDreamer) down to theoretical PK–PD case studies and simulated buildings (`06.txt`, Page 14).
+- Lecture 07–08 notes two technical caveats for the RND-to-UCB connection (`07-08.txt`, Page 43): standard RND uses squared norm $\|\cdot\|^2$ rather than $\|\cdot\|$, and its targets are noiseless whereas the linear analysis requires target noise. The experiment slide (`07-08.txt`, Page 45) shows a schematic curve referring to the companion notebook for raw plots.
 
-## Research Terminology & Primary Sources
-- **Optimism under uncertainty / UCB** — *adding a temporary bonus to rarely tried choices that fades as you collect tries*
-- **Noisy TV problem & RND** — *getting trapped by pure random static versus using a fixed unchanging target to measure visits*
-- **Model bias & EfficientZero V2 / DORA** — *planning errors from exploiting mistakes inside a learned simulator, and modern tree-search world models*
-- **Survey:** `research/deep-surveys/04-model-based-rl-and-deep-exploration.md` (`b2756b23a08a5bff…`)
-- **Primary Sources:** `raw-material/auto-ingested/06.txt (pp. 1–15), 07-08.txt (pp. 1–51), efficientzero-v2-and-model-based-rl.md (arXiv:2402.11317, arXiv:2403.00564), labs/lab04`
+---
+
+# How do you discover a rare winning path when real trials are too costly to guess blindly?
+
+> How can an agent reuse scarce real experience to plan ahead and aim its trials toward genuinely unknown paths instead of guessing blindly?
+
+## The Core Answer
+
+When real trials are scarce, guessing at random wastes almost every attempt before ever hitting a rare winning chain. Instead, you build a mental map to practice moves cheaply in imagination, and you add an optimism bonus that pulls you toward unknown places you have barely tested. The answer changes when your map has systematic errors or when endless random static tricks the bonus into staring at noise instead of real structure.
+
+## Five Steps Down to the Root Limit (Sample Support)
+1. **What changed:** Combined learned world models and lookahead planning (MPC, MCTS, AlphaZero, MuZero, Dreamer) with uncertainty-directed exploration (UCB, Optimistic Q-Learning, and Random Network Distillation) across Lectures 06 and 07-08.
+2. **Why it helps:** Imagining trajectories inside a world model multiplies policy updates per real environment step, while propagating count-based or prediction-error optimism bonuses backward through Bellman updates guides the agent straight to under-sampled states instead of suffering exponential random-walk odds.
+3. **Why that matters:** Directly attacks the sample-support limit: in physical robotics or long-horizon sparse tasks, real-world interaction samples are too scarce to cover every state-action sequence by undirected trial and error.
+4. **Concrete picture:** An explorer in an unmapped canyon sketches a map from each hike, rehearses routes on paper before climbing, and prioritizes forks marked blank on the map—unless a waterfall of meaningless white noise keeps drawing their eyes.
+5. **What would disprove it:** If undirected epsilon-greedy exploration solves deep combination locks (horizon H >= 10) in polynomial episodes, or if a model-based planner outperforms real-world rollouts even when its learned dynamics model systematically predicts the wrong sign of rewards, this explanation is falsified.
+
+## Where This Applies — and Where It Stops
+- **Familiar situation:** A new restaurant critic trying ten diners with a fixed lunch budget gives extra benefit of the doubt to places tried only once, while mentally rehearsing travel routes between neighborhoods before leaving.
+- **Where this stops matching:** A human critic easily ignores a flickering neon sign as meaningless clutter, whereas a prediction-error curiosity bonus treats unpredictable random static as permanent novelty and gets stuck watching it.
+- **Boundary / counterexample:** Model-based RL pays in model bias and planning compute when assumptions mismatch reality, and RND-style prediction-error bonuses break completely in the presence of unpredictable exogenous distractors (the Noisy TV problem). Published MBRL evidence also ranges from physical robots (DayDreamer) down to theoretical and simulated case studies.
+- **Transfer check:** An autonomous indoor rover uses a prediction-error curiosity bonus to map an office building with a 10-step locked corridor leading to its charging dock. Halfway down the hall, a glass window overlooks a busy street with constantly changing traffic. *Predict where the rover will get stuck and explain why standard prediction-error curiosity fails there.*
+  - *Strong answer:* Predicts the rover will park in front of the window staring at street traffic (the Noisy TV trap) because exogenous traffic stays unpredictable, keeping its prediction-error bonus permanently high instead of decaying with visits.
+  - *Common misconception:* Assumes the rover will quickly learn to predict street traffic and move on, or assumes random epsilon-greedy wandering would reliably solve the 10-step locked corridor instead.
+
+## Technical Terms & Sources
+- **Technical terms:** **Model Predictive Control (MPC)** (practicing a sequence of moves on your map, executing only the first step, and replanning from the new reality), **Latent World Model (MuZero / Dreamer)** (a compressed mental map that predicts only what matters for scores and decisions instead of raw pixels), **Upper Confidence Bound (UCB)** (choosing the option with the highest score plus an unknown-path bonus that shrinks as you test it), **Random Network Distillation (RND)** (measuring how unknown a state is by how poorly a trained network mimics a fixed random target there)
+- **Source:** `research/deep-surveys/04-model-based-rl-and-deep-exploration.md` (SHA-256: `29ca92db2e72b127…`)
+- **Scope limits:** Neither deck provides a general solved algorithm for filtering exogenous Noisy-TV distractors in real-world high-dimensional tasks or open-ended LLM exploration.
+
+*Draft under human review.*

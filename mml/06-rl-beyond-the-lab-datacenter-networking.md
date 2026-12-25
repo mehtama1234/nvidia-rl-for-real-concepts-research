@@ -1,48 +1,29 @@
-# Why do large math models drop data packets on a high-speed datacenter cable, and how do tiny yes-or-no decision trees and matching endpoint views fix it?
+# How can network cards avoid traffic jams and save power without talking to each other?
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Key terms:** cable, delay, tree, drop, agree
+> How can thousands of fast senders share one cable and nap during quiet gaps without sending extra coordination messages?
 
-## Summary
-On a cable moving 100 billion bits per second, switch memory fills in two millionths of a second—far too fast for large math models (108.63 dropped packets). Running updates directly inside tiny integer decision trees finishes on time with 0.0 drops, and matching local views on both cable ends sync sleep windows with zero messages.
+## The Core Answer
 
-## Direct Answer
-On a datacenter cable moving 100 billion bits every second, traffic jams build up in millionths of a second, and news of a jam already arrives one full round-trip late. Each sending-rate choice has about two millionths of a second before switch memory overflows. A standard large math model finishes too late—dropping 108.63 packets in Lab 06. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500× faster with 0.0 drops, and giving both cable ends identical local views lets them sync sleep windows with zero extra messages (+16.24% net server speed).
+Each sender feels the same line delay when a shared lane fills up, so a well-shaped goal makes every sender settle on a fair speed alone. Simple decision trees run inside tiny chip budgets, letting cards keep learning live instead of freezing old rules. Two ends of a cable can also take a power nap together by reading mirror-image quiet gaps with the exact same fixed rule. If the two ends read mismatched clocks or wake too late, messages stall and power savings vanish.
 
-## Cause-and-Effect Chain (Core Limit: Late feedback)
-1. Why 1 — Why does a large math traffic controller drop 108.63 packets while a tiny decision tree drops 0.0? Because the math model takes longer to compute an answer than the switch buffer takes to fill at 100 billion bits per second.
-1. Why 2 — Why train directly inside decision trees instead of training a large math model first and copying it into a tree later? Because copying smooth curves into sharp tree splits loses accuracy on sudden traffic spikes; updating trees directly keeps sharp control.
-1. Why 3 — Why can each traffic stream not just maximize its own raw speed? Because greedy streams starve neighbors and trigger network-wide pause jams; fairness-balanced scores prevent deadlocks.
-1. Why 4 — Why does net server cluster speed reach +16.24% when both cable ends see the same view, yet fall to +6.76% when views differ? Because zero-message coordination relies on both ends making the exact same sleep decision simultaneously.
-1. Why 5 — What deep limit drives all four facts? Late feedback (plus hardware clock time): physical round-trip travel delay and two-microsecond chip deadlines rule out slow math models and chatty handshakes.
+## Five Steps Down to the Root Limit (Feedback Or Delay)
+1. **What changed:** RLCC, GBRL, and LinkRL match the model class to NIC/switch silicon (integer boosted trees at 0.9 us and 9.3K-param INT8 nets at 175 ns), encode fair-equilibrium rewards and symmetric link-end observations for zero-message coordination, and train trees directly on live hardware.
+2. **Why it helps:** Integer trees execute in 0.9 us instead of 450 us for an LSTM so rate cuts happen inside one RTT, training directly in tree space removes iterative distillation drift, and feeding identical symmetric features to a shared deterministic policy forces both link ends to choose sleep or wake together without messaging.
+3. **Why that matters:** It directly mitigates the feedback_or_delay limit: delayed RTT congestion signals and >100 us link wake-up penalties no longer cause incast packet drops, slow-inference oscillations, or desynchronized sleep stalls.
+4. **Concrete picture:** Imagine two drawbridge operators on opposite riverbanks with broken radios: if both follow the exact same printed checklist using only the shared boat-gap schedule they both see, they lower and raise the bridge in lockstep without a single phone call.
+5. **What would disprove it:** If removing symmetric features from LinkRL does not collapse net GPU throughput gain (reported drop: 8.9% to 1.6%), or if running a 17 us MLP on live NICs matches the 0.9 us tree's goodput (reported: 0.33 vs 0.86), the hardware-and-symmetry causal claim is falsified.
 
-## Underlying Mechanism
-Hardware speed sets the model type before training even begins. At 100 billion bits per second, tens of kilobytes arrive every microsecond, so multi-layer matrix math finishes after the memory buffer has already overflowed; an integer yes-or-no tree runs in nanoseconds on simple network-card chips. For link power and timing coordination, sending handshake messages wastes the exact microseconds you want to save—so both ends must read identical local traffic cues so their choices match 100% of the time (when views differ, agreement falls to 68.5% and net cluster gain drops from +16.24% to +6.76%).
+## Where This Applies — and Where It Stops
+- **Familiar situation:** Drivers merging onto a single highway ramp cannot phone each other, yet everyone reacts to the same brake-light delay ahead and settles into a steady pace when they share the same courteous rule.
+- **Where this stops matching:** Human drivers react in seconds with visual sightlines; datacenter NICs make multiplicative rate decisions every few microseconds on RISC-V cores with no floating-point hardware, and link sleep incurs a >100 microsecond hardware wake-up latency.
+- **Boundary / counterexample:** Live online RL still faces open risks around safe exploration on production traffic, continual learning without forgetting, and bounding tree ensemble size as updates accumulate.
+- **Transfer check:** Two battery-powered weather buoys connected by a slow radio link want to turn off their radios between storm bursts to save power, but turning a radio on takes 10 seconds and they cannot send wake-up handshakes while asleep. *How should the buoys decide when to sleep and wake without handshakes, and what happens if one buoy uses its own local wave sensor that the other buoy cannot see?*
+  - *Strong answer:* Run one shared deterministic policy on strictly symmetric history visible to both buoys (past transmission gaps and time in state); adding a private local wave sensor breaks input symmetry, causing desynchronized wake-ups and dropped bursts.
+  - *Common misconception:* Assumes giving each buoy more local sensor features will always make its sleep decisions better, ignoring that asymmetric inputs destroy zero-message coordination.
 
-- **Exact condition that breaks it:** Zero-message cable coordination breaks the moment hardware clocks or local traffic counters drift between the two ends of the cable, causing one side to sleep while the other sends.
-- **Why the fix works:** Computing trial-and-score updates directly inside integer decision trees fits inside the two-microsecond network-card budget (~500× faster than a large math model), fairness-balanced scores stop flow starvation, and matching local views keep both cable ends synchronized without extra messages.
-- **Where it stops working:** Zero-message link coordination breaks when hardware clocks or traffic measurements drift apart between endpoints, and live training stops working without hard safety fallbacks.
-- **Disproof check:** If a slow large math controller kept zero packet drops under bursty high-speed traffic without microsecond reaction time, or if mismatched cable ends kept the full +16.24% cluster speedup, this principle would be wrong.
+## Technical Terms & Sources
+- **Technical terms:** **RLCC & ADPG (Analytic Deterministic Policy Gradient)** (critic-free congestion control that uses a fair-equilibrium reward so flows balance a shared lane from local delay alone), **GBRL (Gradient Boosting Reinforcement Learning)** (updating tiny if-else decision trees directly via functional policy gradients so the network card runs the exact rule being trained), **Split-RL** (using training-only guidance labels to separate conflicting tree updates into different leaves), **LinkRL (Agreement by Construction)** (feeding mirror-image idle-gap history into one shared fixed rule so both cable ends nap and wake together without messages)
+- **Source:** `research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md` (SHA-256: `8dc95728535f2fd1…`)
+- **Scope limits:** Lecture 10 reports live ConnectX-6Dx/ConnectX-8 and validated-simulator LinkRL gains, but notes that safe production exploration, continual learning without forgetting, and bounded tree compression remain open research problems.
 
-## Measured Lab Check
-- **Measured result:** Tiny integer decision trees cut dropped packets from 108.63 down to 0.0 at 95.3% cable use; matching views on both cable ends keep 100% zero-message agreement and +16.24% net server speedup (vs. +6.76% mismatched).
-
-## Self-Check Questions
-- **Q:** Why does a smarter neural controller drop 108.63 packets while a simpler tree drops 0?
-  - *Direct answer:* Because at 100 gigabits per second, the switch buffer overflows while the neural model is still computing its answer.
-  - *Common mistake:* Assuming a more expressive model always performs better on live hardware.
-- **Q:** Why not train a neural model first and copy it into a tree afterward?
-  - *Direct answer:* Copying smooth neural boundaries into sharp tree splits loses accuracy on critical traffic spikes; updating trees directly keeps sharp control.
-  - *Common mistake:* Assuming post-training copying preserves every edge-case decision.
-- **Q:** Why can two cable ends coordinate sleep timing without sending each other messages?
-  - *Direct answer:* Because when both ends observe the exact same local traffic pattern and run the exact same rule, they make the identical decision simultaneously.
-  - *Common mistake:* Thinking coordination always requires back-and-forth handshakes.
-- **Q:** What breaks zero-message cable coordination in live datacenters?
-  - *Direct answer:* Any asymmetry in clocks, counters, or packet delays that makes one end see a slightly different state than the other.
-  - *Common mistake:* Assuming two ends of a real cable always read perfectly identical counters.
-
-## Research Terminology & Primary Sources
-- **GBRL (Gradient-Boosted RL)** — *running trial-and-score updates directly inside fast integer yes-or-no decision trees*
-- **RTT (Round-Trip Time)** — *the physical travel delay before a sender sees how its sending rate filled a switch queue*
-- **LinkRL symmetry** — *giving both ends of a cable identical local views so they coordinate without sending messages*
-- **Survey:** `research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md` (`bcc83272dae4d857…`)
-- **Primary Sources:** `raw-material/auto-ingested/10.txt (pp. 1–32), datacenter-networking-and-safe-offline-rl.md (arXiv:2311.12244, arXiv:2402.17217, arXiv:2501.13457, arXiv:2610.27575), labs/lab06`
+*Draft under human review.*

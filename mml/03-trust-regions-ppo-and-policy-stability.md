@@ -1,48 +1,29 @@
-# Why can one too-large update wreck a trial-and-score learner permanently when a fixed-dataset learner simply steps back?
+# Why can one oversized habit change ruin every lesson you learn afterward?
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Key terms:** step, jump, batch, fence, stop
+> Why does one oversized update collapse a learning agent's future data, and how do step limits keep training stable without expensive math?
 
-## Summary
-In trial-and-score learning, the model's current habits collect tomorrow's practice runs. One oversized odds jump breaks tomorrow's data and locks in collapse—so safe training caps per-move odds shifts and halts extra passes the moment overall shift hits a ceiling.
+## The Core Answer
 
-## Direct Answer
-When you train on a fixed library of labeled photos, a bad update does not harm the library—the next batch is still clean, so the model recovers. In trial-and-score learning, the model's own current habits collect tomorrow's practice runs. One oversized jump sends the model into broken habits that collect useless garbage runs, locking in failure. Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone.
+In active learning, your current habit decides which practice situations you see next, so one huge step can wreck your habit and poison every batch of practice data after it. Putting a fence on how far behavior can shift in one round stops that collapse while letting you reuse each batch safely. The answer changes when your fence only stops pushing instead of pulling you back, because repeated small nudges can still drift past the fence.
 
-## Cause-and-Effect Chain (Core Limit: Hard safety or reality wall)
-1. Why 1 — Why can one bad update ruin an entire training run? Because the damaged learner immediately generates broken practice runs for the next round.
-1. Why 2 — Why is capping raw internal weight steps not enough? Because internal numbers map nonlinearly to actions: a tiny tweak can cause a massive jump in action odds.
-1. Why 3 — Why cap the new-to-old action odds ratio instead of solving an exact full-model constraint? Because capping the ratio runs at standard training speed while removing the payoff for pushing any action too far.
-1. Why 4 — Why can a per-move ratio cap alone still drift past the safe limit across several passes? Because even after some actions hit the cap, the remaining uncapped actions keep shifting overall choice odds.
-1. Why 5 — What deep limit governs this? Hard safety or reality wall: a batch of practice runs is only mathematically valid near the choice odds that collected it; crossing that boundary breaks the update.
+## Five Steps Down to the Root Limit (Boundary Constraint)
+1. **What changed:** Replaced unconstrained policy gradient updates with behavior-space step constraints: KL-bounded Trust Region Policy Optimization (TRPO), first-order Proximal Policy Optimization (PPO) ratio clipping, and modern variants (SAC, GRPO, DPO) from Lecture 04 and Exercise 1.
+2. **Why it helps:** Bounding the probability shift between old and new policies keeps visited states close to the rollout distribution where the local advantage surrogate stays accurate, preventing catastrophic policy collapse across multi-epoch minibatch reuse.
+3. **Why that matters:** Enforces a strict boundary constraint in policy space rather than raw parameter space, because a tiny weight change in a steep region can cause an extreme behavior jump that corrupts future rollouts.
+4. **Concrete picture:** A hiker descending a foggy ridge ties a short leash to their last safe foothold: a fixed shoe-size step is safe on flat ground but deadly on a cliff edge, so they limit how much their footing changes at once.
+5. **What would disprove it:** If unconstrained multi-epoch policy gradient updates without KL bounds, ratio clipping, or tiny learning rates maintain monotonic return growth on CartPole and LunarLander without policy collapse, this explanation is falsified.
 
-## Underlying Mechanism
-A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw internal-number steps does not protect the learner. Safe updates instead measure the odds shift between the old habits that collected the batch and the updated habits. In Lab 03, reusing one batch with no cap jumps 25× too far (shift 0.6911) and breaks; capping each move's odds ratio helps (0.0317), and adding an early-stop switch holds the shift cleanly inside 0.0266.
+## Where This Applies — and Where It Stops
+- **Familiar situation:** A chef tweaking a restaurant menu changes only one spice ratio per week so returning diners give honest feedback, instead of replacing the entire menu overnight and driving away the customers who would tell them what worked.
+- **Where this stops matching:** A chef can inspect customer reactions and reverse a bad menu immediately, whereas PPO's clip only zeroes the gradient outside the band and applies zero restoring force if optimizer momentum carries weights further away.
+- **Boundary / counterexample:** PPO clipping is not a true trust region: outside the clip band the gradient is zero, so nothing pulls ratios back if momentum or multiple epochs cause drift. Practical TRPO also loses its exact monotonic guarantee once estimated advantages and mean KL replace exact advantages and max-state KL.
+- **Transfer check:** An automated ad-bidding agent collects one hour of live auction logs and runs 20 aggressive gradient passes on that same hour to maximize estimated profit, using only a flat cap on how much each bid's reward weight can grow. *Predict how the bidding rule can still blow up across the 20 passes and name the missing diagnostic guard.*
+  - *Strong answer:* Predicts that zeroing the gradient outside a cap does not pull drifting bids back, so 20 passes can push the bidding distribution far from the logged hour and poison the next hour's auctions; recommends monitoring actual KL divergence and stopping epochs early.
+  - *Common misconception:* Believes that a ratio clip mathematically guarantees the bidding distribution can never leave the safe region regardless of epoch count.
 
-- **Exact condition that breaks it:** A per-move ceiling alone does not guarantee safety across multiple passes over the same batch: individual moves stop getting pushed, yet uncapped moves keep pulling overall choice odds outward unless a total-shift stop switch halts the pass.
-- **Why the fix works:** Capping each move's probability ratio removes the incentive to overshoot on a single batch, and halting extra passes the moment measured overall odds shift crosses a fixed limit (0.0266 in Lab 03) keeps tomorrow's data collection healthy.
-- **Where it stops working:** If the fence is set too tight, a weak starting model cannot move fast enough to discover better habits; if set too loose, odds shift spikes and variety collapses into one rigid habit.
-- **Disproof check:** If reusing a practice batch for many uncapped updates never caused probability-shift spikes or score collapse, step fences and early-stop switches would be unnecessary.
+## Technical Terms & Sources
+- **Technical terms:** **KL Divergence Trust Region (TRPO)** (a formal fence measured in action-probability shift rather than raw weight distance), **Clipped Surrogate Objective (PPO)** (a cheap first-order fence that stops rewarding ratio changes once they cross the safe band), **Group Relative Policy Optimization (GRPO)** (replacing a learned score-guesser with the average score of a group of tries on the same prompt), **Reference KL Regularization (RLHF / DPO)** (a tether back to a frozen starting habit to stay sane, distinct from the step-to-step update fence)
+- **Source:** `research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md` (SHA-256: `298228ad533904ca…`)
+- **Scope limits:** Does not prove that PPO clipping alone outperforms TRPO without code-level engineering choices (Engstrom et al., 2020; Huang et al., 2022) or that PPO solves sparse-reward exploration tasks like MountainCar-v0 out of the box.
 
-## Measured Lab Check
-- **Measured result:** Uncapped batch reuse jumps 25× too far (0.6911 shift); per-move capping holds shift to 0.0317, and adding an early-stop switch holds maximum shift cleanly at 0.0266.
-
-## Self-Check Questions
-- **Q:** Why is an oversized update far more dangerous in trial-and-score learning than in labeled photo learning?
-  - *Direct answer:* Because a labeled dataset stays fixed after a bad step, whereas a broken acting system immediately collects broken future training data.
-  - *Common mistake:* Assuming the next training round will automatically undo a bad step.
-- **Q:** Why does capping raw weight changes fail to keep behavior steady?
-  - *Direct answer:* Because small changes to internal weights can produce sudden, massive swings in the output choice odds.
-  - *Common mistake:* Assuming weight distance equals behavior distance.
-- **Q:** Why is an early-stop switch still needed even when each individual move is capped?
-  - *Direct answer:* Moves that have not yet hit the cap keep pulling the overall odds outward across repeated passes until total shift crosses the safe limit.
-  - *Common mistake:* Assuming a per-move cap automatically caps total drift.
-- **Q:** What happens if you reuse one practice batch for too many passes?
-  - *Direct answer:* The new habits drift far away from the old habits that collected the batch, making the batch's scores invalid for the new habits.
-  - *Common mistake:* Thinking more passes over old practice runs always squeeze out more learning.
-
-## Research Terminology & Primary Sources
-- **Trust region / KL divergence** — *a fence measured by how much choice odds shift, not raw parameter size*
-- **PPO clipped objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
-- **KL early stopping & DAPO / Dr. GRPO** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
-- **Survey:** `research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md` (`e55468ffa584f3f7…`)
-- **Primary Sources:** `raw-material/auto-ingested/04.txt (pp. 1–29), ex1-ppo-README.md, rlvr-credit-assignment-and-verifier-gaming.md (arXiv:2503.20783, arXiv:2605.05965), labs/lab03`
+*Draft under human review.*

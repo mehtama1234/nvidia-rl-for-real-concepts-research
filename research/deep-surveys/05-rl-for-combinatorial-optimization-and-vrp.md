@@ -1,5 +1,7 @@
 # Why Pairing a Learned Drafter With Exact Solvers Beats Pure Neural Networks in Delivery Routing
 
+> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
+
 ## Summary
 Delivery routing needs thousands of exact stop swaps per second where classical solvers still beat standalone learned models. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, finishes 15.51× faster with shorter total distance.
 

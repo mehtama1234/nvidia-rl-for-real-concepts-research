@@ -1,5 +1,7 @@
 # Why High-Speed Network Cards Run Tiny Decision Trees Instead of Large Math Models
 
+> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
+
 ## Summary
 On a cable moving 100 billion bits per second, switch memory fills in two millionths of a second—far too fast for large math models (108.63 dropped packets). Running updates directly inside tiny integer decision trees finishes on time with 0.0 drops, and matching local views on both cable ends sync sleep windows with zero messages.
 

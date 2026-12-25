@@ -1,5 +1,7 @@
 # When Practicing by Score Beats Copying — and How Easy Scores Break the Real Goal
 
+> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
+
 ## Summary
 Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% survival vs. 97.5% with recovery practice). Practicing for a score fixes recovery—yet any shortcut in the score lets search earn fake points (+10) while failing the real goal (-2).
 

@@ -1,5 +1,7 @@
 # Why Random Guessing Misses Long Chains — and Why Raw Surprise Gets Trapped by Noise
 
+> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
+
 ## Summary
 Needing eight right moves in a row makes random guessing fail exponentially (0/400 solves). Adding a visit bonus that shrinks with tries solves 315/400—whereas rewarding raw prediction error traps the learner for 2,648 steps on pure random static that can never be predicted.
 

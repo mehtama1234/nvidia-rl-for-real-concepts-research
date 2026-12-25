@@ -1473,7 +1473,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
     <div class="modal-box">
       <div class="modal-head">
         <span class="kbd">⌘K</span>
-        <input type="text" id="searchInput" placeholder="Search 8 themes, 16 ledger findings, and 8 Zero-GPU labs..." autocomplete="off" />
+        <input type="text" id="searchInput" placeholder="Search themes, primary findings, and interactive simulations..." autocomplete="off" />
         <button type="button" class="btn" id="closeSearchBtn" style="min-height:30px;padding:4px 10px;">Esc</button>
       </div>
       <div class="modal-results" id="searchResults"></div>
@@ -1846,7 +1846,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
         <td>${esc(p.measured_delta)}</td>
         <td>${esc(p.where_it_breaks)}</td>
       </tr>`;
-    }).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No ledger entries match this filter.</td></tr>`;
+    }).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No source entries match this filter.</td></tr>`;
   }
 
   function renderNotebookLM() {
@@ -1880,7 +1880,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
       action: () => selectTheme(t.slug, 'layer1'),
     })),
     ...DATA.ledger.map(p => ({
-      type: 'Ledger · ' + p.institution_type,
+      type: 'Source · ' + p.institution_type,
       title: p.title,
       snip: p.what_changed.slice(0, 110) + '…',
       hay: `${p.title} ${p.theme} ${p.what_changed} ${p.measured_delta} ${p.where_it_breaks} ${p.fundamental_limit}`.toLowerCase(),
@@ -1891,7 +1891,7 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
       },
     })),
     ...DATA.labs.map((l, idx) => ({
-      type: 'Zero-GPU Lab',
+      type: 'Math Simulation',
       title: l.topic,
       snip: l.takeaway.slice(0, 110) + '…',
       hay: `${l.lab_id} ${l.topic} ${l.takeaway} ${l.fundamental_limit}`.toLowerCase(),

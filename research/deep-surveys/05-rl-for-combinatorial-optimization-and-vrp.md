@@ -1,7 +1,5 @@
 # Why Pairing a Learned Drafter With Exact Solvers Beats Pure Neural Networks in Delivery Routing
 
-> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
-
 ## Summary
 Delivery routing needs thousands of exact stop swaps per second where classical solvers still beat standalone learned models. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, finishes 15.51× faster with shorter total distance.
 
@@ -31,8 +29,8 @@ Storing global routing patterns in a fast learned model removes cold-start searc
 
 ## 6. Research, Lab & Production Views (2026)
 - **Universities:** Recent exact-solver research puts a tiny learned rule inside integer-math solvers to decide which extra constraints to drop, beating hand-tuned solver rules on 4 of 5 tests and working on 50% larger maps.
-- **Frontier Labs:** Multi-expert routing models now handle 10 unseen mix-and-match delivery constraints, while pairing learned starting routes with parallel GPU route solvers speeds up 500-stop real Brazilian delivery maps.
-- **Live Systems:** Under real 1-minute dispatch deadlines, specialized classical and GPU route solvers beat standalone learned models; live logistics uses trial-and-score learning inside the solver (starting drafts, rule pruning, move choice).
+- **Frontier Labs:** Multi-expert routing models now handle 10 unseen mix-and-match delivery constraints, while pairing learned starting routes with parallel graphics-chip route solvers speeds up 500-stop real Brazilian delivery maps.
+- **Live Systems:** Under real 1-minute dispatch deadlines, specialized classical and parallel-chip route solvers beat standalone learned models; live logistics uses trial-and-score learning inside the solver (starting drafts, rule pruning, move choice).
 - **Gap Between Papers and Real Use:** Many papers test standalone learned models on tiny straight-line toy maps. Live fleets run uneven city road tables and tight dispatch deadlines where trial-and-score learning delivers its biggest gain as a fast partner to an exact solver.
 
 ## 7. Measured Lab Results

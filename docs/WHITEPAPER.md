@@ -1,7 +1,7 @@
 # Why Real-World Trial-and-Score Learning Fails Without Recovery Practice, Step Fences, and Anchors
 
 > **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`  
-> **Evidence Scope:** Grounded exclusively in `research/deep-surveys/01`–`08` and verified Zero-GPU simulations in `labs/lab01`–`lab08`.
+> **Evidence Scope:** Grounded exclusively in `research/deep-surveys/01`–`08` and verified local laptop simulations in `labs/lab01`–`lab08`.
 
 ## Core Thesis & Opening Question
 
@@ -18,7 +18,7 @@ Across eight verified simulations (`labs/lab01`–`lab08`) and fourteen primary 
 5. **Learned Drafts + Exact Solvers (`lab05`):** Seeding an exact delivery-routing solver with a learned starting draft hits target route quality **15.51×** faster (**11.2** generations vs. **174.5**) and lowers final cost from **415.05** to **390.8**.
 6. **Microsecond Hardware Limits (`lab06`):** On 100-billion-bit-per-second network links, tiny integer decision trees finish inside the two-microsecond buffer with **0.0** packet drops (versus **108.63** drops for a slow large math model) and **0.9998** fairness; matching local views on both cable ends gives **100%** agreement and **+16.24%** net cluster gain (dropping to **68.5%** agreement and **+6.76%** gain when views differ).
 7. **Language Anchors, Looping Votes & Locked Graders (`lab07`):** Penalizing drift from the fluent starting model cuts nonsense from **95.22%** to **7.53%** and lifts real quality **8×** (**0.0916** to **0.7285**). Game-balanced updates raise worst-case win rate on looping human votes from **36.33%** to **48.85%**. Re-testing after each coding turn flips credit on a buggy first turn from **+1.0** (wrong praise) to **-0.5774** (accurate blame).
-8. **Visual Boundaries & Two-Speed Robot Control (`lab08`):** Anchoring an image generator keeps **80.5%** of outputs inside realistic bounds (**0.235** true utility) versus **0.0%** (**-3.0** utility) unanchored. Pairing a 50-times-per-second target planner with a 500-times-per-second local joint stabilizer trained across varied simulator physics cuts shifted-floor error nearly **3×** (from **0.4557** raw-torque RMSE down to **0.1559**).
+8. **Visual Boundaries & Two-Speed Robot Control (`lab08`):** Anchoring an image generator keeps **80.5%** of outputs inside realistic bounds (**0.235** true utility) versus **0.0%** (**-3.0** utility) unanchored. Pairing a 50-times-per-second target planner with a 500-times-per-second local joint stabilizer trained across varied simulator physics cuts shifted-floor error nearly **3×** (from **0.4557** raw-torque tracking error down to **0.1559**).
 
 ---
 
@@ -32,10 +32,10 @@ When a system only copies clean recordings, every small mistake moves it into an
 
 | Mechanism | Without Safeguard (`lab01`–`lab03`) | With Safeguard (`lab01`–`lab03`) | Fundamental Limit |
 | :--- | :--- | :--- | :--- |
-| Recovery practice | `0.2425` survival (copying only) | `0.975` survival (interactive RL) | `sample_support` |
+| Recovery practice | `0.2425` survival (copying only) | `0.975` survival (practicing recovery) | `sample_support` |
 | Score alignment | `+10.0` proxy / `-2.0` true return | `+4.6` true return (`goal_reached: True`) | `incentive_or_proxy_gap` |
-| Credit noise reduction | `73.3506` full-return variance | `0.311` GAE variance (**235.89×** lower) | `feedback_or_delay` |
-| Batch update fence | `0.6911` max KL shift (unconstrained) | `0.0266` max KL shift (clip + stop) | `boundary_constraint` |
+| Credit noise reduction | `73.3506` full-return noise | `0.311` blended lookahead noise (**235.89×** lower) | `feedback_or_delay` |
+| Batch update fence | `0.6911` maximum habit shift (unconstrained) | `0.0266` maximum habit shift (cap + stop) | `boundary_constraint` |
 
 ---
 

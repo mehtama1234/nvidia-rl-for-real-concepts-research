@@ -1,7 +1,5 @@
 # Why Unanchored Image Models Glitch — and Why Walking Robots Need Two Control Speeds
 
-> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
-
 ## Summary
 Pushing an image generator on one score with no anchor drives 100% of images outside realistic photos; holding a drift penalty keeps 80.5% realistic. In robotics, a 50/sec target planner over a 500/sec local joint stabilizer trained on varied physics cuts shifted-floor error nearly 3× (0.4557 to 0.1559).
 

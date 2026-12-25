@@ -75,7 +75,7 @@
 
 ## Slide 18 (44:00 – 45:00) — Inspect the Course Boards, Whitepaper, and Repeatable Experiments
 - **Section:** `INTERACTIVE MATERIALS`
-- **Speaker Delivery:** Close with the live course portal: interactive visual boards, companion whitepaper and print PDF, conference deck, and repeatable CPU experiments anyone can run locally in two seconds.
+- **Speaker Delivery:** Close with the live course portal: interactive visual boards, companion whitepaper and print edition, conference deck, and repeatable local laptop experiments anyone can run in two seconds.
 
 ---
 

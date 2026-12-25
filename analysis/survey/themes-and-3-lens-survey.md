@@ -1,6 +1,6 @@
 # Learning by Trial and Score (2026) — Research, Lab & Production Survey
 
-> **Primary Sources:** Course slide decks (`raw-material/auto-ingested/01.txt`–`14.txt`), exercises (`raw-material/exercises/`), 2024–2026 research notes (`raw-material/frontier-sources/`), and local CPU experiments (`labs/run_all_labs.py`).
+> **Primary Sources:** Course slide decks (`raw-material/auto-ingested/01.txt`–`14.txt`), exercises (`raw-material/exercises/`), 2024–2026 research notes (`raw-material/frontier-sources/`), and local laptop experiments (`labs/run_all_labs.py`).
 
 ---
 
@@ -97,8 +97,8 @@
 - **Summary:** Delivery routing needs thousands of exact stop swaps per second where classical solvers still beat standalone learned models. Using a learned model to draft strong starting routes on round zero, then letting the exact solver polish them, finishes 15.51× faster with shorter total distance.
 - **Mechanism:** Two strengths do not overlap: exact local-search solvers test thousands of crisp edge swaps per second with guaranteed truck-capacity compliance, whereas learned models remember global cluster patterns across thousands of past maps in milliseconds. Starting the exact solver from learned drafts skips over 160 slow global-rearrangement rounds (11.2 rounds versus 174.5 from random starts) while keeping 100% of the exact solver's local precision.
 - **Universities (Exact Limits):** Recent exact-solver research puts a tiny learned rule inside integer-math solvers to decide which extra constraints to drop, beating hand-tuned solver rules on 4 of 5 tests and working on 50% larger maps.
-- **Frontier Labs (What Scales):** Multi-expert routing models now handle 10 unseen mix-and-match delivery constraints, while pairing learned starting routes with parallel GPU route solvers speeds up 500-stop real Brazilian delivery maps.
-- **Live Systems (Where Practice Breaks):** Under real 1-minute dispatch deadlines, specialized classical and GPU route solvers beat standalone learned models; live logistics uses trial-and-score learning inside the solver (starting drafts, rule pruning, move choice).
+- **Frontier Labs (What Scales):** Multi-expert routing models now handle 10 unseen mix-and-match delivery constraints, while pairing learned starting routes with parallel graphics-chip route solvers speeds up 500-stop real Brazilian delivery maps.
+- **Live Systems (Where Practice Breaks):** Under real 1-minute dispatch deadlines, specialized classical and parallel-chip route solvers beat standalone learned models; live logistics uses trial-and-score learning inside the solver (starting drafts, rule pruning, move choice).
 - **Gap Between Papers and Real Use:** Many papers test standalone learned models on tiny straight-line toy maps. Live fleets run uneven city road tables and tight dispatch deadlines where trial-and-score learning delivers its biggest gain as a fast partner to an exact solver.
 - **Where It Stops Working:** Do not add a learned drafter when exact solvers already finish comfortably inside your clock budget, or when every problem has completely unrelated structure.
 - **Disproof Check:** If random-start search reached target route quality as fast as draft-seeded search on unseen multi-truck maps, or if a standalone learned model beat the paired solver under equal clock time, this principle would be wrong.

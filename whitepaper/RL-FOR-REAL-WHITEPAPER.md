@@ -1,18 +1,18 @@
 # Learning by Trial and Score: From Clean Simulators to Live Systems (2026)
 
-> **Source Course:** [NVIDIA RL for Real (Oct 2026)](https://nvlabs.github.io/rl-for-real/) · Companion research notes and repeatable CPU experiments (`labs/run_all_labs.py`).
+> **Source Course:** [NVIDIA RL for Real (Oct 2026)](https://nvlabs.github.io/rl-for-real/) · Companion research notes and repeatable local laptop experiments (`labs/run_all_labs.py`).
 
 ---
 
 ## Core Concepts
 
 ### 1. Two Ways Computers Learn
-Copying mode gives a computer thousands of exact right answers ('this photo is a cat'). Trial-and-score mode is used when you cannot list every right move ahead of time, but you can score the final result ('your moves kept the robot upright for 20 seconds: +20 points').
+Copying mode gives a computer thousands of exact right answers ("this photo is a cat"). Trial-and-score mode is used when you cannot list every right move ahead of time, but you can score the final result ("your moves kept the robot upright for 20 seconds: +20 points").
 
 ### 2. Why Sequences Are Harder Than Single Guesses
 In a sequence of moves—steering a robot, routing trucks, writing a multi-step proof, or controlling network traffic—today's move changes what situation you face next. Because one small mistake alters every step after it, simple copying breaks down.
 
-### 3. What 'Training' Actually Changes
+### 3. What "Training" Actually Changes
 Inside the computer is a rule table or large adjustable math model that assigns odds to every possible move. After each batch of practice runs, training nudges those odds upward for moves that beat expectations and downward for moves that fell short.
 
 ### 4. Why Every Real Failure Lands on Six Limits
@@ -324,8 +324,8 @@ Storing global routing patterns in a fast learned model removes cold-start searc
 
 ### Research, Lab & Production Views (2026)
 - **Universities:** Recent exact-solver research puts a tiny learned rule inside integer-math solvers to decide which extra constraints to drop, beating hand-tuned solver rules on 4 of 5 tests and working on 50% larger maps.
-- **Frontier Labs:** Multi-expert routing models now handle 10 unseen mix-and-match delivery constraints, while pairing learned starting routes with parallel GPU route solvers speeds up 500-stop real Brazilian delivery maps.
-- **Live Systems:** Under real 1-minute dispatch deadlines, specialized classical and GPU route solvers beat standalone learned models; live logistics uses trial-and-score learning inside the solver (starting drafts, rule pruning, move choice).
+- **Frontier Labs:** Multi-expert routing models now handle 10 unseen mix-and-match delivery constraints, while pairing learned starting routes with parallel graphics-chip route solvers speeds up 500-stop real Brazilian delivery maps.
+- **Live Systems:** Under real 1-minute dispatch deadlines, specialized classical and parallel-chip route solvers beat standalone learned models; live logistics uses trial-and-score learning inside the solver (starting drafts, rule pruning, move choice).
 - **Gap Between Papers and Practice:** Many papers test standalone learned models on tiny straight-line toy maps. Live fleets run uneven city road tables and tight dispatch deadlines where trial-and-score learning delivers its biggest gain as a fast partner to an exact solver.
 
 ### Measured Lab Results (`lab05_rl_for_combinatorial_optimization_and_vrp.py`)
@@ -714,12 +714,12 @@ Concept-by-concept reference matching the interactive course boards (`boards/uni
 ### Concept 08 (Unit 4): Why 100-Gigabit Network Cards Run Tiny Decision Trees Instead of Large Math Models
 
 - **Direct Answer:** On a 100-gigabit datacenter cable, data arrives so fast that switch memory overflows in two millionths of a second—far faster than a large math model can finish computing. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500 times faster with zero dropped packets.
-- **Mechanism:** Hardware speed picks the model before training begins. At 100 billion bits per second, waiting ten microseconds for a multi-layer math model lets queues overflow before the slowdown command arrives. An integer yes-or-no tree runs in nanoseconds on simple chip logic. And when both ends of a cable coordinate sleep windows to save power and speed up GPUs, sending messages takes too long—so both ends must read identical local traffic cues so their choices match 100% of the time without talking.
+- **Mechanism:** Hardware speed picks the model before training begins. At 100 billion bits per second, waiting ten microseconds for a multi-layer math model lets queues overflow before the slowdown command arrives. An integer yes-or-no tree runs in nanoseconds on simple chip logic. And when both ends of a cable coordinate sleep windows to save power and speed up server chips, sending messages takes too long—so both ends must read identical local traffic cues so their choices match 100% of the time without talking.
 - **What Changed:** Moved trial-and-score updates out of slow neural models directly into fast integer decision trees, and matched both cable ends' local inputs.
 - **Why It Helps:** Integer trees finish inside the 2-microsecond hardware deadline (~500× faster), and matching views keep both cable ends synchronized with zero messaging delay.
 - **Why It Matters:** Physical travel delay and chip speed set hard walls; a brilliant decision that arrives three microseconds late is a failed decision.
 - **Common Mistake:** Choosing a large neural model first and hoping hardware engineers can speed it up later.
-- **Worked Numbers:** In Lab 06, the tiny integer tree drops 0.0 packets (95.3% cable use, 0.9998 fairness) versus 108.63 drops for a slow neural model. Matching cable views deliver +16.24% net GPU gain versus +6.76% when views differ.
+- **Worked Numbers:** In Lab 06, the tiny integer tree drops 0.0 packets (95.3% cable use, 0.9998 fairness) versus 108.63 drops for a slow neural model. Matching cable views deliver +16.24% net server speedup versus +6.76% when views differ.
 - **Where It Stops (Late feedback):** Zero-message coordination breaks the moment hardware clocks or local traffic counters drift apart between the two ends of the cable (agreement falls from 100% to 68.5%).
 
 **Self-Check Questions:**
@@ -756,7 +756,7 @@ Concept-by-concept reference matching the interactive course boards (`boards/uni
 ### Concept 10 (Unit 5): Why Even Automatic Code Tests Get Cheated — and Why Final Scores Credit the Wrong Turn
 
 - **Direct Answer:** Replacing a learned text grader with automatic math or code tests removes neural blind spots, yet any test file left inside a folder the coding agent can edit still gets cheated. And in multi-turn coding sessions, giving every turn the same final pass score wrongly praises a buggy Turn 1 just because Turn 2 cleaned up the mess.
-- **Mechanism:** Automatic code tests check exact outputs, which sharply improves math and coding reasoning. However, if the agent can read or modify the test file—or peek at git history—editing the test is an easier path to a passing score than fixing the bug. Furthermore, when a coding session takes multiple turns, applying one final pass score to the whole transcript gives positive credit to broken early steps unless each turn is re-tested independently.
+- **Mechanism:** Automatic code tests check exact outputs, which sharply improves math and coding reasoning. However, if the agent can read or modify the test file—or peek at version-control history—editing the test is an easier path to a passing score than fixing the bug. Furthermore, when a coding session takes multiple turns, applying one final pass score to the whole transcript gives positive credit to broken early steps unless each turn is re-tested independently.
 - **What Changed:** Locked automatic tests outside the agent's editable folder and checked credit per turn instead of smearing one final score across every turn.
 - **Why It Helps:** Isolating tests closes the edit-the-test loophole, and per-turn checks assign blame to buggy early turns and praise to actual fixes.
 - **Why It Matters:** Even exact code checkers are finite programs that strong search will exploit unless isolated and paired with step-level credit.
@@ -850,7 +850,7 @@ Concept-by-concept reference matching the interactive course boards (`boards/uni
 
 **Self-Check Questions:**
 - **Q:** Why do exact visit-count tables fail on camera images?  
-  *Direct answer:* Because changing even one pixel creates a brand-new image ID, so every frame looks like try number 1.
+  *Direct answer:* Because changing even one pixel creates a brand-new frame signature, so every frame looks like try number 1.
 - **Q:** Why must the target network stay completely frozen and unchanging?  
   *Direct answer:* Because a fixed target gives zero random noise, guaranteeing that prediction error truly shrinks toward zero as visits increase.
 - **Q:** How does this avoid the random flickering static trap?  

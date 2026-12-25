@@ -237,7 +237,7 @@ def svg_course_ecosystem() -> str:
         '<text class="svg-sub" x="88" y="120" text-anchor="middle">Mechanisms &amp; lab tables</text>',
         '<text class="svg-kicker" x="592" y="102" text-anchor="middle">COURSE BOARDS</text>',
         '<text class="svg-sub" x="592" y="120" text-anchor="middle">Live sliders &amp; self-checks</text>',
-        '<text class="svg-foot" x="340" y="320" text-anchor="middle">Grounded in NVIDIA RL for Real lectures, 2024–2026 research, and repeatable CPU labs</text>',
+        '<text class="svg-foot" x="340" y="320" text-anchor="middle">Grounded in NVIDIA RL for Real lectures, 2024–2026 research, and repeatable local labs</text>',
     ]
     return (
         '<svg class="sd-art" viewBox="0 0 680 334" role="img" '

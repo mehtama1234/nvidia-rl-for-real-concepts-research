@@ -1,14 +1,12 @@
 # Why One Oversized Update Ruins Tomorrow's Practice — and How Step Fences Stop It
 
-> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
-
 ## Summary
 In trial-and-score learning, the model's current habits collect tomorrow's practice runs. One oversized odds jump breaks tomorrow's data and locks in collapse—so safe training caps per-move odds shifts and halts extra passes the moment overall shift hits a ceiling.
 
 ## 1. Core Question & Direct Answer
 **Why can one too-large update wreck a trial-and-score learner permanently when a fixed-dataset learner simply steps back?**
 
-When you train on a fixed collection of labeled photos, a bad update does not harm the collection—the next batch is still clean, so the model recovers. In trial-and-score learning, the model's own current habits collect tomorrow's practice runs. One oversized jump sends the model into broken habits that collect useless garbage runs, locking in failure. Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone.
+When you train on a fixed library of labeled photos, a bad update does not harm the library—the next batch is still clean, so the model recovers. In trial-and-score learning, the model's own current habits collect tomorrow's practice runs. One oversized jump sends the model into broken habits that collect useless garbage runs, locking in failure. Measuring step size by how much choice odds actually shift—and putting a cap plus an early-stop switch on every batch—keeps learning inside the safe zone.
 
 ## 2. Underlying Mechanism
 A tiny change in internal model numbers can flip a choice's odds from 90% down to 10%, so capping raw internal-number steps does not protect the learner. Safe updates instead measure the odds shift between the old habits that collected the batch and the updated habits. In Lab 03, reusing one batch with no cap jumps 25× too far (shift 0.6911) and breaks; capping each move's odds ratio helps (0.0317), and adding an early-stop switch holds the shift cleanly inside 0.0266.
@@ -31,7 +29,7 @@ Capping each move's probability ratio removes the incentive to overshoot on a si
 
 ## 6. Research, Lab & Production Views (2026)
 - **Universities:** Optimization theory shows that keeping new choice odds close to the data-collecting odds guarantees steady improvement bounds. 2025–2026 studies also show that symmetric caps and careless length division can unfairly favor short wrong answers or starve rare creative moves.
-- **Frontier Labs:** Modern language and image training setups widen the upper ratio cap slightly so rare good ideas can still grow, while keeping strict shift monitoring active on every pass.
+- **Frontier Labs:** Modern language and image training recipes widen the upper ratio cap slightly so rare good ideas can still grow, while keeping strict shift monitoring active on every pass.
 - **Live Systems:** Capped probability updates power both parallel robotics simulators and language-model tuning, yet live training jobs must watch three meters continuously: measured overall odds shift, how many moves hit the cap, and how old worker batches are.
 - **Gap Between Papers and Real Use:** Many teams assume setting one step-cap limit guarantees safety, overlooking that multiple passes and slow background workers quietly push overall shift past the safe limit unless an early-stop switch catches it.
 
@@ -50,7 +48,7 @@ Capping each move's probability ratio removes the incentive to overshoot on a si
 
 ## 8. Related Concepts & Self-Check Questions
 ### Why One Oversized Update Ruins Tomorrow's Practice Data
-When a program learns from a fixed collection of labeled photos, one bad update does no lasting harm because the photo collection stays clean. When a program learns by acting, its own current habits collect tomorrow's practice runs. One huge jump breaks its habits, fills tomorrow's practice batch with garbage, and locks in collapse—so safe updates cap how much choice odds can move on any batch.
+When a program learns from a fixed library of labeled photos, one bad update does no lasting harm because the photo library stays clean. When a program learns by acting, its own current habits collect tomorrow's practice runs. One huge jump breaks its habits, fills tomorrow's practice batch with garbage, and locks in collapse—so safe updates cap how much choice odds can move on any batch.
 
 - **Mechanism:** Measuring update size by how much internal model numbers change is unreliable because a tiny tweak to those numbers can swing a choice's odds from 90% down to 10%. Safe training instead tracks how much the actual choice probabilities shift between the old habits that collected the batch and the updated habits. Capping each move's odds change and stopping extra passes the moment overall shift crosses a fixed limit keeps tomorrow's practice healthy.
 - **Worked numbers:** In Lab 03, reusing a batch with no cap jumps 25× too far (shift 0.6911). Per-move capping holds shift to 0.0317, and adding an early-stop switch holds it cleanly at 0.0266.

@@ -67,4 +67,4 @@
 ## Slide 9: Why Unanchored Image Models Glitch and Walking Robots Need Two Control Speeds
 **Why do image generators distort without anchors, and why do walking robots stumble on new floors?**
 - **Lab 08 (Images):** Unanchored score chasing pushes **100%** of images outside realistic bounds (**-3.0** utility); a drift anchor keeps **80.5%** realistic (**0.235** utility).
-- **Lab 08 (Robotics):** Pairing a 50/sec target planner with a 500/sec local joint stabilizer across varied simulator physics cuts shifted-floor error nearly **3×** (from **0.4557** raw-torque RMSE down to **0.1559**).
+- **Lab 08 (Robotics):** Pairing a 50/sec target planner with a 500/sec local joint stabilizer across varied simulator physics cuts shifted-floor error nearly **3×** (from **0.4557** raw-torque tracking error down to **0.1559**).

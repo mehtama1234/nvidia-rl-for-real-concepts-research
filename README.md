@@ -6,9 +6,9 @@
 
 ## Core Ideas
 
-- **1. Two Ways Computers Learn:** Copying mode gives a computer thousands of exact right answers ('this photo is a cat'). Trial-and-score mode is used when you cannot list every right move ahead of time, but you can score the final result ('your moves kept the robot upright for 20 seconds: +20 points').
+- **1. Two Ways Computers Learn:** Copying mode gives a computer thousands of exact right answers ("this photo is a cat"). Trial-and-score mode is used when you cannot list every right move ahead of time, but you can score the final result ("your moves kept the robot upright for 20 seconds: +20 points").
 - **2. Why Sequences Are Harder Than Single Guesses:** In a sequence of moves—steering a robot, routing trucks, writing a multi-step proof, or controlling network traffic—today's move changes what situation you face next. Because one small mistake alters every step after it, simple copying breaks down.
-- **3. What 'Training' Actually Changes:** Inside the computer is a rule table or large adjustable math model that assigns odds to every possible move. After each batch of practice runs, training nudges those odds upward for moves that beat expectations and downward for moves that fell short.
+- **3. What "Training" Actually Changes:** Inside the computer is a rule table or large adjustable math model that assigns odds to every possible move. After each batch of practice runs, training nudges those odds upward for moves that beat expectations and downward for moves that fell short.
 - **4. Why Every Real Failure Lands on Six Limits:** Across network cards, text models, image generators, delivery trucks, and walking robots, systems break for six concrete reasons: wrong scores, late feedback, crossing a reality wall, unseen paths, hardware clock speed, or hidden information.
 
 ---
@@ -20,7 +20,7 @@
 - **Conference Deck (16:9):** [Interactive Deck](slides/index.html) · [Speaker Script (.md)](slides/CONFERENCE-DECK-SCRIPT.md) · [16:9 PDF](slides/NVIDIA-RL-for-Real-2026-Conference-Deck.pdf)
 - **Interactive Course Boards:** [boards/index.html](boards/index.html) (`unit-1.html` through `unit-8.html` + `sources.html`)
 - **Field Survey & Topic Notes:** [analysis/survey/themes-and-3-lens-survey.md](analysis/survey/themes-and-3-lens-survey.md), `research/deep-surveys/`, `mml/`, and `data/exports/notebooklm/`.
-- **Repeatable CPU Experiments:** `labs/lab01` through `labs/lab08` (`python3 labs/run_all_labs.py`).
+- **Repeatable Local Experiments:** `labs/lab01` through `labs/lab08` (`python3 labs/run_all_labs.py`).
 
 ---
 
@@ -42,7 +42,7 @@
 ## Quick Commands
 
 ```bash
-# Run all CPU verification experiments
+# Run all local verification experiments
 python3 labs/run_all_labs.py
 
 # Rebuild Whitepaper and Conference Deck and run checks

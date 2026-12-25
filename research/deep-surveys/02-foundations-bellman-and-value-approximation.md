@@ -1,7 +1,5 @@
 # Why Late Scores Bury Early Moves — and How Baseline Comparisons Cut Noise 235×
 
-> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
-
 ## Summary
 When the final score arrives dozens of steps late, every early move gets mixed with earlier points and later luck. Ignoring past points, subtracting what that spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting update noise 235.89×.
 

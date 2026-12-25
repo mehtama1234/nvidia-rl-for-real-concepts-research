@@ -1,14 +1,12 @@
 # Why High-Speed Network Cards Run Tiny Decision Trees Instead of Large Math Models
 
-> **Review Gate:** `review_status: draft_awaiting_meaning_review` · `claims_allowed: false`
-
 ## Summary
 On a cable moving 100 billion bits per second, switch memory fills in two millionths of a second—far too fast for large math models (108.63 dropped packets). Running updates directly inside tiny integer decision trees finishes on time with 0.0 drops, and matching local views on both cable ends sync sleep windows with zero messages.
 
 ## 1. Core Question & Direct Answer
 **Why do large math models drop data packets on a high-speed datacenter cable, and how do tiny yes-or-no decision trees and matching endpoint views fix it?**
 
-On a datacenter cable moving 100 billion bits every second, packet queues build up in millionths of a second, and news of a queue buildup already arrives one full round-trip late. Each sending-rate choice has about two millionths of a second before switch memory overflows. A standard large math model finishes too late—dropping 108.63 packets in Lab 06. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500× faster with 0.0 drops, and giving both cable ends identical local views lets them sync sleep windows with zero extra messages (+16.24% net server speed).
+On a datacenter cable moving 100 billion bits every second, traffic jams build up in millionths of a second, and news of a jam already arrives one full round-trip late. Each sending-rate choice has about two millionths of a second before switch memory overflows. A standard large math model finishes too late—dropping 108.63 packets in Lab 06. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500× faster with 0.0 drops, and giving both cable ends identical local views lets them sync sleep windows with zero extra messages (+16.24% net server speed).
 
 ## 2. Underlying Mechanism
 Hardware speed sets the model type before training even begins. At 100 billion bits per second, tens of kilobytes arrive every microsecond, so multi-layer matrix math finishes after the memory buffer has already overflowed; an integer yes-or-no tree runs in nanoseconds on simple network-card chips. For link power and timing coordination, sending handshake messages wastes the exact microseconds you want to save—so both ends must read identical local traffic cues so their choices match 100% of the time (when views differ, agreement falls to 68.5% and net cluster gain drops from +16.24% to +6.76%).
@@ -53,8 +51,8 @@ Computing trial-and-score updates directly inside integer decision trees fits in
 ### Why 100-Gigabit Network Cards Run Tiny Decision Trees Instead of Large Math Models
 On a 100-gigabit datacenter cable, data arrives so fast that switch memory overflows in two millionths of a second—far faster than a large math model can finish computing. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500 times faster with zero dropped packets.
 
-- **Mechanism:** Hardware speed picks the model before training begins. At 100 billion bits per second, waiting ten microseconds for a multi-layer math model lets queues overflow before the slowdown command arrives. An integer yes-or-no tree runs in nanoseconds on simple chip logic. And when both ends of a cable coordinate sleep windows to save power and speed up GPUs, sending messages takes too long—so both ends must read identical local traffic cues so their choices match 100% of the time without talking.
-- **Worked numbers:** In Lab 06, the tiny integer tree drops 0.0 packets (95.3% cable use, 0.9998 fairness) versus 108.63 drops for a slow neural model. Matching cable views deliver +16.24% net GPU gain versus +6.76% when views differ.
+- **Mechanism:** Hardware speed picks the model before training begins. At 100 billion bits per second, waiting ten microseconds for a multi-layer math model lets queues overflow before the slowdown command arrives. An integer yes-or-no tree runs in nanoseconds on simple chip logic. And when both ends of a cable coordinate sleep windows to save power and speed up server chips, sending messages takes too long—so both ends must read identical local traffic cues so their choices match 100% of the time without talking.
+- **Worked numbers:** In Lab 06, the tiny integer tree drops 0.0 packets (95.3% cable use, 0.9998 fairness) versus 108.63 drops for a slow neural model. Matching cable views deliver +16.24% net server speedup versus +6.76% when views differ.
 - **Common mistake:** Choosing a large neural model first and hoping hardware engineers can speed it up later.
 - **Where it stops working:** Zero-message coordination breaks the moment hardware clocks or local traffic counters drift apart between the two ends of the cable (agreement falls from 100% to 68.5%).
 

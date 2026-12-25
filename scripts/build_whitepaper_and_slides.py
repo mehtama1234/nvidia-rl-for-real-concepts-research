@@ -742,7 +742,7 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
     lines: list[str] = [
         "# Learning by Trial and Score: From Clean Simulators to Live Systems (2026)",
         "",
-        "> **Source Course:** [NVIDIA RL for Real (Oct 2026)](https://nvlabs.github.io/rl-for-real/) · Companion research notes and repeatable CPU experiments (`labs/run_all_labs.py`).",
+        "> **Source Course:** [NVIDIA RL for Real (Oct 2026)](https://nvlabs.github.io/rl-for-real/) · Companion research notes and repeatable local laptop experiments (`labs/run_all_labs.py`).",
         "",
         "---",
         "",
@@ -1146,7 +1146,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         <div class="wp-metric"><b>235.89×</b><span>Noise cut via 1-step checks</span></div>
         <div class="wp-metric"><b>43×</b><span>Less test cheating when locked</span></div>
         <div class="wp-metric"><b>15.51×</b><span>Faster routing with exact swaps</span></div>
-        <div class="wp-metric"><b>0 vs 108.6</b><span>Packet drops: tiny tree vs. NN</span></div>
+        <div class="wp-metric"><b>0 vs 108.6</b><span>Packet drops: tiny tree vs. neural net</span></div>
       </div>
     </div>
     <div>{ILLUSTRATIONS['hero'][1]()}</div>
@@ -1177,7 +1177,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
           <p><b>Practice run</b> = <i>Rollout / Episode</i> (one full try from start to finish).</p>
           <p><b>Stand-in score loophole</b> = <i>Proxy / Reward hacking</i> (getting high points without solving the real goal).</p>
           <p><b>Step-size fence</b> = <i>Trust region / KL bound / PPO clip</i> (stopping one training update from jumping too far).</p>
-          <p><b>Local CPU check</b> = <i>Repeatable verification experiment</i> (runs locally in two seconds without specialized hardware).</p>
+          <p><b>Local laptop check</b> = <i>Repeatable verification experiment</i> (runs locally in two seconds without specialized hardware).</p>
         </div>
       </details>
     </section>
@@ -1364,7 +1364,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             '      <li><b>Why copying fails:</b> one small slip compounds unless the system practices recovery.</li>'
             '      <li><b>Six recurring limits:</b> score loopholes, late feedback, safety bounds, unseen paths, hardware clocks, and hidden state.</li>'
             '      <li><b>Three viewpoints:</b> Universities · Frontier Labs · Live Systems.</li>'
-            '      <li><b>Repeatable measurements:</b> every key mechanism tested in local CPU experiments.</li>'
+            '      <li><b>Repeatable measurements:</b> every key mechanism tested in local laptop experiments.</li>'
             '    </ul>'
             '  </div>'
             f'  <div>{ILLUSTRATIONS["hero"][1]()}</div>'
@@ -1463,7 +1463,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 [
                     "Checking one step ahead cuts the worst value-guess error in half every round—down to 3.1 billionths after 30 rounds.",
                     "Ignoring past points and subtracting what that spot usually earns cuts update noise 235.89× (73.35 → 0.311).",
-                    "Large language-model labs skip separate value networks to save GPU memory, using group averages to keep noise low.",
+                    "Large language-model labs skip separate value networks to save chip memory, using group averages to keep noise low.",
                 ],
             ),
             "Lectures 02 & 03 · Exercise 1 · Lab 02",
@@ -1535,7 +1535,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 [
                     "High-speed datacenter network cards (100 billion bits/sec) have two microseconds to react—far too fast for neural matrix math.",
                     "Lab 06: A tiny integer decision tree drops 0.0 packets (95.3% cable use) while a slow neural network drops 108.63 packets.",
-                    "Identical local views on both cable ends gain +16.24% net GPU speed without messages (drops to +6.76% if views differ).",
+                    "Identical local views on both cable ends gain +16.24% net server speed without messages (drops to +6.76% if views differ).",
                 ],
             ),
             "Lecture 10 · Lab 06",
@@ -1629,7 +1629,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             f'    <tbody>{syn_rows}</tbody>'
             '  </table>'
             '</div>',
-            "Repeatable CPU experiments (labs/run_all_labs.py)",
+            "Repeatable local laptop experiments (labs/run_all_labs.py)",
         )
     )
 
@@ -1658,7 +1658,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
     # Slide 17: Four Unsolved Problems (2026–2028)
     frontier = [
         ("1. Cheat-Resistant Grading Beyond Math & Code", "How do we check open-ended engineering, design, and science cleanly without falling back to easy-to-game text scorers?"),
-        ("2. Exact Step Credit Across 100-Turn Sessions", "Pinpointing which early decisions mattered across long tool chains without blowing up GPU memory."),
+        ("2. Exact Step Credit Across 100-Turn Sessions", "Pinpointing which early decisions mattered across long tool chains without blowing up chip memory."),
         ("3. Soft Cloth, Cables & Slippery Contact", "Handling bending, stretching, and finger slip where rigid-body physics simulators hit a hard physical wall."),
         ("4. Safe Live Updates Without Outages", "Updating controllers directly on live datacenter cables and machines inside strict zero-violation safety bounds."),
     ]
@@ -1681,10 +1681,10 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             17,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">Every measurement in this talk is inspectable, repeatable on a laptop CPU in two seconds, and linked to primary course sources.</p>'
+            '    <p class="dk-lead">Every measurement in this talk is inspectable, repeatable on a standard laptop in two seconds, and linked to primary course sources.</p>'
             '    <ul class="dk-list">'
             '      <li><b>Technical Whitepaper:</b> full domain breakdowns, worked concepts, and engineering checks.</li>'
-            '      <li><b>Local CPU Experiments:</b> <code>python3 labs/run_all_labs.py</code>.</li>'
+            '      <li><b>Local Laptop Experiments:</b> <code>python3 labs/run_all_labs.py</code>.</li>'
             '      <li><b>Interactive Course Boards:</b> live tradeoff sliders and self-check questions across Units 1–8.</li>'
             '      <li><b>Signal Desk Platform:</b> <code>https://sd-index.onrender.com/</code>.</li>'
             '    </ul>'

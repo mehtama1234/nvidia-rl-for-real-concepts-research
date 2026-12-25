@@ -1,66 +1,66 @@
-# Why Late Scores Bury Early Moves — and How Baseline Comparisons Cut Noise 235×
+# Why Late Scores Bury Early Moves — and How Comparing Against Normal Reveals the Signal
 
 ## Summary
-When the final score arrives dozens of steps late, every early move gets mixed with earlier points and later luck. Ignoring past points, subtracting what that spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting update noise 235.89×.
+When fifty steps stand between an early move and a final score, grading that move by the whole run drowns it in earlier points and later luck. Three surprisingly simple fixes—ignoring the past, subtracting what that starting spot usually earns, and checking one step ahead—collapse the noise dramatically while pointing in the exact same right direction.
 
 ## 1. Core Question & Direct Answer
-**Why does a long chain of steps hide which early move actually helped, and how do one-step checks and average comparisons cut that noise 235×?**
+**Why does waiting until the end of a long sequence hide which early move actually helped—and how do baseline comparisons and one-step checks uncover the truth?**
 
-When you only learn whether a run succeeded fifty steps later, every early move gets judged by the sum of fifty separate events—including steps before it and random luck after it. That giant swing drowns out which move truly helped, so learning crawls. Three simple changes fix the math: ignore points earned before the move, subtract what that starting spot usually earns, and check one step ahead against a running value estimate. In Lab 02, those three steps cut update noise 235.89 times without changing the right learning direction.
+If you only learn whether a run succeeded fifty steps later, judging an early decision by the total run score lumps it together with points earned before the decision happened and dozens of random twists afterward. That giant swing makes updates bounce wildly from run to run, slowing learning to a crawl. Three simple mathematical moves clean up the signal: drop points earned before the choice, subtract what that starting spot usually earns, and anchor estimates by checking one step ahead. Crucially, removing past points and subtracting the usual baseline leaves the true learning direction mathematically untouched while stripping out massive run-to-run noise.
 
 ## 2. Underlying Mechanism
-Two exact rules govern credit over time. First, checking each spot's value against immediate points plus a down-weighted next-spot value shrinks the largest guess error by a fixed fraction every pass—down to 3.1 billionths after 30 passes when future steps carry weight 0.5. Second, subtracting any number that depends only on the current spot leaves the average learning direction mathematically unchanged while stripping out huge run-to-run swings (noise drops from 73.35 down to 0.311).
+Two clean principles govern credit across time. First, checking each spot's value against immediate points plus a down-weighted estimate of the next spot forces the worst remaining guess error to shrink by a fixed fraction on every pass—converging reliably toward exact long-run values whenever future steps carry weight below one. Second, subtracting any baseline that depends only on where you started averages out to zero over time, so it never biases which move looks better, yet immediately centers every update around zero: moves that beat expectations get pushed up, and moves that fell short get pushed down.
 
-**Exact condition that breaks it:** Because real problems have far too many situations to store in an exact lookup table, the usual-score estimator must be a learned math model. If that estimator guesses badly on unfamiliar situations, trusting its one-step check feeds wrong bias back into itself.
+**Exact condition that breaks it:** Real tasks have far too many situations to fit in an exact lookup table, so the "usual score" estimator must itself be a learned math model. Whenever that model guesses badly on unfamiliar territory, trusting its one-step check feeds biased errors right back into training.
 
 ## 3. Why It Is a Problem & Why It Is Hard
-- **Why it is a problem:** Real tasks have more possible situations than atoms in the universe, so exact value tables cannot fit in computer memory—yet grading every move by the raw final score of a long run is far too noisy to learn quickly.
-- **Why it is hard:** Every credit method sits on a hard balance: full end-to-end scores are unbiased but wildly noisy, while learned short-step value guesses are quiet but can drift into wrong answers when trained on stale records.
+- **Why it is a problem:** Real environments contain more possible situations than any computer memory could ever tabulate, yet grading every decision by raw end-of-run totals is far too noisy for steady learning.
+- **Why it is hard:** Every credit scheme must balance two opposing errors: full end-of-run totals are honest but wildly noisy, while learned one-step value guesses are calm and quiet but can drift into systematic error when trained on stale data.
 
 ## 4. Cause-and-Effect Chain
-1. Why 1 — Why does basic score-based learning crawl on long tasks? Because each update jumps wildly up and down from one run to the next.
-1. Why 2 — Why do the updates jump so violently? Because multiplying an early move by the entire run's score mixes in points earned earlier and unrelated randomness from dozens of later steps.
-1. Why 3 — Why do dropping past points and subtracting the usual score cut noise 235.89×? Because the removed terms average to zero over time, so removing them keeps the exact right direction while collapsing spread.
-1. Why 4 — Why can we not just run exact one-step checks on every state? Because exact tables require visiting every possible situation, which explodes far past what any computer can store in robotics or language.
-1. Why 5 — What deep limit forces this trade-off? Late feedback: when outcomes arrive many steps after choices, you must always balance noisy full-run truth against imperfect short-step estimates.
+1. Why 1 — Why does basic outcome-based learning crawl on long multi-step tasks? Because update steps swing wildly up and down from one trial to the next.
+1. Why 2 — Why do those updates bounce so violently? Because multiplying an early choice by the entire run's score mixes in points earned before the choice ever happened and unrelated randomness from dozens of later steps.
+1. Why 3 — Why do dropping past points and subtracting the usual score quiet the noise without corrupting learning? Because the subtracted terms average to zero across runs, keeping the exact right direction while collapsing spread.
+1. Why 4 — Why can we not simply solve exact one-step value checks for every situation? Because exact lookup tables require visiting and storing every possible state, which explodes impossibly in vision, language, or robotics.
+1. Why 5 — What deep limit forces this trade-off? Late feedback: whenever outcomes arrive many steps after choices, every learner must balance noisy end-to-end truth against imperfect short-step estimates.
 
 ## 5. Why the Fix Works
-Ignoring past points removes zero-signal history, subtracting the spot's expected score centers every update around zero (only moves better than usual get pushed up), and blending short and long lookaheads trades a tiny bias for a 235.89× drop in noise.
+Dropping past points strips out zero-cause history, subtracting what a starting spot usually earns turns every update into a clean "better or worse than expected?" comparison, and blending short lookaheads with longer outcomes trades a tiny controlled bias for a dramatic drop in update noise.
 
 ## 6. Research, Lab & Production Views (2026)
-- **Universities:** Exact dynamic programming shows one-step checks shrink worst-case guess error by a fixed fraction every round whenever future steps carry weight below 1. Recent 2026 research reconnects blended advantage scores back to selective credit traces that work even without a separate value network.
-- **Frontier Labs:** Large language-model and image-model labs often drop the separate value estimator completely to save half their chip memory, replacing it with the average score of a group of attempts on the same prompt.
-- **Live Systems:** Value estimators trained on old logged records routinely overrate moves that rarely appeared in the logs unless penalized downward or refreshed with fresh live runs.
-- **Gap Between Papers and Real Use:** Removing the separate value estimator saves memory and avoids bad value guesses, yet brings back high delayed-feedback noise on long multi-step tasks—pushing teams toward group averages and targeted step credit.
+- **Universities:** Exact dynamic programming guarantees that repeated one-step checks shrink worst-case value error steadily whenever future steps are discounted, while recent theory reconnects blended advantage scores to selective credit methods that need no separate value model.
+- **Frontier Labs:** Language and image labs increasingly drop the separate value estimator entirely to save half their chip memory, substituting the average score across a group of candidate attempts on the same prompt as a built-in baseline.
+- **Live Systems:** Value models trained on historical logs routinely overestimate rare moves absent from those logs unless explicitly penalized downward or refreshed with fresh live trials.
+- **Gap Between Papers and Real Use:** Dropping the separate value model saves huge memory and avoids bad value extrapolation, yet reintroduces delayed-feedback noise on long multi-step tasks—pushing teams toward group averages paired with targeted step credit.
 
 ## 7. Measured Lab Results
-> One-step checks cut worst value-guess error down to 3.1 billionths in 30 rounds; dropping past points, subtracting the usual average, and blending lookaheads cut update noise 235.89×.
+> Grading an early move by the entire run mixes in earlier points and later luck; dropping past points, subtracting what that spot usually earns, and checking one step ahead strip out noise without shifting the right learning direction.
 
 | Measured Quantity | Value |
 |---|---|
-| Largest value-guess error left after 30 one-step checks | `3.1e-09` |
+| Remaining value-guess error after repeated one-step checks | `3.1e-09` |
 | Worst error shrink ratio per one-step check | `0.5` |
-| Exact value of move +1 at start (7/6) | `1.166667` |
-| Exact value of move -1 at start (13/6) | `2.166667` |
-| Update noise when grading with the full run score | `73.3506` |
+| Exact long-run value of the first option | `1.166667` |
+| Exact long-run value of the second option | `2.166667` |
+| Update noise under raw full-run scoring | `73.3506` |
 | Update noise after dropping past points | `33.9753` |
 | Update noise after subtracting the usual score | `1.5384` |
 | Update noise after blending short and long lookaheads | `0.311` |
-| Total noise drop from raw score to blended score (times smaller) | `235.89` |
+| Relative noise drop from raw scoring to blended baselines | `235.89` |
 
 ## 8. Related Concepts & Self-Check Questions
-### Why Comparing Each Move Against the Usual Score Cuts Noise Over 200 Times
-When a long sequence of decisions earns one final score at the end, judging an early move by the whole run mixes in earlier points and dozens of later random events. Dropping past points, subtracting what that starting spot usually earns, and checking one step ahead keeps the exact right learning direction while cutting random update noise more than 200 times.
+### Why Comparing Each Move Against the Usual Score Cuts Noise Without Bias
+When a long sequence earns one outcome at the end, judging an early move by the entire run mixes in earlier points and later luck. Ignoring past points, subtracting what that starting spot usually earns, and checking one step ahead keeps the exact right learning direction while removing almost all of that random static.
 
-- **Mechanism:** Three exact facts simplify delayed credit. First, points earned before a decision cannot have been caused by that decision, so dropping them removes pure noise. Second, subtracting the average score usually earned from the current spot centers updates around zero: better-than-usual moves get pushed up and worse-than-usual moves get pushed down without biasing the average. Third, updating each spot's value by checking immediate points plus a fraction of the next spot's value shrinks the largest guess error by that same fraction every pass.
-- **Worked numbers:** In Lab 02, update noise drops from 73.35 (full run) to 33.99 (future only) to 1.54 (minus usual average) to 0.311 (blended lookahead), a 235.89× reduction.
-- **Common mistake:** Thinking subtracting the usual score biases the learner or throws away real information.
-- **Where it stops working:** When the estimated average for a spot is itself learned by a math model on unfamiliar situations, a wrong estimate can introduce error even while quieting noise.
+- **Mechanism:** Three simple rules untangle delayed credit. First, points earned before a move could never have been caused by that move, so dropping them eliminates pure distraction. Second, subtracting the usual average score for that starting spot centers every update around zero without shifting which action is best: stronger-than-usual moves get reinforced, weaker-than-usual moves get suppressed. Third, updating each spot's value from immediate points plus a down-weighted next-spot value shrinks the largest remaining guess error reliably on every pass.
+- **Worked numbers:** Stripping past points cuts update noise more than in half immediately, subtracting the starting spot's usual average cuts it by an order of magnitude further, and blending short lookaheads shrinks remaining noise by more than two orders of magnitude overall.
+- **Common mistake:** Believing that subtracting a spot's usual score biases the learner or throws away useful information.
+- **Where it stops working:** When the usual-score estimator is itself a learned neural network facing unfamiliar states, a bad estimate can inject bias even while making updates look smooth.
 
 ## 9. Limits, Disproof Check & Primary Sources
 - **Core limit:** Late feedback (`feedback_or_delay`)
-- **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen moves. Group-average baselines stall whenever all sampled attempts on a prompt tie with the exact same score (leaving zero difference to learn from).
-- **Disproof check:** If raw full-run scoring matched baseline-subtracted blended updates in noise on long tasks, or if down-weighted one-step checks failed to shrink error each round, this principle would be wrong.
+- **Where it stops:** Learned value checks break when the estimator extrapolates wildly onto unseen actions. Group-average baselines stall completely whenever every sampled attempt on a hard prompt ties with the exact same score, leaving zero contrast to learn from.
+- **Disproof check:** If grading moves by raw full-run totals learned just as steadily as baseline-subtracted blended updates on long tasks, or if discounted one-step checks failed to shrink value error each round, this principle would be wrong.
 - **Lab script:** `labs/lab02_foundations_bellman_and_value_approximation.py`
 
 **Research paper terminology:**

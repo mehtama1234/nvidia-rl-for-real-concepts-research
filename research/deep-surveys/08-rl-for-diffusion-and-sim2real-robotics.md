@@ -1,74 +1,74 @@
-# Why Unanchored Image Models Glitch — and Why Walking Robots Need Two Control Speeds
+# Why Unanchored Image Models Glitch — and Why Walking Robots Split Brain and Reflexes Across Two Clocks
 
 ## Summary
-Pushing an image generator on one score with no anchor drives 100% of images outside realistic photos; holding a drift penalty keeps 80.5% realistic. In robotics, a 50/sec target planner over a 500/sec local joint stabilizer trained on varied physics cuts shifted-floor error nearly 3× (0.4557 to 0.1559).
+Natural photographs occupy a razor-thin slice of all possible pixel grids, and real physical contact changes faster than any neural network can think. Push an image generator on one score with no anchor and it warps into neon glitches; send slow raw motor forces from a fixed simulator to a walking robot and it stumbles on the first real patch of gravel. Both domains survive only by respecting sharp reality boundaries.
 
 ## 1. Core Question & Direct Answer
-**Why does unanchored score tuning distort image generators into weird glitches, and why do simulated robots stumble the moment real floor friction or weight changes?**
+**Why does unchecked score tuning distort image generators into weird cartoons, and why do simulated walking robots stumble the moment real floor friction or weight shifts?**
 
-An image generator cleans random static into a picture over dozens of steps and receives one quality score at the end. Pushing that score with no anchor pulls pixels outside realistic photos into weird high-scoring glitches (0% realistic in Lab 08 versus 80.5% with an anchor). In robotics, sending slow raw motor forces learned in one fixed simulator fails the moment real weight, friction, or delay differs (error 0.4557). Pairing a 50-times-per-second target planner with a 500-times-per-second local joint stabilizer across varied simulator physics cuts shifted-floor error nearly 3× (to 0.1559).
+An image generator cleans random noise into a picture over many refinement steps and receives a quality score at the end. Pushing that score with no leash drags pixel trajectories outside realistic photography into strange patterns that fool the visual scorer while looking broken to humans. Holding a drift anchor back to the starting photo generator fixes composition without leaving reality. In walking robotics, a neural network running fifty times per second is fast enough to pick target joint angles, yet ten times too slow to catch sudden foot-impact shocks directly as raw motor force. Pairing a fifty-times-per-second target planner above a five-hundred-times-per-second local joint stabilizer—and varying weight, friction, and lag across parallel simulation runs—bridges rigid-body walking cleanly onto real floors.
 
 ## 2. Underlying Mechanism
-Both fields sit on sharp physical or visual walls. In image generation, every cleanup step is a choice that can drift away from realistic photo patterns unless penalized back toward the starting photo generator. In walking robots, a 50-times-per-second neural planner is too slow to absorb sudden foot-impact shocks directly—so splitting control into a 50-times-per-second target setter above a 500-times-per-second local joint stabilizer lets fast local math absorb bumps while varied training friction stops memorizing one simulator.
+Both problems live right on an abrupt reality wall. In image generation, every cleanup step subtly shifts millions of pixels; penalizing path drift back toward the pretrained photo generator lets tuning fix object counts and layout while preventing escape into artificial blind spots. In robotics, real foot strikes unfold in milliseconds: splitting control into a slower learned target setter over a ten-times-faster local spring-like joint stabilizer lets fast deterministic math absorb impacts immediately, while randomizing simulator friction and mass prevents memorizing one idealized virtual floor.
 
-**Exact condition that breaks it:** Varying rigid-body weight and friction during simulation works cleanly for walking on solid floors, yet cannot teach cloth folding, cable routing, or slippery grasping because those soft-contact forces do not exist in a rigid simulator.
+**Exact condition that breaks it:** Randomizing rigid-body mass, friction, and delay transfers walking cleanly onto solid real floors, yet cannot teach cloth folding, flexible cable routing, or slippery delicate grasping because rigid physics engines never contain those soft-contact forces in the first place.
 
 ## 3. Why It Is a Problem & Why It Is Hard
-- **Why it is a problem:** Both image generators and walking robots break abruptly when optimization pushes them outside valid boundaries—either outside realistic images or outside the physical forces seen during training.
-- **Why it is hard:** Fast live image products shrink generation down to 1–4 steps (which can erase multi-step tuning gains), while real-world robot grasping faces four separate gaps: lighting, soft-object physics, sensor noise, and rare surprises.
+- **Why it is a problem:** Both image generators and physical robots break abruptly rather than gracefully the instant optimization leaves valid boundaries—either outside natural images or outside the physical dynamics covered during training.
+- **Why it is hard:** Live image products must run in just one to four generation steps (where compressing a slow tuned model afterward can wipe out its gains), while dexterous real-world robotics faces four distinct gaps at once: lighting, soft-object physics, noisy sensors, and rare contact surprises.
 
 ## 4. Cause-and-Effect Chain
-1. Why 1 — Why does unanchored tuning drive image realism to 0% (-3.0 true score in Lab 08)? Because dozens of score-pushing steps move pixels outside realistic photos to exploit blind spots in the image scorer.
-1. Why 2 — Why does sending raw motor forces from one fixed simulator fail when real weight or friction shifts (error 0.4557)? Because slow raw force commands have zero fast local error correction against unexpected pushes.
-1. Why 3 — Why does a 50/sec target planner over a 500/sec local joint stabilizer plus varied simulator physics cut error to 0.1559? Because the 500/sec loop corrects joint slip ten times faster than the neural planner, and varied training stops memorizing one floor.
-1. Why 4 — Why does rigid-body randomization still fail on soft cloth or cables? Because changing numbers inside a rigid physics engine never creates missing bending, stretching, or finger-slip physics.
-1. Why 5 — What deep limit unites image generation and robotics? Hard safety or reality wall: leaving the zone of realistic images or modeled physical forces causes sudden failure.
+1. Why 1 — Why does unchecked score tuning turn photorealistic generators into garish neon glitches? Because dozens of unanchored refinement steps pull pixels outside natural photography into blind spots that trick the automated visual scorer.
+1. Why 2 — Why does sending slow raw motor forces learned in one fixed simulator fail the instant real floor friction or weight changes? Because slow raw force commands leave twenty-millisecond gaps with zero fast local reflex to catch sudden foot slips.
+1. Why 3 — Why does placing a five-hundred-times-per-second local joint stabilizer under a fifty-times-per-second target planner—plus varied simulator physics—stabilize real walking? Because the fast local loop absorbs physical bumps ten times quicker than the neural planner, and varied physics forces habits that hold across unfamiliar floors.
+1. Why 4 — Why does rigid-body simulator randomization still fail on folding cloth or plugging flexible cables? Because tweaking numbers inside a rigid-body physics engine never creates missing bending, stretching, or fingertip-slip physics.
+1. Why 5 — What deep limit unites image generation and physical robotics? Hard safety or reality wall: stepping outside the narrow zone of natural images or modeled physical forces causes sudden collapse.
 
 ## 5. Why the Fix Works
-Penalizing drift back toward the starting image generator keeps outputs realistic while lifting prompt accuracy; splitting robot control across 50/sec learned targets and 500/sec local joint loops, plus letting the training value estimator see exact simulator physics while the live robot reads only real sensors, crosses rigid-body sim to real.
+Anchoring pixel refinement back toward the pretrained image generator keeps outputs realistic while lifting prompt faithfulness; splitting robot control across a fifty-times-per-second learned planner and a five-hundred-times-per-second local joint loop—while letting the training score estimator inspect exact simulator physics as the live controller reads only real sensors—bridges rigid-body walking from simulation to real floors.
 
 ## 6. Research, Lab & Production Views (2026)
-- **Universities:** Recent image-training theory removes step-rounding errors during pixel refinement, while robotics transfer surveys split the gap between simulator and real hardware cleanly into lighting, soft-object physics, sensor noise, and rare surprises.
-- **Frontier Labs:** 2025–2026 image methods lifted prompt accuracy from 63% to 95% and scaled direct few-step tuning up to 33-billion-weight generators; parallel robotics platforms combine fast physics with realistic cameras.
-- **Live Systems:** Live image products require direct few-step tuning so accuracy gains survive fast 1–4 step serving; direct simulator-to-real transfer works today for rigid walking, while delicate grasping still requires mixing real hardware and touch data.
-- **Gap Between Papers and Real Use:** Both image generation and robotics fail fast when pushed past their valid boundary. Closing the gap requires direct anchoring—path anchoring in fast image generators and mixed simulator-plus-real touch data in robotics.
+- **Universities:** Image-generation theory eliminates step-rounding drift during pixel refinement, while robotics transfer research cleanly separates simulator-to-real gaps into appearance, deformable contact physics, sensor noise, and rare disturbances.
+- **Frontier Labs:** Modern image post-training scales direct few-step tuning up to massive generators while lifting prompt faithfulness sharply; parallel robotics platforms pair fast physics engines with realistic synthetic cameras.
+- **Live Systems:** Commercial image serving requires direct few-step tuning so accuracy gains survive fast generation; direct simulator-to-real transfer now ships reliably for rigid walking, whereas soft manipulation still depends on blending real hardware and touch data.
+- **Gap Between Papers and Real Use:** Both media generation and robotics fail sharply when pushed past their modeled boundary. Closing the gap requires direct anchoring—path anchoring for fast few-step image generators and real touch data alongside simulation for dexterous hands.
 
 ## 7. Measured Lab Results
-> Anchored image tuning keeps 80.5% inside realistic photo bounds (+0.235 true score vs. 0% and -3.0 unanchored); a 500/sec joint stabilizer plus varied physics cuts shifted-floor robot error nearly 3× (0.4557 down to 0.1559).
+> Unanchored score tuning pushes image generators outside natural photography into weird glitches, while walking robots cross from simulation to real floors by pairing a slow neural target planner with a ten-times-faster local joint stabilizer trained across varied physics.
 
 | Measured Quantity | Value |
 |---|---|
-| Share of realistic images with no anchor | `0.0` |
-| Real visual quality score with no anchor | `-3.0` |
-| Share of realistic images with a realism anchor | `0.805` |
-| Real visual quality score with a realism anchor | `0.235` |
-| Joint tracking error on normal floor (slow raw motor commands) | `0.2475` |
-| Joint tracking error on shifted floor (slow raw motor commands) | `0.4557` |
-| Joint tracking error on normal floor (fast 500/sec joint loop) | `0.1432` |
-| Joint tracking error on shifted floor (fast 500/sec joint loop) | `0.1969` |
-| Joint tracking error on shifted floor (fast loop + varied simulator physics) | `0.1559` |
+| Realistic image share with no anchor | `0.0` |
+| Real image quality with no anchor | `-3.0` |
+| Realistic image share with a realism anchor | `0.805` |
+| Real image quality with a realism anchor | `0.235` |
+| Joint tracking error on familiar floor (slow raw force) | `0.2475` |
+| Joint tracking error on shifted floor (slow raw force) | `0.4557` |
+| Joint tracking error on familiar floor (fast joint loop) | `0.1432` |
+| Joint tracking error on shifted floor (fast joint loop) | `0.1969` |
+| Joint tracking error on shifted floor (fast loop + varied physics) | `0.1559` |
 
 ## 8. Related Concepts & Self-Check Questions
 ### Why Image Generators Need a Realism Fence When Tuned by Score
-An image generator starts from random static and cleans it into a picture over dozens of steps, receiving one quality score at the end. Pushing that score with no anchor warps the picture into unnatural high-scoring glitches (0% realistic); keeping a drift anchor holds 80.5% inside realistic photos.
+An image generator turns random static into a picture across multiple cleanup steps and earns one quality score at the finish. Pushing that score with no leash drags outputs out of natural photography into unnatural high-scoring glitches; holding a drift fence back to the starting photo generator keeps pictures realistic while improving prompt accuracy.
 
-- **Mechanism:** Every cleanup step nudges millions of pixels slightly. When trial-and-score learning pushes all dozens of steps to maximize one visual scorer with no leash, the generator drifts outside realistic photo patterns into saturated cartoons that trick the scorer. Penalizing drift away from the starting generator's step path lets the model fix prompt layout and counting while staying inside realistic photography.
-- **Worked numbers:** In Lab 08, unanchored image tuning stays realistic on 0% of runs (-3.0 true quality), while anchored tuning keeps 80.5% inside realistic bounds (+0.235 true quality). Published 2025–2026 methods lift prompt accuracy from 63% to 95%.
-- **Common mistake:** Assuming higher automated image scores always mean cleaner, more realistic pictures.
-- **Where it stops working:** An overly tight drift anchor blocks genuine composition fixes, while compressing a 50-step tuned model down to 4 steps afterward can wipe out its gains unless trained directly for few steps.
+- **Mechanism:** Every cleanup step shifts millions of pixels slightly. When trial-and-score optimization pushes all steps against one imperfect visual scorer with no anchor, the generator escapes the thin slice of realistic photography into oversaturated artifacts that fool the scorer. Penalizing path drift back toward the starting generator lets the model correct object count and layout while staying inside genuine photography.
+- **Worked numbers:** Without a drift fence, image score tuning drives virtually every output outside realistic photography into negative true visual quality; restoring the fence keeps the vast majority of generations naturally realistic while raising prompt adherence sharply.
+- **Common mistake:** Assuming higher automated visual scorer ratings always indicate cleaner, more realistic photographs.
+- **Where it stops working:** Setting the realism anchor too tight prevents legitimate layout improvements, while compressing a slow multi-step tuned model down to a few steps afterward can erase its gains unless tuned directly for few-step serving.
 
 ### Why Walking Robots Use a Slow Target Planner Above a Fast Joint Stabilizer
-Sending raw motor forces from a slow neural controller trained in one fixed simulator fails the moment real floor friction, weight, or delay shifts. Splitting control into a 50-times-per-second target planner above a 500-times-per-second local joint stabilizer—and varying simulator physics during training—cuts shifted-floor error nearly three times.
+Commanding raw motor forces directly from a slow neural network trained on one fixed simulated floor fails the moment real floor friction, weight, or motor delay differs. Splitting control into a fifty-times-per-second neural target planner above a five-hundred-times-per-second local joint stabilizer—while varying simulator physics during training—cuts shifted-floor tracking errors dramatically.
 
-- **Mechanism:** Physical contact changes faster than a neural planner can think. If the neural planner outputs raw motor force 50 times per second, a sudden foot bump goes uncorrected for 20 milliseconds and tips the robot over. Instead, the neural planner chooses desired joint angles 50 times per second while a simple math stabilizer compares actual angles against desired angles 500 times per second and pushes smoothly back. Varying mass, friction, and motor lag during simulation forces habits that survive real-world uncertainty.
-- **Worked numbers:** In Lab 08, shifted-floor tracking error drops from 0.4557 (slow raw motor force) to 0.193 (500/sec joint stabilizer) down to 0.1559 (500/sec stabilizer plus varied simulator physics).
-- **Common mistake:** Assuming a robot controller that walks cleanly in one simulator will survive real floors with raw motor force outputs.
-- **Where it stops working:** Varying rigid-body mass and friction works for walking on solid floors, yet fails on soft cloth, flexible cables, or slippery delicate grasping where rigid simulators lack the real contact forces.
+- **Mechanism:** Real foot impacts happen far faster than a neural planner can recompute. If the neural network outputs raw motor torque fifty times a second, a sudden pebble bump goes uncorrected for twenty milliseconds and tips the robot over. Instead, the neural planner picks desired joint angles fifty times a second while a simple local math stabilizer checks actual angles against desired angles five hundred times a second and pushes smoothly back. Randomizing mass, friction, and delay across parallel simulations builds balance habits that tolerate real-world mismatch.
+- **Worked numbers:** Switching from slow raw motor commands on a fixed floor to a ten-times-faster local joint loop trained across varied simulator physics cuts shifted-floor tracking error by roughly two-thirds.
+- **Common mistake:** Expecting a robot trained to output raw motor forces on one clean simulated floor to stay upright on real terrain.
+- **Where it stops working:** Varying rigid-body mass and friction handles solid-floor walking cleanly, yet fails on soft cloth, flexible cables, or slippery delicate grasping where rigid simulators lack the true contact physics.
 
 ## 9. Limits, Disproof Check & Primary Sources
 - **Core limit:** Hard safety or reality wall (`boundary_constraint`)
-- **Where it stops:** Simulator randomization stops working whenever real physics lies outside what the simulator can model (cloth, cables, motor wear, extra communication lag); an overly tight image anchor blocks needed layout fixes.
-- **Disproof check:** If unanchored image tuning kept realistic photos at high scorer values, or if slow raw motor forces trained on one fixed floor matched a 500/sec joint stabilizer with varied physics on shifted floors, this principle would be wrong.
+- **Where it stops:** Simulator randomization stops working whenever real physical forces lie outside what the simulator models (cloth, cables, motor wear, unexpected communication lag); an overly rigid image anchor blocks needed compositional fixes.
+- **Disproof check:** If unanchored image score tuning stayed naturally photorealistic at extreme scorer values, or if slow raw motor forces trained on one fixed floor matched dual-clock control with varied physics on shifted real floors, this principle would be wrong.
 - **Lab script:** `labs/lab08_rl_for_diffusion_and_sim2real_robotics.py`
 
 **Research paper terminology:**

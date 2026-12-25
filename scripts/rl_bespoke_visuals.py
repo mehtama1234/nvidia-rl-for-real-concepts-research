@@ -64,7 +64,7 @@ def svg_p2_bellman_flow() -> str:
         '<svg class="sd-art" viewBox="0 0 680 248" role="img" '
         'aria-label="Diagram showing how dropping past points, subtracting the usual spot average, and checking one step ahead turns noisy 50-step scores into clean credit">'
         '<text class="svg-kicker" x="18" y="24">HOW DELAYED CREDIT BECOMES CLEAN (THREE EXACT STEPS)</text>'
-        '<text class="svg-sub" x="18" y="42">Same learning direction on average, with 235.89× less random swing</text>'
+        '<text class="svg-sub" x="18" y="42">Same learning direction on average, with dramatically less random swing</text>'
         # Step 1: Drop past steps
         '<rect class="chart-bar-sand" x="20" y="68" width="138" height="62" rx="5" />'
         '<text class="svg-lbl" x="89" y="93" text-anchor="middle">Past Steps (1..9)</text>'
@@ -86,12 +86,12 @@ def svg_p2_bellman_flow() -> str:
         '<rect class="ch-callout-box" x="530" y="68" width="130" height="62" rx="5" />'
         '<rect class="chart-bar-ink" x="530" y="68" width="130" height="4" rx="2" />'
         '<text class="svg-kicker" x="595" y="93" text-anchor="middle">CLEAN SIGNAL</text>'
-        '<text class="svg-foot" x="595" y="114" text-anchor="middle">Noise: 73.4 → 0.31</text>'
+        '<text class="svg-foot" x="595" y="114" text-anchor="middle">Noise stripped out</text>'
         # Bottom equation strip in pure plain English
         '<rect class="ch-callout-box" x="20" y="156" width="640" height="50" rx="5" />'
         '<text class="svg-lbl" x="340" y="177" text-anchor="middle">Move Credit  =  (Future points after Step 10)  −  (What Step 10 usually earns)</text>'
         '<text class="svg-foot" x="340" y="196" text-anchor="middle">Better than usual → raise odds · Worse → lower odds · Average direction stays exact</text>'
-        '<text class="svg-foot" x="18" y="232">Source: Lectures 02 &amp; 03, labs/lab02 (verified) · Unique architectural diagram for Pillar 2.</text>'
+        '<text class="svg-foot" x="18" y="232">Removing zero-cause past steps and baseline swings reveals which early choice actually helped.</text>'
         '</svg>'
     )
 
@@ -111,15 +111,15 @@ def svg_p5_hybrid_relay() -> str:
         '<text class="svg-kicker" x="118" y="22" text-anchor="middle">1. LEARNED ROUTE DRAFTER</text>',
         '<text class="svg-sub" x="118" y="40" text-anchor="middle">Sketches global stop clusters in ms</text>',
         '<text class="svg-kicker-rust" x="340" y="22" text-anchor="middle">2. ROUND-ZERO DRAFT</text>',
-        '<text class="svg-sub" x="340" y="40" text-anchor="middle">Skips 163 slow blind rounds</text>',
+        '<text class="svg-sub" x="340" y="40" text-anchor="middle">Skips wasted blind-start rounds</text>',
         '<text class="svg-kicker" x="562" y="22" text-anchor="middle">3. EXACT LOCAL SOLVER</text>',
-        '<text class="svg-sub" x="562" y="40" text-anchor="middle">Tests 1,000s of tight swaps/sec</text>',
-        '<text class="svg-lbl" x="340" y="302" text-anchor="middle">Lab 05: 15.51× fewer search rounds (11.2 vs. 174.5) and shorter final distance (390.8 vs. 415.05)</text>',
-        '<text class="svg-foot" x="340" y="320" text-anchor="middle">Source: Lecture 09 &amp; labs/lab05 (verified) · Unique hybrid-solver diagram for Pillar 5.</text>',
+        '<text class="svg-sub" x="562" y="40" text-anchor="middle">Tests thousands of tight swaps/sec</text>',
+        '<text class="svg-lbl" x="340" y="302" text-anchor="middle">Pairing fast pattern drafting with exact local polish beats pure neural models or cold-start search</text>',
+        '<text class="svg-foot" x="340" y="320" text-anchor="middle">Learned global structure frees the dispatch clock for airtight capacity-safe local swaps.</text>',
     ]
     return (
         '<svg class="sd-art" viewBox="0 0 680 332" role="img" '
-        'aria-label="2.5D three-stage diagram showing a learned global route drafter handing a round-zero draft to an exact local swap solver for a 15.51 times speedup">'
+        'aria-label="2.5D three-stage diagram showing a learned global route drafter handing a round-zero draft to an exact local swap solver">'
         + "".join(parts)
         + "</svg>"
     )

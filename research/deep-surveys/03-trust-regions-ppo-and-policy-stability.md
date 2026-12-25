@@ -67,9 +67,9 @@ A model trained on a fixed library of photos shrugs off one bad update because t
 - **KL early stopping & DAPO / Dr. GRPO** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
 
 **Primary sources:**
-- **Primary Source 1:** `raw-material/auto-ingested/04.txt` (Lecture 04: *Don't Move Too Far: Trust regions, PPO, and policy gradients today*, Gal Dalal, NVIDIA Research, Oct 11, 2026; 29 pages)
+- **Primary Source 1:** `raw-material/auto-ingested/04.txt` (Lecture 04: *Don't Move Too Far: Trust regions, step-capped updates, and policy gradients today*, Gal Dalal, NVIDIA Research, Oct 11, 2026; 29 pages)
   - **SHA-256:** `edb38e48786810c7417703fd609d2bfaa8f8a28e383dc5e5c559316beb164f62`
   - **Inspection Scope:** `complete_source_read`
-- **Primary Source 2:** `raw-material/exercises/ex1-ppo-README.md` (Exercise 1: *Toy PPO — Policy Gradient from REINFORCE to PPO*, Ido Greenberg, NVIDIA Research; 129 lines)
+- **Primary Source 2:** `raw-material/exercises/ex1-ppo-README.md` (Exercise 1: *Toy Step-Capped Policy — Policy Gradient from REINFORCE to Step-Capped Updates*, Ido Greenberg, NVIDIA Research; 129 lines)
   - **SHA-256:** `9b87be06abf728bdb6f25b8b1baf4de76815634fc981ff38208ec4b346e6b753`
   - **Inspection Scope:** `complete_source_read`

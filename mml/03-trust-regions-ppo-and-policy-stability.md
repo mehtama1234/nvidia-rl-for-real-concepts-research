@@ -44,5 +44,5 @@ Capping raw changes to internal model numbers does not protect behavior, because
 - **Trust region / KL divergence** — *a fence measured by how much choice odds shift, not raw parameter size*
 - **PPO clipped objective** — *a flat ceiling that stops rewarding further odds pushes on one batch*
 - **KL early stopping & DAPO / Dr. GRPO** — *halting extra passes when total drift hits a ceiling, and tuning upper caps so rare good moves survive*
-- **Survey:** `research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md` (`1706fed9211453cf…`)
+- **Survey:** `research/deep-surveys/03-trust-regions-ppo-and-policy-stability.md` (`267f3df93cd864c9…`)
 - **Primary Sources:** `raw-material/auto-ingested/04.txt, ex1-ppo-README.md, arXiv:2503.20783, arXiv:2605.05965`

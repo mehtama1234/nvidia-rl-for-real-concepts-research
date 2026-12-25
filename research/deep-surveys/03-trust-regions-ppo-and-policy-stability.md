@@ -31,7 +31,7 @@ Capping each move's probability ratio removes the incentive to overshoot on a si
 
 ## 6. Research, Lab & Production Views (2026)
 - **Universities:** Optimization theory shows that keeping new choice odds close to the data-collecting odds guarantees steady improvement bounds. 2025–2026 studies also show that symmetric caps and careless length division can unfairly favor short wrong answers or starve rare creative moves.
-- **Frontier Labs:** Modern language and image training recipes widen the upper ratio cap slightly so rare good ideas can still grow, while keeping strict shift monitoring active on every pass.
+- **Frontier Labs:** Modern language and image training setups widen the upper ratio cap slightly so rare good ideas can still grow, while keeping strict shift monitoring active on every pass.
 - **Live Systems:** Capped probability updates power both parallel robotics simulators and language-model tuning, yet live training jobs must watch three meters continuously: measured overall odds shift, how many moves hit the cap, and how old worker batches are.
 - **Gap Between Papers and Real Use:** Many teams assume setting one step-cap limit guarantees safety, overlooking that multiple passes and slow background workers quietly push overall shift past the safe limit unless an early-stop switch catches it.
 

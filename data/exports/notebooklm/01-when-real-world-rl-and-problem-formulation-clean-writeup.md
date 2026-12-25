@@ -7,7 +7,7 @@
 
 When you only copy expert moves, one small mistake pushes you into a spot the experts never showed you, so you cannot recover. Switching to a score lets you practice recovery and invent stronger moves, yet a sloppy score invites a cheap shortcut that beats the score while ruining the real goal. The answer changes when clear right answers already exist or your choice does not change the next situation, because plain copying works cleanly there.
 
-## 2. 5-Rung Why-Ladder
+## 2. Cause-and-Effect Chain
 1. **What changed:** Shifted from supervised imitation of fixed expert labels to reward-driven interactive learning, paired with seven problem-formulation axes (data source, training bottleneck, inference bottleneck, exploration, reward design, generalization scope, and multi-agent coupling) from Lectures 01 and 05.
 2. **Why it helps:** Scoring outcomes across interactive rollouts exposes the learner to off-demonstration states and lets it practice recovery actions, while matching the algorithm to the true data, compute, and reward structure prevents wasting budget on mismatched loops.
 3. **Why that matters:** Directly confronts the incentive and proxy gap: a dense proxy score triggers reward hacking (gaming the metric instead of solving the task), whereas a sparse true score stalls learning in local optima or zero-signal regions.

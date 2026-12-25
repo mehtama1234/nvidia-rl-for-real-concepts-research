@@ -4,9 +4,8 @@
 
 ## Source: `analysis/survey/themes-and-3-lens-survey.md`
 
-# Learning by Trial and Score (2026) — Plain-English Three-Lens Field Survey
+# Learning by Trial and Score (2026) — Research, Lab & Production Survey
 
-> **How This Survey Is Written:** Simple everyday language · Zero assumed background · Zero analogies · Zero clichés · Verified local sources only.
 > **Primary Sources:** 12 verified course slide decks (`raw-material/auto-ingested/01.txt`–`14.txt`), 3 hands-on exercises (`raw-material/exercises/`), 6 verified 2024–2026 research notes (`raw-material/frontier-sources/`), and 8 reproducible CPU labs (`labs/run_all_labs.py`).
 
 ---
@@ -22,7 +21,7 @@
 | **Clock and hardware time** | Strict time limits (two millionths of a second on a network card, one minute for truck routes) rule out slow search or big math models. |
 | **Hidden state** | When sensors hide part of what is really happening, a controller cannot act cleanly without extra history or hidden-state training. |
 
-## Summary of All 8 Pillars
+## Overview Across All Eight Domains
 
 | # | Pillar | Lectures | Core Limit | Verified Lab Proof |
 |---|---|---|---|---|
@@ -41,4 +40,4 @@
 
 - **Core Limit:** Wrong score vs. real goal
 - **Verified Sources:** `raw-material/auto-ingested/01.txt (pp. 3–24), 05.txt (pp. 2–27), ex2-llm-sentiment-README.md, labs/lab01`
-- **In 20 Seconds:** Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% surviva
+- **Summary:** Copying clean recordings teaches zero error recovery: one small slip puts the system in an unseen state where mistakes stack up (24.25% surviva

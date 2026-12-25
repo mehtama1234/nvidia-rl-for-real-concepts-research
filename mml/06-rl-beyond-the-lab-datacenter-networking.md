@@ -1,32 +1,32 @@
 # Why do large math models drop data packets on a high-speed datacenter cable, and how do tiny yes-or-no decision trees and matching endpoint views fix it?
 
-> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** cable, delay, tree, drop, agree
+> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Key terms:** cable, delay, tree, drop, agree
 
-## In 20 Seconds (Plain English · Zero Background · Zero Analogies)
+## Summary
 On a cable moving 100 billion bits per second, switch memory fills in two millionths of a second—far too fast for large math models (108.63 dropped packets). Running updates directly inside tiny integer decision trees finishes on time with 0.0 drops, and matching local views on both cable ends sync sleep windows with zero messages.
 
-## Direct Plain-English Answer
+## Direct Answer
 On a datacenter cable moving 100 billion bits every second, traffic jams build up in millionths of a second, and news of a jam already arrives one full round-trip late. Each sending-rate choice has about two millionths of a second before switch memory overflows. A standard large math model finishes too late—dropping 108.63 packets in Lab 06. Training tiny yes-or-no integer decision trees directly on the network card reacts roughly 500× faster with 0.0 drops, and giving both cable ends identical local views lets them sync sleep windows with zero extra messages (+16.24% net server speed).
 
-## Asking 'Why?' Five Times (Core Limit: Late feedback)
+## Cause-and-Effect Chain (Core Limit: Late feedback)
 1. Why 1 — Why does a large math traffic controller drop 108.63 packets while a tiny decision tree drops 0.0? Because the math model takes longer to compute an answer than the switch buffer takes to fill at 100 billion bits per second.
 1. Why 2 — Why train directly inside decision trees instead of training a large math model first and copying it into a tree later? Because copying smooth curves into sharp tree splits loses accuracy on sudden traffic spikes; updating trees directly keeps sharp control.
 1. Why 3 — Why can each traffic stream not just maximize its own raw speed? Because greedy streams starve neighbors and trigger network-wide pause jams; fairness-balanced scores prevent deadlocks.
 1. Why 4 — Why does net server cluster speed reach +16.24% when both cable ends see the same view, yet fall to +6.76% when views differ? Because zero-message coordination relies on both ends making the exact same sleep decision simultaneously.
 1. Why 5 — What deep limit drives all four facts? Late feedback (plus hardware clock time): physical round-trip travel delay and two-microsecond chip deadlines rule out slow math models and chatty handshakes.
 
-## Deep Principle Directly (No Analogy)
+## Underlying Mechanism
 Hardware speed sets the model type before training even begins. At 100 billion bits per second, tens of kilobytes arrive every microsecond, so multi-layer matrix math finishes after the memory buffer has already overflowed; an integer yes-or-no tree runs in nanoseconds on simple network-card chips. For link power and timing coordination, sending handshake messages wastes the exact microseconds you want to save—so both ends must read identical local traffic cues so their choices match 100% of the time (when views differ, agreement falls to 68.5% and net cluster gain drops from +16.24% to +6.76%).
 
 - **Exact condition that breaks it:** Zero-message cable coordination breaks the moment hardware clocks or local traffic counters drift between the two ends of the cable, causing one side to sleep while the other sends.
 - **Why the fix works:** Computing trial-and-score updates directly inside integer decision trees fits inside the two-microsecond network-card budget (~500× faster than a large math model), fairness-balanced scores stop flow starvation, and matching local views keep both cable ends synchronized without extra messages.
 - **Where it stops working:** Zero-message link coordination breaks when hardware clocks or traffic measurements drift apart between endpoints, and live training stops working without hard safety fallbacks.
-- **How to disprove this:** If a slow large math controller kept zero packet drops under bursty high-speed traffic without microsecond reaction time, or if mismatched cable ends kept the full +16.24% cluster speedup, this principle would be wrong.
+- **Disproof check:** If a slow large math controller kept zero packet drops under bursty high-speed traffic without microsecond reaction time, or if mismatched cable ends kept the full +16.24% cluster speedup, this principle would be wrong.
 
-## Verified CPU Lab Check
+## Measured Lab Check
 - **Measured result:** Tiny integer decision trees cut dropped packets from 108.63 down to 0.0 at 95.3% cable use; matching views on both cable ends keep 100% zero-message agreement and +16.24% net server speedup (vs. +6.76% mismatched).
 
-## Four Deep Why-Questions (Check Your Understanding)
+## Self-Check Questions
 - **Q:** Why does a smarter neural controller drop 108.63 packets while a simpler tree drops 0?
   - *Direct answer:* Because at 100 gigabits per second, the switch buffer overflows while the neural model is still computing its answer.
   - *Common mistake:* Assuming a more expressive model always performs better on live hardware.
@@ -40,9 +40,9 @@ Hardware speed sets the model type before training even begins. At 100 billion b
   - *Direct answer:* Any asymmetry in clocks, counters, or packet delays that makes one end see a slightly different state than the other.
   - *Common mistake:* Assuming two ends of a real cable always read perfectly identical counters.
 
-## Paper Names & Verified Source
+## Research Terminology & Primary Sources
 - **GBRL (Gradient-Boosted RL)** — *running trial-and-score updates directly inside fast integer yes-or-no decision trees*
 - **RTT (Round-Trip Time)** — *the physical travel delay before a sender sees how its sending rate filled a switch queue*
 - **LinkRL symmetry** — *giving both ends of a cable identical local views so they coordinate without sending messages*
-- **Pinned Survey:** `research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md` (SHA-256: `046df980c8059253…`)
+- **Survey:** `research/deep-surveys/06-rl-beyond-the-lab-datacenter-networking.md` (`bcc83272dae4d857…`)
 - **Primary Sources:** `raw-material/auto-ingested/10.txt (pp. 1–32), datacenter-networking-and-safe-offline-rl.md (arXiv:2311.12244, arXiv:2402.17217, arXiv:2501.13457, arXiv:2610.27575), labs/lab06`

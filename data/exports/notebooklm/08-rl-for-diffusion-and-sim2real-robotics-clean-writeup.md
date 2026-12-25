@@ -7,7 +7,7 @@
 
 Every generator and robot lives inside hard walls like image realism, joint stops, and floor grip. Pushing a picture maker past its realism wall turns clean art into noisy tricks, while a robot trained on one flat floor falls when real grip or timing shifts. Adding a fast virtual spring under each slow decision step steadies motion, and practicing varied slips stops small errors from turning into wild drift. If you never train on recovery and varied walls, one tiny bump ruins the whole run.
 
-## 2. 5-Rung Why-Ladder
+## 2. Cause-and-Effect Chain
 1. **What changed:** Diffusion RL frames denoising as a KL-anchored MDP with tiny PPO clip ranges (eps=1e-4) or discrete mirror descent (RL-D^2), while robotic RL pairs 50 Hz policies with 500 Hz PD spring-damper loops, asymmetric actor-critic training, DAgger/noisy recovery, and domain randomization.
 2. **Why it helps:** Anchoring diffusion updates to p_ref prevents collapse onto argmax proxy loopholes across 16,384-dim latent steps; running 500 Hz PD position targets damps joint velocity between 20 ms policy updates (raising learning AUC from 0.38 for torque to 0.84 for PD); and varying friction, delays, and start states exposes recovery states before deployment.
 3. **Why that matters:** It directly enforces the boundary_constraint limit: neither generative chains nor floating-base robots can cross likelihood, contact-force, joint-limit, or actuator-timing boundaries without catastrophic collapse or physical falls.

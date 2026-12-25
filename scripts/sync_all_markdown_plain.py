@@ -42,14 +42,13 @@ def extract_pinned_sources(deep_survey_path: Path) -> list[str]:
 
 def write_readme(labs: dict[str, dict]) -> None:
     lines = [
-        "# Learning by Trial and Score in Practice — Plain-English Course & Whitepaper",
+        "# Learning by Trial and Score in Practice — NVIDIA RL for Real (2026)",
         "",
-        "> **Course Source:** [NVIDIA RL for Real — Reinforcement Learning in Practice](https://nvlabs.github.io/rl-for-real/) (Oct 2026 · 14 Lectures · 488 Slides · 3 Hands-On Exercises)",
-        "> **How Everything Here Is Written:** Simple everyday language · Zero assumed background · Zero analogies · Zero clichés · Zero jargon in main prose · Deep first principles · Verified numbers only.",
+        "> **Course Source:** [NVIDIA RL for Real — Reinforcement Learning in Practice](https://nvlabs.github.io/rl-for-real/) (Oct 2026)",
         "",
         "---",
         "",
-        "## Start Here (No Background Needed)",
+        "## Core Ideas",
         "",
     ]
     for h, b in START_HERE_PRIMER:
@@ -58,20 +57,20 @@ def write_readme(labs: dict[str, dict]) -> None:
         "",
         "---",
         "",
-        "## What You Can Open Right Now",
+        "## Materials",
         "",
         "- **Live Portal (GitHub Pages):** [mehtama1234.github.io/nvidia-rl-for-real-concepts-research/](https://mehtama1234.github.io/nvidia-rl-for-real-concepts-research/)",
-        "- **Plain-English 2026 Whitepaper (17,000+ words, zero analogies):** [whitepaper/RL-FOR-REAL-WHITEPAPER.md](whitepaper/RL-FOR-REAL-WHITEPAPER.md) · [Interactive Web Reader](whitepaper/index.html) · [Print PDF](whitepaper/NVIDIA-RL-for-Real-2026-Whitepaper.pdf)",
-        "- **18-Slide 16:9 Conference Keynote Deck:** [Interactive Deck](slides/index.html) · [Speaker Script (.md)](slides/CONFERENCE-DECK-SCRIPT.md) · [18-Page 16:9 PDF](slides/NVIDIA-RL-for-Real-2026-Conference-Deck.pdf)",
-        "- **8 Interactive Course Boards (Coffee & Cream):** [boards/index.html](boards/index.html) (`unit-1.html` through `unit-8.html` + `sources.html`)",
-        "- **Plain-English Topic Surveys & Study Briefs:** [analysis/survey/themes-and-3-lens-survey.md](analysis/survey/themes-and-3-lens-survey.md), `research/deep-surveys/` (8 surveys), `mml/` (8 study briefs), and `data/exports/notebooklm/` (24 audio-study files).",
-        "- **8 Reproducible CPU Verification Labs:** `labs/lab01` through `labs/lab08` (run in 2 seconds with `python3 labs/run_all_labs.py`; zero GPU required).",
+        "- **2026 Whitepaper:** [whitepaper/RL-FOR-REAL-WHITEPAPER.md](whitepaper/RL-FOR-REAL-WHITEPAPER.md) · [Interactive Reader](whitepaper/index.html) · [Print PDF](whitepaper/NVIDIA-RL-for-Real-2026-Whitepaper.pdf)",
+        "- **Conference Deck (16:9):** [Interactive Deck](slides/index.html) · [Speaker Script (.md)](slides/CONFERENCE-DECK-SCRIPT.md) · [16:9 PDF](slides/NVIDIA-RL-for-Real-2026-Conference-Deck.pdf)",
+        "- **Interactive Course Boards:** [boards/index.html](boards/index.html) (`unit-1.html` through `unit-8.html` + `sources.html`)",
+        "- **Field Survey & Topic Notes:** [analysis/survey/themes-and-3-lens-survey.md](analysis/survey/themes-and-3-lens-survey.md), `research/deep-surveys/`, `mml/`, and `data/exports/notebooklm/`.",
+        "- **Repeatable CPU Experiments:** `labs/lab01` through `labs/lab08` (`python3 labs/run_all_labs.py`).",
         "",
         "---",
         "",
-        "## All 8 Pillars & Verified CPU Lab Results (Plain English)",
+        "## Eight Domains & Measured Lab Results",
         "",
-        "| # | Pillar | Core Limit | Verified CPU Lab Result |",
+        "| # | Domain | Core Limit | Measured Lab Result |",
         "|---|---|---|---|",
     ]
     for p in PILLARS:
@@ -85,14 +84,14 @@ def write_readme(labs: dict[str, dict]) -> None:
         "## Quick Commands",
         "",
         "```bash",
-        "# Run all 8 reproducible CPU verification labs",
+        "# Run all CPU verification experiments",
         "python3 labs/run_all_labs.py",
         "",
-        "# Rebuild Whitepaper + 18-Slide Conference Deck and run the strict zero-jargon / zero-analogy gate",
+        "# Rebuild Whitepaper and Conference Deck and run checks",
         "python3 scripts/build_whitepaper_and_slides.py",
         "python3 scripts/verify_whitepaper_and_slides.py",
         "",
-        "# Sync all Markdown surveys, study briefs, and README cleanly",
+        "# Sync Markdown surveys, briefs, and README",
         "python3 scripts/sync_all_markdown_plain.py",
         "```",
         "",
@@ -102,25 +101,24 @@ def write_readme(labs: dict[str, dict]) -> None:
 
 def write_3_lens_survey() -> None:
     lines = [
-        "# Learning by Trial and Score (2026) — Plain-English Three-Lens Field Survey",
+        "# Learning by Trial and Score (2026) — Research, Lab & Production Survey",
         "",
-        "> **How This Survey Is Written:** Simple everyday language · Zero assumed background · Zero analogies · Zero clichés · Verified local sources only.",
-        "> **Primary Sources:** 12 verified course slide decks (`raw-material/auto-ingested/01.txt`–`14.txt`), 3 hands-on exercises (`raw-material/exercises/`), 6 verified 2024–2026 research notes (`raw-material/frontier-sources/`), and 8 reproducible CPU labs (`labs/run_all_labs.py`).",
+        "> **Primary Sources:** Course slide decks (`raw-material/auto-ingested/01.txt`–`14.txt`), exercises (`raw-material/exercises/`), 2024–2026 research notes (`raw-material/frontier-sources/`), and local CPU experiments (`labs/run_all_labs.py`).",
         "",
         "---",
         "",
-        "## Start Here: Six Concrete Limits Behind Every Failure",
+        "## Six Recurring Limits Behind Every Failure",
         "",
-        "| Concrete Limit | Plain Meaning |",
+        "| Recurring Limit | What It Means |",
         "|---|---|",
     ]
     for _slug, lbl, desc in SIX_LIMITS:
         lines.append(f"| **{lbl}** | {desc} |")
     lines += [
         "",
-        "## Summary of All 8 Pillars",
+        "## Overview Across All Eight Domains",
         "",
-        "| # | Pillar | Lectures | Core Limit | Verified Lab Proof |",
+        "| # | Domain | Lectures | Core Limit | Measured Lab Result |",
         "|---|---|---|---|---|",
     ]
     for p in PILLARS:
@@ -134,15 +132,15 @@ def write_3_lens_survey() -> None:
             f"## Pillar {p['num']}: {p['title']}",
             "",
             f"- **Core Limit:** {p['limit_label']}",
-            f"- **Verified Sources:** `{p['sources']}`",
-            f"- **In 20 Seconds:** {PLAIN_ENGLISH_20S[p['num']]}",
-            f"- **Deep Principle Directly (No Analogy):** {p['direct_mechanism']}",
-            f"- **Lens 1 — Universities (Exact Limits):** {p['academia']}",
-            f"- **Lens 2 — Frontier Labs (What Scales):** {p['industrial_lab']}",
-            f"- **Lens 3 — Live Systems (Where Practice Breaks):** {p['production']}",
+            f"- **Sources:** `{p['sources']}`",
+            f"- **Summary:** {PLAIN_ENGLISH_20S[p['num']]}",
+            f"- **Mechanism:** {p['direct_mechanism']}",
+            f"- **Universities (Exact Limits):** {p['academia']}",
+            f"- **Frontier Labs (What Scales):** {p['industrial_lab']}",
+            f"- **Live Systems (Where Practice Breaks):** {p['production']}",
             f"- **Gap Between Papers and Real Use:** {p['gap_diagnosis']}",
             f"- **Where It Stops Working:** {p['where_stops']}",
-            f"- **How to Disprove This:** {p['disproof_test']}",
+            f"- **Disproof Check:** {p['disproof_test']}",
             "",
             "---",
             "",
@@ -172,26 +170,17 @@ def write_deep_surveys_and_mml(labs: dict[str, dict]) -> None:
 
         # 1. Rewrite deep survey cleanly while preserving exact SHA-256 primary sources
         s_lines = [
-            f"# Deep Survey 0{p['num']}: {p['title']}",
+            f"# {p['title']}",
             "",
-            "## Verified Primary Sources & Inspection Scope",
-        ]
-        s_lines.extend(pinned_lines if pinned_lines else [f"- **Verified Sources:** `{p['sources']}`"])
-        s_lines += [
-            f"- **Reproducible CPU Lab:** `labs/{p['lab_id']}.py`",
-            f"- **Core Limit:** {p['limit_label']} (`{p['limit']}`)",
-            "",
-            "---",
-            "",
-            "## In 20 Seconds (Zero Background Needed · Zero Analogies)",
+            "## Summary",
             PLAIN_ENGLISH_20S[p["num"]],
             "",
-            "## 1. Core Question & Direct Plain-English Answer",
+            "## 1. Core Question & Direct Answer",
             f"**{p['core_question']}**",
             "",
             p["plain_answer"],
             "",
-            "## 2. The Deep Principle Directly (No Analogy)",
+            "## 2. Underlying Mechanism",
             p["direct_mechanism"],
             "",
             f"**Exact condition that breaks it:** {p['exact_breakpoint']}",
@@ -200,25 +189,25 @@ def write_deep_surveys_and_mml(labs: dict[str, dict]) -> None:
             f"- **Why it is a problem:** {p['why_problem']}",
             f"- **Why it is hard:** {p['why_challenging']}",
             "",
-            "## 4. Asking 'Why?' Five Times",
+            "## 4. Cause-and-Effect Chain",
         ]
         for w in p["five_whys"]:
             s_lines.append(f"1. {w}")
         s_lines += [
             "",
-            "## 5. Why the Fix Works (Direct Cause and Effect)",
+            "## 5. Why the Fix Works",
             p["why_works"],
             "",
-            "## 6. Three Perspectives (2026)",
+            "## 6. Research, Lab & Production Views (2026)",
             f"- **Universities:** {p['academia']}",
             f"- **Frontier Labs:** {p['industrial_lab']}",
             f"- **Live Systems:** {p['production']}",
             f"- **Gap Between Papers and Real Use:** {p['gap_diagnosis']}",
             "",
-            "## 7. Verified CPU Lab Numbers",
+            "## 7. Measured Lab Results",
             f"> {LAB_PLAIN_TAKEAWAYS[p['num']]}",
             "",
-            "| Measured Quantity | Verified Value |",
+            "| Measured Quantity | Value |",
             "|---|---|",
         ]
         for mk, mv in lab["metrics"].items():
@@ -226,28 +215,32 @@ def write_deep_surveys_and_mml(labs: dict[str, dict]) -> None:
             s_lines.append(f"| {mlbl} | `{mv}` |")
         s_lines += [
             "",
-            "## 8. Related Step-by-Step Concepts & Self-Check Questions",
+            "## 8. Related Concepts & Self-Check Questions",
         ]
         for c in concepts_by_pillar[p["num"]]:
             s_lines += [
                 f"### {c['title']}",
                 c["plain_answer"],
                 "",
-                f"- **How it works directly:** {c['mechanism']}",
+                f"- **Mechanism:** {c['mechanism']}",
                 f"- **Worked numbers:** {c['worked_numbers']}",
                 f"- **Common mistake:** {c['mistake']}",
                 f"- **Where it stops working:** {c['where_stops']}",
                 "",
             ]
         s_lines += [
-            "## 9. Where It Stops Working, Disproof Test & Paper Names",
+            "## 9. Limits, Disproof Check & Primary Sources",
+            f"- **Core limit:** {p['limit_label']} (`{p['limit']}`)",
             f"- **Where it stops:** {p['where_stops']}",
-            f"- **How to disprove this:** {p['disproof_test']}",
+            f"- **Disproof check:** {p['disproof_test']}",
+            f"- **Lab script:** `labs/{p['lab_id']}.py`",
             "",
-            "**Paper names for the plain ideas above:**",
+            "**Research paper terminology:**",
         ]
         for term, anchor in p["terms"]:
             s_lines.append(f"- **{term}** — *{anchor}*")
+        s_lines += ["", "**Primary sources:**"]
+        s_lines.extend(pinned_lines if pinned_lines else [f"- **Sources:** `{p['sources']}`"])
         s_lines.append("")
 
         survey_path.write_text("\n".join(s_lines), "utf-8")
@@ -263,38 +256,38 @@ def write_deep_surveys_and_mml(labs: dict[str, dict]) -> None:
                 pkt["source_sha256"] = new_sha
             mml_json_path.write_text(json.dumps(pkt, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
-        # 3. Rewrite mml/<slug>.md cleanly with zero analogies and zero jargon
+        # 3. Rewrite mml/<slug>.md cleanly
         mml_md_path = REPO_ROOT / "mml" / f"{slug}.md"
         c0 = concepts_by_pillar[p["num"]][0]
         m_lines = [
             f"# {p['core_question']}",
             "",
-            f"> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Everyday words:** {', '.join(p['everyday_words'])}",
+            f"> **Status:** `draft_awaiting_meaning_review` · `claims_allowed: false` · **Key terms:** {', '.join(p['everyday_words'])}",
             "",
-            "## In 20 Seconds (Plain English · Zero Background · Zero Analogies)",
+            "## Summary",
             PLAIN_ENGLISH_20S[p["num"]],
             "",
-            "## Direct Plain-English Answer",
+            "## Direct Answer",
             p["plain_answer"],
             "",
-            "## Asking 'Why?' Five Times (Core Limit: " + p["limit_label"] + ")",
+            "## Cause-and-Effect Chain (Core Limit: " + p["limit_label"] + ")",
         ]
         for w in p["five_whys"]:
             m_lines.append(f"1. {w}")
         m_lines += [
             "",
-            "## Deep Principle Directly (No Analogy)",
+            "## Underlying Mechanism",
             p["direct_mechanism"],
             "",
             f"- **Exact condition that breaks it:** {p['exact_breakpoint']}",
             f"- **Why the fix works:** {p['why_works']}",
             f"- **Where it stops working:** {p['where_stops']}",
-            f"- **How to disprove this:** {p['disproof_test']}",
+            f"- **Disproof check:** {p['disproof_test']}",
             "",
-            "## Verified CPU Lab Check",
+            "## Measured Lab Check",
             f"- **Measured result:** {LAB_PLAIN_TAKEAWAYS[p['num']]}",
             "",
-            "## Four Deep Why-Questions (Check Your Understanding)",
+            "## Self-Check Questions",
         ]
         for q in c0["questions"]:
             m_lines += [
@@ -304,12 +297,12 @@ def write_deep_surveys_and_mml(labs: dict[str, dict]) -> None:
             ]
         m_lines += [
             "",
-            "## Paper Names & Verified Source",
+            "## Research Terminology & Primary Sources",
         ]
         for term, anchor in p["terms"]:
             m_lines.append(f"- **{term}** — *{anchor}*")
         m_lines += [
-            f"- **Pinned Survey:** `research/deep-surveys/{slug}.md` (SHA-256: `{new_sha[:16]}…`)",
+            f"- **Survey:** `research/deep-surveys/{slug}.md` (`{new_sha[:16]}…`)",
             f"- **Primary Sources:** `{p['sources']}`",
             "",
         ]

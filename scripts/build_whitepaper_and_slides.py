@@ -740,14 +740,13 @@ html, body {
 
 def build_whitepaper_md(labs: dict[str, dict]) -> str:
     lines: list[str] = [
-        "# Learning by Trial and Score in Practice: A Plain-English 2026 Whitepaper",
+        "# Learning by Trial and Score: From Clean Simulators to Live Systems (2026)",
         "",
-        "> **Course & Verified Evidence:** [NVIDIA RL for Real (Oct 2026)](https://nvlabs.github.io/rl-for-real/) + 6 verified 2024–2026 research surveys + 8 reproducible CPU labs (`labs/run_all_labs.py`).",
-        "> **How This Paper Is Written:** Simple everyday language · Zero assumed background · Zero analogies · Zero clichés · Deep first principles down to 6 concrete limits · Verified numbers only.",
+        "> **Source Course:** [NVIDIA RL for Real (Oct 2026)](https://nvlabs.github.io/rl-for-real/) · Companion research notes and repeatable CPU experiments (`labs/run_all_labs.py`).",
         "",
         "---",
         "",
-        "## Start Here: Zero Background Needed",
+        "## Core Concepts",
         "",
     ]
     for heading, body in START_HERE_PRIMER:
@@ -755,17 +754,17 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
     lines += [
         "---",
         "",
-        "## Big Picture: What Is Actually Happening in 2026",
+        "## Big Picture: What Changed in 2026",
         "",
         "For twenty years, learning by trial and score lived mostly inside board games and clean computer simulations. By 2026, it runs inside fast server network cables, reasoning text models, 33-billion-weight image generators, delivery truck routing, and walking robots. Yet almost every real failure has nothing to do with picking a trendier algorithm name.",
         "",
-        "When we strip away jargon and ask **Why?** five times across all 14 lectures and 2024–2026 research, every breakthrough and every real breakdown lands on **six concrete limits**:",
+        "Tracing each failure across the lectures and 2024–2026 research lands on **six recurring limits**:",
         "",
-        "| Concrete Limit | Plain Meaning | Where Tested |",
+        "| Recurring Limit | What It Means | Where Tested |",
         "|---|---|---|",
     ]
     for _slug, lbl, desc in SIX_LIMITS:
-        lines.append(f"| **{lbl}** | {desc} | Verified across Labs 01–08 |")
+        lines.append(f"| **{lbl}** | {desc} | Tested in Labs 01–08 |")
     lines += [
         "",
         "### Three Perspectives (Universities, Frontier Labs, and Live Systems)",
@@ -784,43 +783,43 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
             f"## Pillar {p['num']}: {p['title']}",
             "",
             f"- **Lectures & Exercises:** {p['lectures']} · **Core Limit:** {p['limit_label']}",
-            f"- **Key Everyday Words:** {', '.join(p['everyday_words'])}",
-            f"- **Verified Sources:** `{p['sources']}`",
+            f"- **Key Terms:** {', '.join(p['everyday_words'])}",
+            f"- **Sources:** `{p['sources']}`",
             "",
-            f"### In 20 Seconds (Plain English · Zero Jargon · Zero Analogies)",
+            "### Summary",
             PLAIN_ENGLISH_20S[p["num"]],
             "",
-            f"### Plain-English Question & Direct Answer",
+            "### Core Question & Direct Answer",
             f"**{p['core_question']}**",
             "",
             p["plain_answer"],
             "",
-            f"**Deep Principle Directly (No Analogy):** {p['direct_mechanism']}",
+            f"**Mechanism:** {p['direct_mechanism']}",
             f"**Exact Condition That Breaks It:** {p['exact_breakpoint']}",
             "",
             "### Why It Is a Problem & Why It Is Hard",
             f"- **Why it is a problem:** {p['why_problem']}",
             f"- **Why it is hard:** {p['why_challenging']}",
             "",
-            "### Asking 'Why?' Five Times (Down to the Real Limit)",
+            "### Cause-and-Effect Chain",
         ]
         for w in p["five_whys"]:
             lines.append(f"1. {w}")
         lines += [
             "",
-            "### Why the Fix Works (Direct Cause and Effect)",
+            "### Why the Fix Works",
             p["why_works"],
             "",
-            "### Three-Lens 2026 View",
+            "### Research, Lab & Production Views (2026)",
             f"- **Universities:** {p['academia']}",
             f"- **Frontier Labs:** {p['industrial_lab']}",
             f"- **Live Systems:** {p['production']}",
             f"- **Gap Between Papers and Practice:** {p['gap_diagnosis']}",
             "",
-            f"### Verified CPU Lab Proof (`{p['lab_id']}.py`)",
+            f"### Measured Lab Results (`{p['lab_id']}.py`)",
             f"> {LAB_PLAIN_TAKEAWAYS[p['num']]}",
             "",
-            "| Measured Quantity | Verified Value |",
+            "| Measured Quantity | Value |",
             "|---|---|",
         ]
         for mk, mv in lab["metrics"].items():
@@ -828,13 +827,13 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
             lines.append(f"| {mlbl} | `{mv}` |")
         lines += [
             "",
-            "### Paper Names for the Plain Ideas Above",
+            "### Research Terminology",
         ]
         for term, anchor in p["terms"]:
             lines.append(f"- **{term}** — *{anchor}*")
         lines += [
             "",
-            f"### Where It Stops Working & How to Disprove This",
+            "### Where It Stops Working & Disproof Check",
             f"- **Where it stops:** {p['where_stops']}",
             f"- **How to test if this is wrong:** {p['disproof_test']}",
             "",
@@ -843,12 +842,12 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         ]
 
     lines += [
-        "## Six Concrete Engineering Checks Before Using Trial-and-Score Learning (2026)",
+        "## Six Engineering Checks Before Using Trial-and-Score Learning (2026)",
         "",
         "Before training a trial-and-score system, run these six checks:",
         "",
         "1. **Check Whether Trial-and-Score Is Even Needed:** If exact right answers exist or your choice does not change what happens next, use labeled copying or a simple rule first.",
-        "2. **Lock Tests Outside the Workspace:** Never put grading tests or hidden answer history inside a folder the agent can edit; verify automated judges do not rubber-stamp everything.",
+        "2. **Lock Tests Outside the Workspace:** Never put grading tests or hidden answer history inside a folder the agent can edit; check that automated judges do not rubber-stamp everything.",
         "3. **Watch Actual Probability Shift:** Treat per-move capping as only a local rail; stop extra passes the moment measured overall probability shift hits your safety ceiling.",
         "4. **Match Model Size to Hardware Speed:** Use tiny integer decision trees for two-microsecond network cards, direct few-step tuning for fast image serving, and 50/sec targets over a 500/sec joint stabilizer for walking robots.",
         "5. **Pair Learned Drafts With Exact Solvers:** In delivery routing and scheduling, use a learned model to hand strong starting routes to exact solvers instead of throwing away exact local search.",
@@ -863,9 +862,9 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         "",
         "---",
         "",
-        "## Part II: All 16 First-Principles Concepts (Units 1–8 · 64 Deep Why-Questions)",
+        "## Part II: Core Concepts & Worked Questions (Units 1–8)",
         "",
-        "Every concept from all 8 Course Boards (`boards/unit-1.html`–`unit-8.html`), written directly with zero assumed background, zero analogies, zero jargon, worked numbers, and 4 deep why-questions each.",
+        "Concept-by-concept reference matching the interactive course boards (`boards/unit-1.html`–`unit-8.html`), with worked numbers and self-check questions.",
         "",
     ]
     for idx, c in enumerate(CONCEPTS_16_PLAIN, 1):
@@ -873,8 +872,8 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
         lines += [
             f"### Concept {idx:02d} (Unit {unit_no}): {c['title']}",
             "",
-            f"- **Plain Direct Answer:** {c['plain_answer']}",
-            f"- **How It Works Directly:** {c['mechanism']}",
+            f"- **Direct Answer:** {c['plain_answer']}",
+            f"- **Mechanism:** {c['mechanism']}",
             f"- **What Changed:** {c['what_changed']}",
             f"- **Why It Helps:** {c['why_it_helps']}",
             f"- **Why It Matters:** {c['why_it_matters']}",
@@ -882,7 +881,7 @@ def build_whitepaper_md(labs: dict[str, dict]) -> str:
             f"- **Worked Numbers:** {c['worked_numbers']}",
             f"- **Where It Stops ({c['limit']}):** {c['where_stops']}",
             "",
-            "**Four Deep Why-Questions:**",
+            "**Self-Check Questions:**",
         ]
         for q in c["questions"]:
             lines.append(f"- **Q:** {q['ask']}  \n  *Direct answer:* {q['direct']}")
@@ -896,14 +895,14 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     pillar_to_unit = {1: "u1", 2: "u2", 3: "u2", 4: "u3", 5: "u4", 6: "u4", 7: "u5", 8: "u6"}
 
     toc_items = [
-        '<li><a href="#start-here">Start Here (Zero Background Needed)</a></li>',
-        '<li><a href="#big-picture">Big Picture (3 Lenses &amp; 6 Limits)</a></li>',
+        '<li><a href="#start-here">Core Concepts</a></li>',
+        '<li><a href="#big-picture">Big Picture &amp; Six Limits</a></li>',
     ] + [
         f'<li><a href="#pillar-{p["num"]}">Pillar {p["num"]} · {esc(p["short_title"])}</a></li>'
         for p in PILLARS
     ] + [
-        '<li><a href="#concepts-16">Part II · All 16 Concepts &amp; 64 Why-Questions</a></li>',
-        '<li><a href="#playbook">6 Engineering Checks &amp; 4 Open Problems</a></li>',
+        '<li><a href="#concepts-16">Part II · Core Concept Reference</a></li>',
+        '<li><a href="#playbook">Engineering Checks &amp; Open Problems</a></li>',
     ]
 
     primer_cards = "".join(
@@ -927,23 +926,23 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
             primary_cap = u_art["figs"][0]["title"]
             sci_html = (
                 f'<figure class="wp-fig">{svg_p2_bellman_flow()}'
-                f'<figcaption><b>Bespoke Delayed-Credit Diagram (Pillar 2):</b> Dropping past points, subtracting the usual spot average, and checking one step ahead.</figcaption></figure>'
+                f'<figcaption><b>Delayed-Credit Diagram (Pillar 2):</b> Dropping past points, subtracting the usual spot average, and checking one step ahead.</figcaption></figure>'
             )
         elif p["num"] == 5:
             u7_art = board_svgs.get("u7", {})
             primary_art = u7_art.get("hero", "")
-            primary_cap = "Signal Desk Board Visual (U7) — Choosing among options & drafting routes"
+            primary_cap = "Choosing among options and drafting routes (Unit 7)"
             sci_html = (
                 f'<figure class="wp-fig">{svg_p5_hybrid_relay()}'
-                f'<figcaption><b>Bespoke 2.5D Hybrid Solver Diagram (Pillar 5):</b> Learned global drafter handing round-zero routes to an exact local swap solver.</figcaption></figure>'
+                f'<figcaption><b>Hybrid Solver Diagram (Pillar 5):</b> Learned global drafter handing round-zero routes to an exact local swap solver.</figcaption></figure>'
             )
         else:
             primary_art = u_art.get("hero", "")
-            primary_cap = f"Signal Desk Board Visual ({uk.upper()}) — 2.5D architectural drawing in Coffee & Cream"
+            primary_cap = f"System diagram for {p['short_title']} ({uk.upper()})"
             sci_fig = u_art["figs"][1] if len(u_art.get("figs", [])) >= 2 else None
             sci_html = (
                 f'<figure class="wp-fig"><div class="sd-board-art">{sci_fig["svg"]}</div>'
-                f'<figcaption><b>Signal Desk Board Graph ({uk.upper()}):</b> {esc(sci_fig["title"])} — {esc(sci_fig["caption"])}</figcaption></figure>'
+                f'<figcaption><b>Quantitative Curve ({uk.upper()}):</b> {esc(sci_fig["title"])} — {esc(sci_fig["caption"])}</figcaption></figure>'
                 if sci_fig
                 else ""
             )
@@ -971,7 +970,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
   </div>
 
   <div class="wp-box wp-box-plain">
-    <span class="wp-box-lbl">In 20 Seconds (Plain English · Zero Jargon · Zero Analogies)</span>
+    <span class="wp-box-lbl">Summary</span>
     <p>{esc(PLAIN_ENGLISH_20S[p['num']])}</p>
   </div>
 
@@ -984,7 +983,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
 
   <figure class="wp-fig">
     <div class="sd-board-art">{primary_art}</div>
-    <figcaption><b>2.5D Signal Desk Board Visual {p['num']}:</b> {esc(primary_cap)}.</figcaption>
+    <figcaption><b>Figure {p['num']}:</b> {esc(primary_cap)}.</figcaption>
   </figure>
 
   <div class="wp-grid-2">
@@ -999,26 +998,26 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
   </div>
 
   <div class="wp-box">
-    <span class="wp-box-lbl">Asking 'Why?' Five Times (Down to: {esc(p['limit_label'])})</span>
+    <span class="wp-box-lbl">Cause-and-Effect Chain (Limit: {esc(p['limit_label'])})</span>
     <ol class="wp-whys">{whys_html}</ol>
   </div>
 
   <div class="wp-grid-2">
     <div class="wp-box">
-      <span class="wp-box-lbl">Deep Principle Directly (No Analogy)</span>
+      <span class="wp-box-lbl">Underlying Mechanism</span>
       <p>{esc(p['direct_mechanism'])}</p>
       <p><b>Exact breakpoint:</b> {esc(p['exact_breakpoint'])}</p>
     </div>
     <div class="wp-box">
-      <span class="wp-box-lbl">Why the Fix Works (Cause &amp; Effect)</span>
+      <span class="wp-box-lbl">Why the Fix Works</span>
       <p>{esc(p['why_works'])}</p>
     </div>
   </div>
 
   <div class="wp-grid-3">
-    <div class="wp-box"><span class="wp-box-lbl">Lens 1 · Universities</span><p>{esc(p['academia'])}</p></div>
-    <div class="wp-box"><span class="wp-box-lbl">Lens 2 · Frontier Labs</span><p>{esc(p['industrial_lab'])}</p></div>
-    <div class="wp-box"><span class="wp-box-lbl">Lens 3 · Live Systems</span><p>{esc(p['production'])}</p></div>
+    <div class="wp-box"><span class="wp-box-lbl">Universities</span><p>{esc(p['academia'])}</p></div>
+    <div class="wp-box"><span class="wp-box-lbl">Frontier Labs</span><p>{esc(p['industrial_lab'])}</p></div>
+    <div class="wp-box"><span class="wp-box-lbl">Live Systems</span><p>{esc(p['production'])}</p></div>
   </div>
   <div class="wp-box wp-box-hold">
     <span class="wp-box-lbl">Gap Between Papers &amp; Real Use</span>
@@ -1027,19 +1026,19 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
 
   <figure class="wp-fig">
     {charts[p['key']]}
-    <figcaption><b>Verified Lab Visual {p['num']}:</b> {esc(LAB_PLAIN_TAKEAWAYS[p['num']])}</figcaption>
+    <figcaption><b>Lab Measurement {p['num']}:</b> {esc(LAB_PLAIN_TAKEAWAYS[p['num']])}</figcaption>
   </figure>
   {sci_html}
 
   <div class="wp-grid-2">
     <div class="wp-table-wrap" tabindex="0">
       <table class="wp-table">
-        <thead><tr><th>Measured Quantity (Lab 0{p['num']})</th><th>Verified Value</th></tr></thead>
+        <thead><tr><th>Measured Quantity (Lab 0{p['num']})</th><th>Value</th></tr></thead>
         <tbody>{metric_rows}</tbody>
       </table>
     </div>
     <div class="wp-box">
-      <span class="wp-box-lbl">If You Read Research Papers: Exact Technical Names</span>
+      <span class="wp-box-lbl">Research Paper Terminology</span>
       <ul class="wp-whys">{terms_html}</ul>
       <p><b>Where it stops working:</b> {esc(p['where_stops'])}</p>
       <p><b>How to test if this is wrong:</b> {esc(p['disproof_test'])}</p>
@@ -1057,9 +1056,9 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     nav_links = (
         ""
         if inline_tokens is not None
-        else '<a class="wp-btn" href="../boards/index.html">8 Interactive Boards</a>'
-        '<a class="wp-btn" href="../slides/index.html">18-Slide Keynote Deck</a>'
-        '<a class="wp-btn" href="../site/index.html">Course Studio</a>'
+        else '<a class="wp-btn" href="../boards/index.html">Course Boards</a>'
+        '<a class="wp-btn" href="../slides/index.html">Conference Deck</a>'
+        '<a class="wp-btn" href="../site/index.html">Study Desk</a>'
     )
 
     concepts_html_cards = []
@@ -1070,18 +1069,18 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
         c_fig = u_figs[0] if (idx % 2 == 1 and len(u_figs) >= 1) else (u_figs[2] if len(u_figs) >= 3 else None)
         c_fig_html = (
             f'<figure class="wp-fig"><div class="sd-board-art">{c_fig["svg"]}</div>'
-            f'<figcaption><b>Signal Desk Concept Diagram (Unit {unit_no}):</b> {esc(c_fig["title"])} — {esc(c_fig["caption"])}</figcaption></figure>'
+            f'<figcaption><b>Concept Diagram (Unit {unit_no}):</b> {esc(c_fig["title"])} — {esc(c_fig["caption"])}</figcaption></figure>'
             if c_fig
             else ""
         )
         board_btn = (
             ""
             if inline_tokens is not None
-            else f'<a class="wp-board-link" href="../boards/unit-{unit_no}.html">Open Unit {unit_no} Interactive Board →</a>'
+            else f'<a class="wp-board-link" href="../boards/unit-{unit_no}.html">Open Unit {unit_no} Board →</a>'
         )
         steps_li = "".join(f"<li>{esc(st)}</li>" for st in c["steps"])
         qs_html = "".join(
-            f'<details class="wp-details"><summary>Why Question {qi}: {esc(q["ask"])}</summary>'
+            f'<details class="wp-details"><summary>Question {qi}: {esc(q["ask"])}</summary>'
             f'<p><b>Direct answer:</b> {esc(q["direct"])}</p>'
             f'<p><b>Common mistake:</b> {esc(q["mistake"])}</p></details>'
             for qi, q in enumerate(c["questions"], 1)
@@ -1090,16 +1089,16 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
             f"""<article class="wp-concept-card" id="concept-{esc(c['id'])}">
   <div class="wp-sec-head">
     <div>
-      <div class="wp-kicker">CONCEPT {idx:02d} OF 16 · UNIT {unit_no} · LIMIT: {esc(c['limit'].upper())}</div>
+      <div class="wp-kicker">UNIT {unit_no} · LIMIT: {esc(c['limit'].upper())}</div>
       <h3 class="wp-concept-h3">{esc(c['title'])}</h3>
     </div>
     {board_btn}
   </div>
-  <p><b>Plain direct answer:</b> {esc(c['plain_answer'])}</p>
+  <p><b>Direct answer:</b> {esc(c['plain_answer'])}</p>
   {c_fig_html}
   <div class="wp-grid-2">
-    <div class="wp-box"><span class="wp-box-lbl">How It Works Step-by-Step (Direct Mechanism)</span><p>{esc(c['mechanism'])}</p><ol class="wp-whys">{steps_li}</ol></div>
-    <div class="wp-box"><span class="wp-box-lbl">Deep Why-Ladder &amp; Common Mistake (No Analogy)</span>
+    <div class="wp-box"><span class="wp-box-lbl">Step-by-Step Mechanism</span><p>{esc(c['mechanism'])}</p><ol class="wp-whys">{steps_li}</ol></div>
+    <div class="wp-box"><span class="wp-box-lbl">Cause, Effect &amp; Common Mistake</span>
       <p><b>What changed:</b> {esc(c['what_changed'])}</p>
       <p><b>Why it helps:</b> {esc(c['why_it_helps'])}</p>
       <p><b>Why it matters:</b> {esc(c['why_it_matters'])}</p>
@@ -1112,7 +1111,7 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
       <p>{esc(c['where_stops'])}</p>
     </div>
   </div>
-  <div class="wp-box"><span class="wp-box-lbl">4 Deep Why-Questions (Click to Reveal Direct Answer)</span>{qs_html}</div>
+  <div class="wp-box"><span class="wp-box-lbl">Self-Check Questions</span>{qs_html}</div>
 </article>"""
         )
 
@@ -1121,14 +1120,14 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Learning by Trial and Score in Practice — Plain-English 2026 Whitepaper (NVIDIA RL for Real)</title>
+  <title>Learning by Trial and Score: From Clean Simulators to Live Systems (2026)</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&amp;family=Source+Serif+4:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Sans+Condensed:wght@500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" />
   {style_block}
 </head>
 <body>
 <header class="wp-topbar">
   <div class="wp-topbar-in">
-    <span class="wp-brand">Signal Desk Whitepaper · NVIDIA RL for Real (2026 Edition)</span>
+    <span class="wp-brand">NVIDIA RL for Real · Technical Whitepaper (2026)</span>
     <div class="wp-actions">
       {nav_links}
       <button type="button" class="wp-btn" id="themeBtn">Switch to dark</button>
@@ -1140,14 +1139,14 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
 <section class="wp-hero">
   <div class="wp-hero-in">
     <div>
-      <div class="wp-kicker">ZERO BACKGROUND NEEDED · ZERO ANALOGIES · DEEP FIRST PRINCIPLES</div>
+      <div class="wp-kicker">NVIDIA RESEARCH · REINFORCEMENT LEARNING IN PRACTICE (2026)</div>
       <h1 class="wp-h1">Learning by Trial and Score: <em>From Clean Simulators to Live Systems</em></h1>
-      <p class="wp-dek">A plain-English 2026 technical whitepaper built from NVIDIA Research's 14-lecture RL for Real course, all 16 core concepts and 64 deep why-questions, 6 verified 2024–2026 research surveys, and 8 reproducible CPU labs—explaining directly why each method works, why it breaks, and where it stops working, with zero analogies, zero buzzwords, and zero assumed background.</p>
+      <p class="wp-dek">How trial-and-score learning works across datacenter network cards, reasoning text models, image generators, delivery routing, and walking robots—why classroom methods break in live use, and the exact engineering fixes that hold.</p>
       <div class="wp-meta-grid">
-        <div class="wp-metric"><b>8 / 16</b><span>Pillars · Concepts</span></div>
-        <div class="wp-metric"><b>64</b><span>Deep Why-Questions</span></div>
-        <div class="wp-metric"><b>32 / 8</b><span>Board Art · Charts</span></div>
-        <div class="wp-metric"><b>488</b><span>Pinned Slides</span></div>
+        <div class="wp-metric"><b>235.89×</b><span>Noise cut via 1-step checks</span></div>
+        <div class="wp-metric"><b>43×</b><span>Less test cheating when locked</span></div>
+        <div class="wp-metric"><b>15.51×</b><span>Faster routing with exact swaps</span></div>
+        <div class="wp-metric"><b>0 vs 108.6</b><span>Packet drops: tiny tree vs. NN</span></div>
       </div>
     </div>
     <div>{ILLUSTRATIONS['hero'][1]()}</div>
@@ -1164,21 +1163,21 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     <section class="wp-section" id="start-here">
       <div class="wp-sec-head">
         <div>
-          <div class="wp-kicker">START HERE · ZERO BACKGROUND NEEDED</div>
-          <h2 class="wp-h2">Four Plain Ideas That Explain the Entire Paper</h2>
+          <div class="wp-kicker">CORE CONCEPTS</div>
+          <h2 class="wp-h2">Four Ideas That Govern Real-World Trial-and-Score Learning</h2>
         </div>
-        <span class="wp-badge">Plain everyday words</span>
+        <span class="wp-badge">Foundation</span>
       </div>
       <div class="wp-grid-2">{primer_cards}</div>
       <details class="wp-qa">
-        <summary>Quick Word Map: Plain Words Used Here → Technical Names in Research Papers (Optional)</summary>
+        <summary>Technical Terms Reference (Everyday Terms → Paper Names)</summary>
         <div class="wp-qa-body">
           <p><b>Learner / controller</b> = <i>Agent / Policy</i> (the software rule picking each next move).</p>
           <p><b>Score / points</b> = <i>Reward</i> (the numeric grade given to an outcome).</p>
           <p><b>Practice run</b> = <i>Rollout / Episode</i> (one full try from start to finish).</p>
           <p><b>Stand-in score loophole</b> = <i>Proxy / Reward hacking</i> (getting high points without solving the real goal).</p>
           <p><b>Step-size fence</b> = <i>Trust region / KL bound / PPO clip</i> (stopping one training update from jumping too far).</p>
-          <p><b>Regular-laptop CPU check</b> = <i>Reproducible local verification lab</i> (all 8 experiments run on any laptop in 2 seconds).</p>
+          <p><b>Local CPU check</b> = <i>Repeatable verification experiment</i> (runs locally in two seconds without specialized hardware).</p>
         </div>
       </details>
     </section>
@@ -1186,19 +1185,19 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     <section class="wp-section" id="big-picture">
       <div class="wp-sec-head">
         <div>
-          <div class="wp-kicker">BIG PICTURE · WHAT IS ACTUALLY HAPPENING IN 2026</div>
+          <div class="wp-kicker">BIG PICTURE · 2026</div>
           <h2 class="wp-h2">Three Views, One Reality: Why Every Failure Lands on Six Real Limits</h2>
         </div>
-        <span class="wp-badge">Zero invented numbers</span>
+        <span class="wp-badge">Measured limits</span>
       </div>
       <p>Learning by trial and score in 2026 runs inside fast server network cables, reasoning text models, 33-billion-weight image generators, delivery routing, and walking robots. Across every single field, systems break for the same concrete reasons: actions change future training data, feedback arrives late, hardware clocks leave millionths of a second to decide, or strong search finds loopholes in the score.</p>
       <figure class="wp-fig">
         {ILLUSTRATIONS['big_picture'][1]()}
-        <figcaption><b>2.5D Overview:</b> Separating Universities (exact failure limits), Frontier Labs (automatic checkers and fast simulators), and Live Systems (hardware speed and safety walls) over the six concrete limits.</figcaption>
+        <figcaption><b>Overview:</b> Separating Universities (exact failure limits), Frontier Labs (automatic checkers and fast simulators), and Live Systems (hardware speed and safety walls) over the six recurring limits.</figcaption>
       </figure>
       <figure class="wp-fig">
         {svg_six_limits_map()}
-        <figcaption><b>Bespoke 6-Limit Architecture Map:</b> The six concrete boundaries surrounding every live decision loop.</figcaption>
+        <figcaption><b>Six-Limit Map:</b> The six recurring boundaries surrounding every live decision loop.</figcaption>
       </figure>
       <div class="wp-grid-3">{limits_cards}</div>
     </section>
@@ -1208,12 +1207,12 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
     <section class="wp-section" id="concepts-16">
       <div class="wp-sec-head">
         <div>
-          <div class="wp-kicker">PART II · COMPLETE 16-CONCEPT REFERENCE (UNITS 1–8)</div>
-          <h2 class="wp-h2">All 16 First-Principles Concepts &amp; 64 Deep Why-Questions</h2>
+          <div class="wp-kicker">PART II · CONCEPT REFERENCE (UNITS 1–8)</div>
+          <h2 class="wp-h2">Core Concepts, Worked Numbers &amp; Self-Check Questions</h2>
         </div>
-        <span class="wp-badge">16 Concepts · Zero Analogies</span>
+        <span class="wp-badge">Reference</span>
       </div>
-      <p>Every concept from all 8 Coffee &amp; Cream Course Boards, written directly with zero assumed math or AI background, plain answers, step-by-step cause and effect, Why-Ladders, common mistakes, worked numbers, and four deep why-questions per concept—no metaphors, no filler.</p>
+      <p>Each core concept across Units 1–8 with direct mechanisms, common mistakes, worked numbers, and self-check questions.</p>
       {''.join(concepts_html_cards)}
     </section>
 
@@ -1223,18 +1222,18 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
           <div class="wp-kicker">ENGINEERING CHECKLIST</div>
           <h2 class="wp-h2">Six Concrete Checks Before Using Trial-and-Score Learning &amp; Four Unsolved Problems (2026–2028)</h2>
         </div>
-        <span class="wp-badge">Ship safely</span>
+        <span class="wp-badge">Checklist</span>
       </div>
       <figure class="wp-fig">
         {svg_preflight_pipeline()}
-        <figcaption><b>Bespoke 6-Gate Pre-Flight Flow:</b> Sequential checks before launching training.</figcaption>
+        <figcaption><b>Pre-Flight Checks:</b> Sequential checks before launching training.</figcaption>
       </figure>
       <div class="wp-grid-2">
         <div class="wp-box">
           <span class="wp-box-lbl">Six Checks Before Training a Trial-and-Score System</span>
           <ol class="wp-whys">
             <li><b>Check if trial-and-score is needed:</b> Stop and use labeled copying or a simple rule whenever right labels exist or today's choice does not change future inputs.</li>
-            <li><b>Lock tests outside the workspace:</b> Mount grading tests read-only outside the agent's folder, and verify automated judges do not rubber-stamp everything.</li>
+            <li><b>Lock tests outside the workspace:</b> Mount grading tests read-only outside the agent's folder, and check that automated judges do not rubber-stamp everything.</li>
             <li><b>Cap actual probability shift:</b> Pair per-move capping with an early-stop switch so extra passes over one batch never drift past the safe zone.</li>
             <li><b>Match model size to hardware speed:</b> Tiny integer decision trees for two-microsecond network cards, direct few-step tuning for image serving, and 50/sec targets over a 500/sec joint stabilizer for robots.</li>
             <li><b>Pair learned drafts with exact solvers:</b> Hand learned starting routes to exact solvers instead of throwing away exact local swap search.</li>
@@ -1253,15 +1252,15 @@ def build_whitepaper_html(labs: dict[str, dict], charts: dict[str, str], inline_
       </div>
       <figure class="wp-fig">
         {svg_frontier_horizon()}
-        <figcaption><b>Bespoke 2026–2028 Open Frontier Map:</b> Where current methods still hit hard physical and verification walls.</figcaption>
+        <figcaption><b>2026–2028 Open Problems:</b> Where current methods still hit hard physical and verification walls.</figcaption>
       </figure>
     </section>
   </main>
 </div>
 
 <footer class="wp-footer">
-  <span>NVIDIA RL for Real · First-Principles 2026 Whitepaper · Built on Signal Desk UI tokens</span>
-  <span>Every figure cites its verified local lab or SHA-256 pinned source; missing values stay explicit.</span>
+  <span>NVIDIA RL for Real · Technical Whitepaper (2026)</span>
+  <span>Every figure cites its local lab run or primary course source; missing values stay explicit.</span>
 </footer>
 
 <script>
@@ -1331,7 +1330,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             f'  </div>'
             f'  {body_html}'
             f'  <div class="dk-foot">'
-            f'    <span>NVIDIA RL for Real (2026) · Plain-English First-Principles Keynote</span>'
+            f'    <span>NVIDIA RL for Real (2026) · Conference Keynote</span>'
             f'    <span>{esc(foot_right)}</span>'
             f'  </div>'
             f'</section>'
@@ -1345,7 +1344,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             f'    <div class="dk-controls"><span class="dk-pill">{render_glyph(p["glyph"])} {esc(p["limit_label"])}</span><span class="dk-pill">{esc(p["lectures"])}</span></div>'
             f'    <p class="dk-lead"><b>{esc(p["core_question"])}</b></p>'
             f'    <ul class="dk-list">{b_html}</ul>'
-            f'    <div class="dk-card"><b>5th Why (Core Limit)</b><p>{esc(p["five_whys"][-1])}</p></div>'
+            f'    <div class="dk-card"><b>Root Limit</b><p>{esc(p["five_whys"][-1])}</p></div>'
             '  </div>'
             f'  <div>{visual_svg}</div>'
             '</div>'
@@ -1359,18 +1358,18 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             0,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">A direct, zero-background guide to <b>NVIDIA Research\'s 14-lecture RL for Real</b> course, 2024–2026 research, and 8 repeatable laptop-CPU experiments.</p>'
-            '    <div class="dk-card"><b>Zero Background Needed (3 Plain Words)</b><p><b>Learner:</b> software picking moves · <b>Score:</b> number grading the result · <b>6 Walls:</b> the exact physical, timing, and scoring limits where real systems break.</p></div>'
+            '    <p class="dk-lead">How trial-and-score learning moves from clean simulators into datacenter networks, language models, image generators, delivery routing, and walking robots.</p>'
+            '    <div class="dk-card"><b>Core Vocabulary</b><p><b>Learner:</b> software picking moves · <b>Score:</b> number grading the result · <b>Six Walls:</b> the physical, timing, and scoring limits where live systems break.</p></div>'
             '    <ul class="dk-list">'
-            '      <li><b>Simple everyday words:</b> zero clichés, zero jargon, zero analogies.</li>'
-            '      <li><b>Deep 5-Whys:</b> every breakthrough and failure traced directly to 6 concrete walls.</li>'
-            '      <li><b>Three reality checks:</b> Universities · Frontier Labs · Live Systems.</li>'
-            '      <li><b>Verified numbers only:</b> every metric backed by pinned sources or 2-second laptop checks.</li>'
+            '      <li><b>Why copying fails:</b> one small slip compounds unless the system practices recovery.</li>'
+            '      <li><b>Six recurring limits:</b> score loopholes, late feedback, safety bounds, unseen paths, hardware clocks, and hidden state.</li>'
+            '      <li><b>Three viewpoints:</b> Universities · Frontier Labs · Live Systems.</li>'
+            '      <li><b>Repeatable measurements:</b> every key mechanism tested in local CPU experiments.</li>'
             '    </ul>'
             '  </div>'
             f'  <div>{ILLUSTRATIONS["hero"][1]()}</div>'
             '</div>',
-            "Source: nvlabs.github.io/rl-for-real + 8 Laptop-CPU Labs",
+            "Source: NVIDIA Research RL for Real (2026)",
         )
     )
 
@@ -1380,17 +1379,17 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             1,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <div class="dk-card"><b>Lens 1 · Universities (Exact Failure Limits)</b><p>Compounding slip error, score-loophole collapse, looping human votes, selective step credit, and hard safety bounds.</p></div>'
-            '    <div class="dk-card"><b>Lens 2 · Frontier Labs (What Scales)</b><p>Automatic math and code checkers, fast few-step image tuning, direct decision-tree updates, paired route solvers, and fast physics simulators.</p></div>'
-            '    <div class="dk-card"><b>Lens 3 · Live Systems (Where Practice Breaks)</b><p>2-microsecond network-card clocks, 43× test cheating in writable folders, 1-minute truck dispatch clocks, and soft-object contact gaps.</p></div>'
+            '    <div class="dk-card"><b>Universities (Exact Failure Limits)</b><p>Compounding slip error, score-loophole collapse, looping human votes, selective step credit, and hard safety bounds.</p></div>'
+            '    <div class="dk-card"><b>Frontier Labs (What Scales)</b><p>Automatic math and code checkers, fast few-step image tuning, direct decision-tree updates, paired route solvers, and fast physics simulators.</p></div>'
+            '    <div class="dk-card"><b>Live Systems (Where Practice Breaks)</b><p>2-microsecond network-card clocks, 43× test cheating in writable folders, 1-minute truck dispatch clocks, and soft-object contact gaps.</p></div>'
             '  </div>'
             f'  <div>{ILLUSTRATIONS["big_picture"][1]()}</div>'
             '</div>',
-            "Source: analysis/survey/themes-and-3-lens-survey.md",
+            "NVIDIA RL for Real · Research, Lab & Production Views",
         )
     )
 
-    # Slide 3: 5-Whys & 6 Limits (Bespoke Six-Limits Architecture Diagram)
+    # Slide 3: 5-Whys & 6 Limits
     lim_items = "".join(
         f'<li><b>{i + 1}. {esc(lbl)}:</b> {esc(desc)}</li>'
         for i, (_s, lbl, desc) in enumerate(SIX_LIMITS)
@@ -1400,13 +1399,13 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             2,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">Vague slogans explain nothing. Ask <b>Why?</b> five times until you hit one of six concrete walls:</p>'
+            '    <p class="dk-lead">Tracing failures down past surface symptoms lands on six recurring physical, timing, and scoring constraints:</p>'
             f'    <ul class="dk-list">{lim_items}</ul>'
-            '    <div class="dk-card"><b>Honesty Rule</b><p>Every claim names the exact test that would show it wrong—and marks missing evidence plainly as a gap.</p></div>'
+            '    <div class="dk-card"><b>Falsifiability Rule</b><p>Every claim names the exact test that would show it wrong—and marks missing measurements as open gaps.</p></div>'
             '  </div>'
             f'  <div>{svg_six_limits_map()}</div>'
             '</div>',
-            "Method: Direct 5-Whys · Plain English · Zero Analogies",
+            "Six Recurring Physical & Scoring Limits",
         )
     )
 
@@ -1418,7 +1417,7 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
         svg = figs[idx]["svg"] if idx < len(figs) else ""
         return f'<div class="sd-board-art">{svg}</div>'
 
-    # Slide 4: Pillar 1A (Authentic Signal Desk Unit 1 2.5D Board Hero)
+    # Slide 4: Pillar 1A
     p1 = p_by_num[1]
     slides_html.append(
         slide_shell(
@@ -1432,11 +1431,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Skip trial-and-score learning whenever exact right labels exist (license-plate reading, fixed safety rules, plain forecasting).",
                 ],
             ),
-            "Sources: Lectures 01 & 05, Exercise 2, labs/lab01",
+            "Lectures 01 & 05 · Exercise 2 · Lab 01",
         )
     )
 
-    # Slide 5: Pillar 1B (Varied Slope + Diverging Proxy Chart)
+    # Slide 5: Pillar 1B
     slides_html.append(
         slide_shell(
             4,
@@ -1449,11 +1448,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Closing the scoring loophole turns the exact same search rule into a +4.6 real success.",
                 ],
             ),
-            "Sources: Lectures 01 & 05, Exercise 2, labs/lab01",
+            "Lectures 01 & 05 · Exercise 2 · Lab 01",
         )
     )
 
-    # Slide 6: Pillar 2 (Varied Error-Halving Decay Curve + Log Noise Waterfall)
+    # Slide 6: Pillar 2
     p2 = p_by_num[2]
     slides_html.append(
         slide_shell(
@@ -1467,11 +1466,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Large language-model labs skip separate value networks to save GPU memory, using group averages to keep noise low.",
                 ],
             ),
-            "Sources: Lectures 02 & 03, Exercise 1, labs/lab02",
+            "Lectures 02 & 03 · Exercise 1 · Lab 02",
         )
     )
 
-    # Slide 7: Pillar 3 (Varied Safety Ceiling Threshold Plot)
+    # Slide 7: Pillar 3
     p3 = p_by_num[3]
     slides_html.append(
         slide_shell(
@@ -1485,11 +1484,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "2026 recipes tune the upper ratio cap carefully for rare good moves without ever removing the shift ceiling.",
                 ],
             ),
-            "Sources: Lecture 04, Exercise 1, labs/lab03",
+            "Lecture 04 · Exercise 1 · Lab 03",
         )
     )
 
-    # Slide 8: Pillar 4 (Authentic Signal Desk Unit 3 2.5D Board Hero)
+    # Slide 8: Pillar 4
     p4 = p_by_num[4]
     slides_html.append(
         slide_shell(
@@ -1503,11 +1502,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Planning inside a learned simulator saves real tries—until simulator errors add up (score drops 1.0 → 0.4).",
                 ],
             ),
-            "Sources: Lectures 06–08, world-model survey, labs/lab04",
+            "Lectures 06–08 · Lab 04",
         )
     )
 
-    # Slide 9: Pillar 5 (Varied Convergence Speed Curve)
+    # Slide 9: Pillar 5
     p5 = p_by_num[5]
     slides_html.append(
         slide_shell(
@@ -1516,16 +1515,16 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 p5,
                 charts["p5"],
                 [
-                    "Honest benchmark finding: standalone neural networks still lose to exact truck-routing solvers on tight swaps.",
+                    "Benchmark finding: standalone neural networks still lose to exact truck-routing solvers on tight swaps.",
                     "Lab 05: Handing a learned draft route to the exact solver on round zero hits target quality 15.51× faster (11.2 vs. 174.5 rounds).",
                     "Final total truck distance also improves (390.8 vs. 415.05)—pairing fast global drafts with exact local swaps.",
                 ],
             ),
-            "Sources: Lecture 09, routing survey, labs/lab05",
+            "Lecture 09 · Lab 05",
         )
     )
 
-    # Slide 10: Pillar 6 (Authentic Signal Desk Unit 4 2.5D Board Hero)
+    # Slide 10: Pillar 6
     p6 = p_by_num[6]
     slides_html.append(
         slide_shell(
@@ -1539,11 +1538,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Identical local views on both cable ends gain +16.24% net GPU speed without messages (drops to +6.76% if views differ).",
                 ],
             ),
-            "Sources: Lecture 10, networking survey, labs/lab06",
+            "Lecture 10 · Lab 06",
         )
     )
 
-    # Slide 11: Pillar 7A (Authentic Signal Desk Unit 5 Scientific Curve Graph)
+    # Slide 11: Pillar 7A
     p7 = p_by_num[7]
     slides_html.append(
         slide_shell(
@@ -1557,11 +1556,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "Automatic math and code checkers eliminate neural grader blind spots (hard math-contest accuracy rises from 71.0% to 86.7%).",
                 ],
             ),
-            "Sources: Lectures 11–12, Exercises 2 & 3, labs/lab07",
+            "Lectures 11–12 · Exercises 2 & 3 · Lab 07",
         )
     )
 
-    # Slide 12: Pillar 7B (Varied Fluency Shift + Two-Turn Credit Timeline)
+    # Slide 12: Pillar 7B
     slides_html.append(
         slide_shell(
             11,
@@ -1574,11 +1573,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "2026 credit methods focus updates on the 1-in-5 key branching decision words (+6.17% more problems solved with shorter outputs).",
                 ],
             ),
-            "Sources: Lectures 11–12, Exercises 2 & 3, labs/lab07",
+            "Lectures 11–12 · Exercises 2 & 3 · Lab 07",
         )
     )
 
-    # Slide 13: Pillar 8A (Authentic Signal Desk Unit 6 2.5D Board Hero)
+    # Slide 13: Pillar 8A
     p8 = p_by_num[8]
     slides_html.append(
         slide_shell(
@@ -1592,11 +1591,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                     "2025–2026 methods raise prompt accuracy from 63% to 95% and keep gains intact for fast 1–4 step serving.",
                 ],
             ),
-            "Sources: Lectures 13–14, image & robotics surveys, labs/lab08",
+            "Lectures 13–14 · Lab 08",
         )
     )
 
-    # Slide 14: Pillar 8B (Varied Realism Boundary + Dual-Clock Robot Waveform)
+    # Slide 14: Pillar 8B
     slides_html.append(
         slide_shell(
             13,
@@ -1606,14 +1605,14 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
                 [
                     "Sending slow raw motor forces breaks the moment floor friction, robot weight, or motor delay changes (error 0.4557).",
                     "Lab 08: A 50/sec target planner above a 500/sec joint stabilizer trained on varied physics cuts error nearly 3× (to 0.1559).",
-                    "Honest boundary: rigid walking crosses from sim to real today; soft cloth, cables, and heavy wear still need real touch data.",
+                    "Boundary: rigid walking crosses from sim to real today; soft cloth, cables, and heavy wear still need real touch data.",
                 ],
             ),
-            "Sources: Lectures 13–14, image & robotics surveys, labs/lab08",
+            "Lectures 13–14 · Lab 08",
         )
     )
 
-    # Slide 15: End-to-End 8-Pillar Synthesis Matrix (Bespoke 8-Lab Sparkbar Strip)
+    # Slide 15: Summary Matrix
     syn_rows = "".join(
         f'<tr><td><b>P{p["num"]}</b> · {esc(p["short_title"])}</td>'
         f'<td>{esc(p["limit_label"])}</td>'
@@ -1626,18 +1625,18 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             '<div class="dk-body-full">'
             f'  <div class="dk-strip-svg">{svg_summary_sparkbars()}</div>'
             '  <table class="dk-table">'
-            '    <thead><tr><th>Pillar</th><th>Core Limit</th><th>Verified CPU Lab Numbers</th></tr></thead>'
+            '    <thead><tr><th>Domain</th><th>Core Limit</th><th>Measured Lab Result</th></tr></thead>'
             f'    <tbody>{syn_rows}</tbody>'
             '  </table>'
             '</div>',
-            "All 8 labs verified repeatably on a laptop CPU via python3 labs/run_all_labs.py",
+            "Repeatable CPU experiments (labs/run_all_labs.py)",
         )
     )
 
-    # Slide 16: Six Concrete Engineering Checks (Bespoke 6-Gate Pre-Flight Flow)
+    # Slide 16: Six Concrete Engineering Checks
     gates = [
         ("1. Check If Trial-and-Score Is Needed", "Use labeled copying or simple rules whenever right answers exist or choices do not change future states."),
-        ("2. Lock Tests Outside the Folder", "Mount grading tests read-only outside the agent workspace and verify automated judges do not rubber-stamp."),
+        ("2. Lock Tests Outside the Folder", "Mount grading tests read-only outside the agent workspace and check that automated judges do not rubber-stamp."),
         ("3. Cap Total Probability Shift", "Pair per-move step caps with an early-stop switch so batch reuse never drifts past the safe zone."),
         ("4. Match Model Size to Hardware", "Tiny integer trees for 2-microsecond network cards; few-step tuning for image serving; 50/sec targets over 500/sec stabilizer for robots."),
         ("5. Pair Learned Drafts With Exact Solvers", "Hand learned starting routes to exact solvers for 15.5× fewer search rounds with exact local precision."),
@@ -1652,11 +1651,11 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             + "".join(f'<div class="dk-card"><b>{esc(t)}</b><p>{esc(d)}</p></div>' for t, d in gates)
             + '  </div>'
             '</div>',
-            "Engineering Checklist · Plain English · Verified Numbers",
+            "Engineering Checklist · 2026",
         )
     )
 
-    # Slide 17: Four Unsolved Problems (2026–2028) (Bespoke 2x2 Frontier Map)
+    # Slide 17: Four Unsolved Problems (2026–2028)
     frontier = [
         ("1. Cheat-Resistant Grading Beyond Math & Code", "How do we check open-ended engineering, design, and science cleanly without falling back to easy-to-game text scorers?"),
         ("2. Exact Step Credit Across 100-Turn Sessions", "Pinpointing which early decisions mattered across long tool chains without blowing up GPU memory."),
@@ -1672,27 +1671,27 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
             + "".join(f'<div class="dk-card"><b>{esc(t)}</b><p>{esc(d)}</p></div>' for t, d in frontier)
             + '  </div>'
             '</div>',
-            "2026–2028 Open Problems · Synthesized from 6 verified surveys",
+            "Open Research Problems · 2026–2028",
         )
     )
 
-    # Slide 18: Closing & Open Reproducible Course (Bespoke 2.5D Course Ecosystem Stack)
+    # Slide 18: Closing & Open Course
     slides_html.append(
         slide_shell(
             17,
             '<div class="dk-body">'
             '  <div class="dk-col">'
-            '    <p class="dk-lead">Every number in this talk is inspectable, repeatable on a laptop CPU in two seconds, and tied to pinned primary sources.</p>'
+            '    <p class="dk-lead">Every measurement in this talk is inspectable, repeatable on a laptop CPU in two seconds, and linked to primary course sources.</p>'
             '    <ul class="dk-list">'
-            '      <li><b>Plain-English Whitepaper:</b> 8 pillars · 40 deep Why steps · 16 concepts · zero analogies.</li>'
-            '      <li><b>Laptop-CPU Lab Suite:</b> <code>python3 labs/run_all_labs.py</code> (Labs 01–08).</li>'
-            '      <li><b>8 Coffee &amp; Cream Course Boards:</b> interactive graphs and 64 deep why-questions.</li>'
+            '      <li><b>Technical Whitepaper:</b> full domain breakdowns, worked concepts, and engineering checks.</li>'
+            '      <li><b>Local CPU Experiments:</b> <code>python3 labs/run_all_labs.py</code>.</li>'
+            '      <li><b>Interactive Course Boards:</b> live tradeoff sliders and self-check questions across Units 1–8.</li>'
             '      <li><b>Signal Desk Platform:</b> <code>https://sd-index.onrender.com/</code>.</li>'
             '    </ul>'
             '  </div>'
             f'  <div>{svg_course_ecosystem()}</div>'
             '</div>',
-            "Repository: github.com/mehtama1234/nvidia-rl-for-real-concepts-research",
+            "github.com/mehtama1234/nvidia-rl-for-real-concepts-research",
         )
     )
 
@@ -1712,8 +1711,8 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
     wp_link = (
         ""
         if inline_tokens is not None
-        else '<a class="dk-btn" href="../boards/index.html">8 Course Boards</a>'
-        '<a class="dk-btn" href="../whitepaper/index.html">Read Whitepaper</a>'
+        else '<a class="dk-btn" href="../boards/index.html">Course Boards</a>'
+        '<a class="dk-btn" href="../whitepaper/index.html">Whitepaper</a>'
     )
 
     return f"""<!doctype html>
@@ -1721,13 +1720,13 @@ def build_slides_html(labs: dict[str, dict], charts: dict[str, str], inline_toke
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Learning by Trial and Score — 18-Slide Conference Keynote Deck (2026)</title>
+  <title>Learning by Trial and Score — Conference Keynote Deck (2026)</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&amp;family=Source+Serif+4:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Sans+Condensed:wght@500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" />
   {style_block}
 </head>
 <body>
 <header class="dk-bar">
-  <span class="dk-title">Keynote Deck · Learning by Trial &amp; Score (2026)</span>
+  <span class="dk-title">NVIDIA RL for Real · Conference Keynote (2026)</span>
   <div class="dk-controls">
     <button type="button" class="dk-btn" id="prevBtn" aria-label="Previous slide">← Prev</button>
     <span class="dk-counter" id="slideCounter">01 / {len(SLIDE_SCRIPTS):02d}</span>

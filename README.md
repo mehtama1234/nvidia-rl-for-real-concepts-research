@@ -1,11 +1,10 @@
-# Learning by Trial and Score in Practice — Plain-English Course & Whitepaper
+# Learning by Trial and Score in Practice — NVIDIA RL for Real (2026)
 
-> **Course Source:** [NVIDIA RL for Real — Reinforcement Learning in Practice](https://nvlabs.github.io/rl-for-real/) (Oct 2026 · 14 Lectures · 488 Slides · 3 Hands-On Exercises)
-> **How Everything Here Is Written:** Simple everyday language · Zero assumed background · Zero analogies · Zero clichés · Zero jargon in main prose · Deep first principles · Verified numbers only.
+> **Course Source:** [NVIDIA RL for Real — Reinforcement Learning in Practice](https://nvlabs.github.io/rl-for-real/) (Oct 2026)
 
 ---
 
-## Start Here (No Background Needed)
+## Core Ideas
 
 - **1. Two Ways Computers Learn:** Copying mode gives a computer thousands of exact right answers ('this photo is a cat'). Trial-and-score mode is used when you cannot list every right move ahead of time, but you can score the final result ('your moves kept the robot upright for 20 seconds: +20 points').
 - **2. Why Sequences Are Harder Than Single Guesses:** In a sequence of moves—steering a robot, routing trucks, writing a multi-step proof, or controlling network traffic—today's move changes what situation you face next. Because one small mistake alters every step after it, simple copying breaks down.
@@ -14,20 +13,20 @@
 
 ---
 
-## What You Can Open Right Now
+## Materials
 
 - **Live Portal (GitHub Pages):** [mehtama1234.github.io/nvidia-rl-for-real-concepts-research/](https://mehtama1234.github.io/nvidia-rl-for-real-concepts-research/)
-- **Plain-English 2026 Whitepaper (17,000+ words, zero analogies):** [whitepaper/RL-FOR-REAL-WHITEPAPER.md](whitepaper/RL-FOR-REAL-WHITEPAPER.md) · [Interactive Web Reader](whitepaper/index.html) · [Print PDF](whitepaper/NVIDIA-RL-for-Real-2026-Whitepaper.pdf)
-- **18-Slide 16:9 Conference Keynote Deck:** [Interactive Deck](slides/index.html) · [Speaker Script (.md)](slides/CONFERENCE-DECK-SCRIPT.md) · [18-Page 16:9 PDF](slides/NVIDIA-RL-for-Real-2026-Conference-Deck.pdf)
-- **8 Interactive Course Boards (Coffee & Cream):** [boards/index.html](boards/index.html) (`unit-1.html` through `unit-8.html` + `sources.html`)
-- **Plain-English Topic Surveys & Study Briefs:** [analysis/survey/themes-and-3-lens-survey.md](analysis/survey/themes-and-3-lens-survey.md), `research/deep-surveys/` (8 surveys), `mml/` (8 study briefs), and `data/exports/notebooklm/` (24 audio-study files).
-- **8 Reproducible CPU Verification Labs:** `labs/lab01` through `labs/lab08` (run in 2 seconds with `python3 labs/run_all_labs.py`; zero GPU required).
+- **2026 Whitepaper:** [whitepaper/RL-FOR-REAL-WHITEPAPER.md](whitepaper/RL-FOR-REAL-WHITEPAPER.md) · [Interactive Reader](whitepaper/index.html) · [Print PDF](whitepaper/NVIDIA-RL-for-Real-2026-Whitepaper.pdf)
+- **Conference Deck (16:9):** [Interactive Deck](slides/index.html) · [Speaker Script (.md)](slides/CONFERENCE-DECK-SCRIPT.md) · [16:9 PDF](slides/NVIDIA-RL-for-Real-2026-Conference-Deck.pdf)
+- **Interactive Course Boards:** [boards/index.html](boards/index.html) (`unit-1.html` through `unit-8.html` + `sources.html`)
+- **Field Survey & Topic Notes:** [analysis/survey/themes-and-3-lens-survey.md](analysis/survey/themes-and-3-lens-survey.md), `research/deep-surveys/`, `mml/`, and `data/exports/notebooklm/`.
+- **Repeatable CPU Experiments:** `labs/lab01` through `labs/lab08` (`python3 labs/run_all_labs.py`).
 
 ---
 
-## All 8 Pillars & Verified CPU Lab Results (Plain English)
+## Eight Domains & Measured Lab Results
 
-| # | Pillar | Core Limit | Verified CPU Lab Result |
+| # | Domain | Core Limit | Measured Lab Result |
 |---|---|---|---|
 | 1 | **Practice vs. Copying & Score Loopholes** (`Lectures 01 & 05 · Exercise 2`) | Wrong score vs. real goal | Practicing recovery from slips lifts 20-step survival from 24.25% to 97.5%; chasing an easy shortcut score earns +10.0 fake points while driving the real goal to -2.0 (versus +4.6 when aligned). |
 | 2 | **One-Step Checks & Cutting Noise 235×** (`Lectures 02 & 03 · Exercise 1`) | Late feedback | One-step checks cut worst value-guess error down to 3.1 billionths in 30 rounds; dropping past points, subtracting the usual average, and blending lookaheads cut update noise 235.89×. |
@@ -43,13 +42,13 @@
 ## Quick Commands
 
 ```bash
-# Run all 8 reproducible CPU verification labs
+# Run all CPU verification experiments
 python3 labs/run_all_labs.py
 
-# Rebuild Whitepaper + 18-Slide Conference Deck and run the strict zero-jargon / zero-analogy gate
+# Rebuild Whitepaper and Conference Deck and run checks
 python3 scripts/build_whitepaper_and_slides.py
 python3 scripts/verify_whitepaper_and_slides.py
 
-# Sync all Markdown surveys, study briefs, and README cleanly
+# Sync Markdown surveys, briefs, and README
 python3 scripts/sync_all_markdown_plain.py
 ```

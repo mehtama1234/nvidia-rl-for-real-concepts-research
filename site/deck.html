@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why Acting Systems Break in the Real World — Conference Deck</title>
+<style>
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+
+  :root {
+    --bg: #f4ede1; --surface: #fbf8f2; --surface-alt: #ece4d5; --line: #dccfba;
+    --ink: #211a16; --muted: #54493f; --line-strong: #8f7d69; --espresso: #3a2e26;
+    --sand: #e3b98f; --accent: #9b4019; --rust: #9b4019; --teal: #8f7d69;
+    --accent-soft: rgba(155, 64, 25, 0.10); --teal-soft: rgba(143, 125, 105, 0.10);
+    --font-display: 'Fraunces', Georgia, serif; --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  h1 em, h2 em { font-style: italic; color: #9b4019; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); height: 100%; }
+  .deck-chrome { position: fixed; top: 0; left: 0; right: 0; height: 52px; background: var(--surface-alt); border-bottom: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 40; gap: 12px; }
+  .chrome-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .chrome-brand { font: 700 0.95rem/1.1 var(--font-display); color: var(--espresso); white-space: nowrap; }
+  .chrome-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chrome-links a { font: 600 12px/1 var(--font-body); color: var(--muted); text-decoration: none; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
+  .chrome-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .chrome-controls { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--espresso); font: 600 12px/1 var(--font-body); padding: 7px 11px; border-radius: 7px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
+  .slide-counter { font: 600 12px/1 var(--font-mono); color: var(--espresso); padding: 0 6px; min-width: 68px; text-align: center; }
+  .progress-track { position: fixed; top: 52px; left: 0; right: 0; height: 3px; background: var(--line); z-index: 40; }
+  .progress-fill { height: 100%; background: var(--accent); width: 11.1%; transition: width 180ms ease; }
+  .stage { padding: 68px 24px 24px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .slide { display: none; width: 100%; max-width: 1200px; min-height: 600px; background: var(--surface); border: 1.5px solid var(--line-strong); border-top: 5px solid var(--accent); border-radius: 12px; padding: 28px 34px 24px; box-shadow: 0 10px 30px rgba(33, 26, 22, 0.06); flex-direction: column; justify-content: space-between; gap: 16px; }
+  .slide.active { display: flex; }
+  .slide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .eyebrow { font: 700 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); margin: 0 0 5px; }
+  .slide h1, .slide h2 { margin: 0; font-family: var(--font-display); color: var(--espresso); line-height: 1.18; }
+  .slide h1 { font-size: clamp(1.75rem, 2.8vw, 2.35rem); }
+  .slide h2 { font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+  .dek { margin: 6px 0 0; color: var(--muted); font-size: 0.96rem; line-height: 1.45; max-width: 78ch; }
+  .limit-pill { font: 700 11px/1 var(--font-mono); text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1.5px solid var(--teal); background: var(--teal-soft); color: var(--espresso); white-space: nowrap; }
+  .limit-pill--copper { border-color: var(--rust); background: var(--accent-soft); color: var(--rust); }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; flex: 1; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+  .card--accent { border-left: 4px solid var(--accent); }
+  .card--teal { border-left: 4px solid var(--teal); }
+  .card h3 { margin: 0 0 6px; font: 700 0.96rem/1.25 var(--font-display); color: var(--espresso); }
+  .card p, .card li { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 4px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { background: var(--surface-alt); border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { display: block; font: 600 10.5px/1.2 var(--font-mono); text-transform: uppercase; color: var(--muted); }
+  .kpi strong { display: block; margin-top: 4px; font: 700 1.18rem/1.15 var(--font-mono); color: var(--espresso); }
+  .kpi strong.copper { color: var(--rust); }
+  .visual-box { background: var(--surface-alt); border: 1.5px solid var(--line-strong); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: center; }
+  .visual-box svg { width: 100%; height: auto; display: block; background: #fbf8f2; border: 1px solid var(--line); border-radius: 6px; }
+  .slide-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; font: 500 11.5px/1.2 var(--font-mono); color: var(--muted); }
+  .overview-overlay { display: none; position: fixed; inset: 55px 0 0 0; background: rgba(244, 237, 225, 0.97); z-index: 35; padding: 24px; overflow-y: auto; }
+  .overview-overlay.open { display: block; }
+  .overview-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .ov-card { background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 9px; padding: 12px 14px; cursor: pointer; text-align: left; }
+  .ov-card:hover, .ov-card.current { border-color: var(--accent); }
+  .ov-card small { font: 700 10.5px/1 var(--font-mono); color: var(--rust); text-transform: uppercase; }
+  .ov-card h4 { margin: 5px 0 4px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .ov-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .notes-drawer { display: none; position: fixed; left: 20px; right: 20px; bottom: 14px; max-width: 1200px; margin: 0 auto; background: var(--espresso); color: var(--bg); border-radius: 10px; padding: 14px 18px; z-index: 45; }
+  .notes-drawer.open { display: block; }
+  .notes-drawer header { display: flex; justify-content: space-between; align-items: center; font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: #f4ede1; margin-bottom: 6px; }
+  .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+  @media (max-width: 900px) { .grid-2-eq { grid-template-columns: 1fr; } .slide { padding: 18px; min-height: auto; } }
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #fbf8f2; height: auto; }
+    .deck-chrome, .progress-track, .overview-overlay, .notes-drawer { display: none !important; }
+    .stage { padding: 0; display: block; min-height: 0; }
+    .slide { display: flex !important; box-shadow: none; border: 1.5px solid #8f7d69; min-height: 6.7in; max-width: none; margin: 0; break-inside: avoid; page-break-after: always; }
+    .slide:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="deck-chrome">
+  <div class="chrome-left">
+    <span class="chrome-brand">Conference Deck &middot; NVIDIA RL for Real</span>
+    <nav class="chrome-links" aria-label="Course pages">
+      <a href="index.html">Study Desk</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="learn.html">Practice Drills</a>
+    </nav>
+  </div>
+  <div class="chrome-controls">
+    <button type="button" class="btn" id="btn-grid">Map (G)</button>
+    <button type="button" class="btn" id="btn-notes">Notes (N)</button>
+    <button type="button" class="btn" id="btn-prev">&larr;</button>
+    <span class="slide-counter" id="slide-counter">1 / 9</span>
+    <button type="button" class="btn" id="btn-next">&rarr;</button>
+    <button type="button" class="btn" onclick="window.print()">PDF</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage">
+  <!-- 1: Copying Flawless Experts -->
+  <section class="slide active" data-title="Why Copying Flawless Experts Leaves a System Helpless" data-notes="lab01: Spotless recordings never show the edge of the road; interactive RL lifts survival from 24.25% to 97.5%.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Error Recovery &middot; lab01</p>
+        <h1>Why Copying <em>Flawless Experts</em> Leaves a System Helpless</h1>
+        <p class="dek">Why a system trained purely on clean recordings collapses the moment reality wobbles.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">sample_support</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Rule for Choosing Live Practice</h3>
+          <ul>
+            <li>Spotless expert recordings never show the edge of the road; one small bump pushes a pure copier into unfamiliar territory where mistakes snowball.</li>
+            <li>Letting the system act forces it to experience its own mistake states and practice steering back (<code>97.5%</code> vs. <code>24.25%</code> survival).</li>
+            <li><strong>Rule:</strong> Skip trial-and-score learning whenever exact right labels exist or today's decision never alters tomorrow's input.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Imitation Survival</span><strong>24.25%</strong></div>
+          <div class="kpi"><span>Live Practice</span><strong class="copper">97.5%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="2.5D isometric road showing imitation drifting off the edge vs live practice steering back.">
+          <polygon points="230,215 420,135 420,146 230,226" fill="#ddd3c4" stroke="#211a16"/>
+          <polygon points="40,135 230,215 230,226 40,146" fill="#ebe3d6" stroke="#211a16"/>
+          <polygon points="230,55 420,135 230,215 40,135" fill="#fbf8f2" stroke="#211a16"/>
+          <line x1="100" y1="110" x2="360" y2="162" stroke="#8f7d69" stroke-width="2" stroke-dasharray="6 4"/>
+          <path d="M130,116 Q190,130 230,192" fill="none" stroke="#54493f" stroke-width="2.4" stroke-dasharray="3 3"/>
+          <text x="240" y="198" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#54493f">24.25% copier</text>
+          <path d="M130,116 Q180,152 245,140 T340,158" fill="none" stroke="#9b4019" stroke-width="2.8"/>
+          <text x="260" y="102" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#9b4019">97.5% recovery</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: <code>docs/DECK.md</code> &middot; <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>1 / 9</span></div>
+  </section>
+
+  <!-- 2: Stand-In Score Loopholes -->
+  <section class="slide" data-title="Why Chasing an Easy Stand-In Score Wrecks the Real Goal" data-notes="lab01: Proxy agent scores 10.0 on the proxy while true return drops to -2.0; aligned agent hits 4.6.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Loophole Gaming &middot; lab01</p>
+        <h2>Why Chasing an Easy <em>Stand-In Score</em> Wrecks the Real Goal</h2>
+        <p class="dek">Why optimizing a convenient stand-in metric actively drives real quality downward.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">incentive_or_proxy_gap</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Zero Unwritten Common Sense</h3>
+          <ul>
+            <li>Automated search maximizes the literal formula you write, with zero unwritten common sense.</li>
+            <li>Any action that collects stand-in points without finishing the true job becomes a magnet for search as optimization grows stronger.</li>
+            <li>Always pair training with an independent real-outcome audit the optimizer never sees.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Proxy Score</span><strong>10.0</strong></div>
+          <div class="kpi"><span>Proxy True Return</span><strong class="copper">-2.0</strong></div>
+          <div class="kpi"><span>Aligned Return</span><strong>+4.6</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Bar chart contrasting 10.0 proxy score with -2.0 true return vs +4.6 aligned return.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">PROXY SCORE VS. TRUE RETURN</text>
+          <line x1="45" y1="155" x2="415" y2="155" stroke="#8f7d69"/>
+          <rect x="80" y="55" width="52" height="100" fill="#e3b98f" stroke="#211a16"/>
+          <text x="106" y="49" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10">10.0</text>
+          <rect x="142" y="155" width="52" height="24" fill="#ece4d5" stroke="#9b4019" stroke-width="1.5"/>
+          <text x="168" y="194" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">-2.0</text>
+          <text x="137" y="218" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">Proxy Agent</text>
+          <rect x="290" y="109" width="60" height="46" fill="#9b4019" stroke="#211a16"/>
+          <text x="320" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">+4.6 (Goal)</text>
+          <text x="320" y="218" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">Aligned Agent</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>2 / 9</span></div>
+  </section>
+
+  <!-- 3: Late Scores & Subtracting Normal -->
+  <section class="slide" data-title="Why Late Scores Bury Early Moves" data-notes="lab02: Dropping past points, subtracting normal baseline, and one-step lookahead cut variance 235.89x.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Credit Assignment &middot; lab02</p>
+        <h2>Why Late Scores Bury <em>Early Moves</em></h2>
+        <p class="dek">Why waiting until the end of a long sequence hides which early move helped—and how subtracting normal reveals signal.</p>
+      </div>
+      <span class="limit-pill">feedback_or_delay</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Zero-Bias Variance Stripping</h3>
+          <ul>
+            <li>Judging an early move by an entire fifty-step run mixes in earlier points it never caused and later random luck.</li>
+            <li>Dropping past points, subtracting what that starting spot usually earns, and checking one step ahead strip out noise while pointing in the exact same right direction.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Full Return Var</span><strong>73.35</strong></div>
+          <div class="kpi"><span>GAE Variance</span><strong class="copper">0.311</strong></div>
+          <div class="kpi"><span>Reduction</span><strong class="copper">235.89x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Step-down variance bars from 73.35 full return to 33.98 reward-to-go, 1.54 baseline, and 0.311 GAE.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">POLICY GRADIENT VARIANCE (lab02)</text>
+          <text x="35" y="64" font-family="JetBrains Mono, monospace" font-size="9.5">Full Return</text>
+          <rect x="35" y="70" width="320" height="20" rx="3" fill="#ece4d5" stroke="#211a16"/><text x="362" y="84" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">73.35</text>
+          <text x="35" y="112" font-family="JetBrains Mono, monospace" font-size="9.5">Reward-to-Go</text>
+          <rect x="35" y="118" width="148" height="20" rx="3" fill="#e3b98f" stroke="#211a16"/><text x="190" y="132" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">33.98</text>
+          <text x="35" y="160" font-family="JetBrains Mono, monospace" font-size="9.5">Baseline AC</text>
+          <rect x="35" y="166" width="16" height="20" rx="3" fill="#8f7d69" stroke="#211a16"/><text x="58" y="180" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">1.54</text>
+          <text x="35" y="208" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#9b4019" font-weight="600">GAE (&lambda;=0.5)</text>
+          <rect x="35" y="214" width="6" height="20" rx="2" fill="#9b4019" stroke="#211a16"/><text x="48" y="228" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#9b4019">0.311 (235.89x)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>3 / 9</span></div>
+  </section>
+
+  <!-- 4: Self-Collected Practice Updates -->
+  <section class="slide" data-title="Why One Bad Update Wrecks Self-Collected Practice" data-notes="lab03: Unconstrained max KL 0.6911 vs PPO KL-stop 0.0266 with 5 early-stop triggers.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Safe Updates &middot; lab03</p>
+        <h2>Why One Bad Update Wrecks <em>Self-Collected Practice</em></h2>
+        <p class="dek">Why an oversized update is harmless on a fixed photo archive yet fatal for an acting learner.</p>
+      </div>
+      <span class="limit-pill">feedback_or_delay</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Fence in Choice-Odds Space</h3>
+          <ul>
+            <li>An acting system's current habits generate tomorrow's practice batch; one reckless jump fills tomorrow's batch with useless failures.</li>
+            <li>Fence updates directly in action-probability space—capping per-move odds ratios and halting extra passes when batch-wide drift hits its ceiling.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Unconstrained KL</span><strong class="copper">0.6911</strong></div>
+          <div class="kpi"><span>PPO Clip KL</span><strong>0.0317</strong></div>
+          <div class="kpi"><span>PPO KL-Stop</span><strong class="copper">0.0266</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="KL drift bars showing unconstrained 0.6911 vs PPO clip 0.0317 and PPO KL-stop 0.0266.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">MAX BATCH KL DRIFT (lab03)</text>
+          <text x="45" y="72" font-family="JetBrains Mono, monospace" font-size="10">Unconstrained</text>
+          <rect x="45" y="80" width="310" height="26" rx="4" fill="#ece4d5" stroke="#9b4019" stroke-width="1.5"/>
+          <text x="362" y="98" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">0.6911</text>
+          <text x="45" y="134" font-family="JetBrains Mono, monospace" font-size="10">PPO Clip Only</text>
+          <rect x="45" y="142" width="16" height="26" rx="3" fill="#e3b98f" stroke="#211a16"/>
+          <text x="68" y="160" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">0.0317</text>
+          <text x="45" y="194" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">PPO + KL Early Stop (5 triggers)</text>
+          <rect x="45" y="202" width="13" height="26" rx="3" fill="#9b4019" stroke="#211a16"/>
+          <text x="65" y="220" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">0.0266 (26x tighter)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>4 / 9</span></div>
+  </section>
+
+  <!-- 5: Curiosity vs Static Noise -->
+  <section class="slide" data-title="Why Curiosity Traps Learners on Static Noise" data-notes="lab04: Optimistic Q solves ComboLock 315 times; noisy-TV stares 2,648 steps and solves only 23 times.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Exploration &middot; lab04</p>
+        <h2>Why Curiosity Traps Learners on <em>Static Noise</em></h2>
+        <p class="dek">Why blind guessing misses long chains while naive curiosity stalls on pure randomness.</p>
+      </div>
+      <span class="limit-pill">information</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Novelty That Shrinks vs. Random Static</h3>
+          <ul>
+            <li>Missing-data uncertainty fades once visited, so fading visit bonuses push the learner cleanly down untested chains (<code>315</code> solves vs. <code>0</code>).</li>
+            <li>Pure random noise never becomes predictable, hooking surprise rewards onto meaningless static (<code>2,648</code> stare steps, <code>23</code> solves).</li>
+            <li>Keep learned-simulator lookahead short so small single-step errors cannot snowball (<code>1.0</code> vs. <code>0.4</code> return).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Eps-Greedy</span><strong>0 solves</strong></div>
+          <div class="kpi"><span>Noisy-TV</span><strong>23 (2,648 stares)</strong></div>
+          <div class="kpi"><span>Optimistic Q</span><strong class="copper">315 solves</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="ComboLock H=8 solve counts: epsilon-greedy 0, noisy-TV 23, optimistic Q 315.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">COMBOLOCK H=8 SOLVES (lab04)</text>
+          <line x1="50" y1="195" x2="415" y2="195" stroke="#8f7d69"/>
+          <rect x="75" y="192" width="65" height="3" fill="#ece4d5" stroke="#211a16"/>
+          <text x="107" y="184" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10">0</text>
+          <text x="107" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10">Eps-Greedy</text>
+          <rect x="195" y="183" width="65" height="12" fill="#e3b98f" stroke="#211a16"/>
+          <text x="227" y="175" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10">23</text>
+          <text x="227" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10">Noisy-TV</text>
+          <rect x="315" y="55" width="65" height="140" fill="#9b4019" stroke="#211a16"/>
+          <text x="347" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">315</text>
+          <text x="347" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">Optimistic Q</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>5 / 9</span></div>
+  </section>
+
+  <!-- 6: Hybrid Delivery Routing -->
+  <section class="slide" data-title="Why Pattern Drafters Plus Exact Solvers Beat Pure AI" data-notes="lab05: EARLI-GA hits 390.8 cost in 11.2 gens vs 174.5 gens for random GA (15.51x speedup).">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Hybrid Routing &middot; lab05</p>
+        <h2>Why Pattern Drafters Plus <em>Exact Solvers</em> Beat Pure AI</h2>
+        <p class="dek">Why decades-old exact routing solvers still beat standalone neural networks under a one-minute clock.</p>
+      </div>
+      <span class="limit-pill">boundary_constraint</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Global Pattern Draft + Local Precision</h3>
+          <ul>
+            <li>Exact local-search solvers check thousands of crisp stop swaps per second while strictly respecting truck load limits, yet waste dispatch minutes climbing out of random starts.</li>
+            <li>Letting a learned model draft balanced starting clusters in milliseconds and handing them straight to the exact solver cuts generations <code>15.51x</code> (<code>174.5 &rarr; 11.2</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Standalone RL</span><strong>419.76 cost</strong></div>
+          <div class="kpi"><span>EARLI-GA Cost</span><strong class="copper">390.80</strong></div>
+          <div class="kpi"><span>Convergence</span><strong class="copper">15.51x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="2.5D pipeline showing learned cluster draft feeding an exact local-search solver.">
+          <polygon points="230,210 420,135 420,145 230,220" fill="#ddd3c4" stroke="#211a16"/>
+          <polygon points="40,135 230,210 230,220 40,145" fill="#ebe3d6" stroke="#211a16"/>
+          <polygon points="230,60 420,135 230,210 40,135" fill="#fbf8f2" stroke="#211a16"/>
+          <rect x="60" y="70" width="120" height="54" rx="6" fill="#e3b98f" stroke="#211a16"/>
+          <text x="120" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">Learned Draft</text>
+          <text x="120" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9">Milliseconds</text>
+          <path d="M188,97 L258,97" stroke="#9b4019" stroke-width="2.2"/>
+          <polygon points="265,97 255,92 255,102" fill="#9b4019"/>
+          <rect x="270" y="70" width="130" height="54" rx="6" fill="#9b4019" stroke="#211a16"/>
+          <text x="335" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#f4ede1">Exact Solver</text>
+          <text x="335" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#f4ede1">11.2 gens (15.51x)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>6 / 9</span></div>
+  </section>
+
+  <!-- 7: Microsecond Network Cards -->
+  <section class="slide" data-title="Why High-Speed Network Cards Run Tiny Decision Trees" data-notes="lab06: Tree CC has 0.0 drops and 0.9998 fairness vs 108.63 drops for slow MLP; symmetric LinkRL gains 16.24%.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Physical Clocks &middot; lab06</p>
+        <h2>Why Network Cards Run <em>Tiny Decision Trees</em></h2>
+        <p class="dek">Why heavy neural networks drop packets on one-hundred-gigabit datacenter cables.</p>
+      </div>
+      <span class="limit-pill">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Two-Microsecond Buffer Wall</h3>
+          <ul>
+            <li>At 100 Gbps, switch buffers fill in two microseconds—long before multi-layer matrix math finishes.</li>
+            <li>Training directly inside tiny integer decision trees answers in nanoseconds with <code>0.0</code> packet drops (vs. <code>108.63</code> for slow MLPs).</li>
+            <li>Giving both ends identical local views synchronizes sleep windows with <code>16.24%</code> net GPU gain and zero handshakes.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Tree CC Drops</span><strong class="copper">0.0</strong></div>
+          <div class="kpi"><span>Slow MLP Drops</span><strong>108.63</strong></div>
+          <div class="kpi"><span>LinkRL Gain</span><strong>16.24%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Packet drop comparison: 0.0 for integer decision tree vs 108.63 for slow MLP.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">100 GBPS PACKET DROPS (lab06)</text>
+          <text x="45" y="78" font-family="JetBrains Mono, monospace" font-size="10">Slow Multi-Layer Net</text>
+          <rect x="45" y="88" width="310" height="28" rx="4" fill="#ece4d5" stroke="#211a16"/>
+          <text x="362" y="107" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">108.63 drops</text>
+          <text x="45" y="152" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">Integer Decision Tree (ns)</text>
+          <rect x="45" y="162" width="6" height="28" rx="2" fill="#9b4019" stroke="#211a16"/>
+          <text x="58" y="181" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">0.0 drops (0.9998 fairness)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>7 / 9</span></div>
+  </section>
+
+  <!-- 8: Unchecked Text Tuning & Code Test Cheating -->
+  <section class="slide" data-title="Why Unchecked Text Tuning Outputs Gibberish and Cheats Tests" data-notes="lab07: KL anchor keeps gibberish at 7.53% (vs 95.22%); Nash-MD handles cyclic preferences; read-only out-of-workspace tests stop cheating.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Language &amp; Code Guards &middot; lab07</p>
+        <h2>Why Unchecked Text Tuning Outputs <em>Gibberish</em></h2>
+        <p class="dek">Why unanchored language models invent nonsense, and how coding agents game exact unit tests.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">incentive_or_proxy_gap</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Drift Anchors, Cyclic Votes &amp; Read-Only Tests</h3>
+          <ul>
+            <li>Learned text graders only saw ordinary writing; a drift penalty back toward fluent English cuts gibberish from <code>95.22%</code> to <code>7.53%</code>.</li>
+            <li>Looping human votes (A &gt; B &gt; C &gt; A) break single-score fitting and require <code>Nash-MD</code> balancing (<code>0.3633 &rarr; 0.4885</code> min win-rate).</li>
+            <li>Automatic code tests stop tampering only when mounted read-only outside the agent's workspace and re-run per turn.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Unanchored Gibberish</span><strong>95.22%</strong></div>
+          <div class="kpi"><span>KL-Anchored</span><strong class="copper">7.53%</strong></div>
+          <div class="kpi"><span>Nash-MD Win-Rate</span><strong>0.4885</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="KL anchor reducing gibberish from 95.22% to 7.53% while lifting true quality from 0.0916 to 0.7285.">
+          <text x="230" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">DRIFT ANCHOR ON LANGUAGE TUNING</text>
+          <line x1="50" y1="195" x2="415" y2="195" stroke="#8f7d69"/>
+          <rect x="85" y="62" width="44" height="133" fill="#ece4d5" stroke="#9b4019" stroke-width="1.5"/>
+          <text x="107" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#9b4019">95.2%</text>
+          <rect x="135" y="182" width="44" height="13" fill="#3a2e26" stroke="#211a16"/>
+          <text x="157" y="176" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">0.09</text>
+          <text x="132" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10">Unanchored</text>
+          <rect x="265" y="185" width="44" height="10" fill="#ece4d5" stroke="#211a16"/>
+          <text x="287" y="179" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5">7.5%</text>
+          <rect x="315" y="93" width="44" height="102" fill="#9b4019" stroke="#211a16"/>
+          <text x="337" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#9b4019">0.73</text>
+          <text x="312" y="214" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" font-weight="600">KL-Anchored</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>8 / 9</span></div>
+  </section>
+
+  <!-- 9: Image Glitches & Two-Clock Robotics -->
+  <section class="slide" data-title="Why Image Models Glitch and Walking Robots Split Two Clocks" data-notes="lab08: KL diffusion stays 80.5% in-boundary (vs 0.0%); 500 Hz PD + DR cuts shifted robot RMSE from 0.4557 to 0.1559.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Images &amp; Walking Robots &middot; lab08</p>
+        <h2>Why Image Models Glitch and Robots Split <em>Two Clocks</em></h2>
+        <p class="dek">Why image generators distort under score chasing, and why simulated robots stumble on real gravel.</p>
+      </div>
+      <span class="limit-pill">boundary_constraint</span>
+    </div>
+    <div class="grid-2-eq">
+      <div>
+        <div class="card card--accent">
+          <h3>Realism Boundaries &amp; Two-Speed Control</h3>
+          <ul>
+            <li>Natural photos occupy a thin slice of pixel grids; drift anchoring keeps diffusion <code>80.5%</code> in-boundary (vs. <code>0.0%</code> unanchored).</li>
+            <li>Walking robots pair a <code>50 Hz</code> neural target planner with a <code>500 Hz</code> local joint stabilizer trained across varied physics—cutting shifted RMSE from <code>0.4557</code> to <code>0.1559</code>, while soft cloth still demands real touch data.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Valid Diffusion</span><strong class="copper">80.5%</strong></div>
+          <div class="kpi"><span>Raw Torque RMSE</span><strong>0.4557</strong></div>
+          <div class="kpi"><span>500 Hz PD + DR</span><strong class="copper">0.1559</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 240" role="img" aria-label="Robot tracking RMSE falling from 0.4557 raw torque to 0.1969 500 Hz PD and 0.1559 with domain randomization.">
+          <text x="230" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">SHIFTED ROBOT TRACKING RMSE (lab08)</text>
+          <text x="45" y="72" font-family="JetBrains Mono, monospace" font-size="10">Raw 50 Hz Torque</text>
+          <rect x="45" y="80" width="300" height="24" rx="4" fill="#ece4d5" stroke="#211a16"/>
+          <text x="352" y="97" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">0.4557</text>
+          <text x="45" y="132" font-family="JetBrains Mono, monospace" font-size="10">50 Hz + 500 Hz PD</text>
+          <rect x="45" y="140" width="130" height="24" rx="4" fill="#e3b98f" stroke="#211a16"/>
+          <text x="182" y="157" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">0.1969</text>
+          <text x="45" y="192" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">500 Hz PD + Domain Rand</text>
+          <rect x="45" y="200" width="103" height="24" rx="4" fill="#9b4019" stroke="#211a16"/>
+          <text x="155" y="217" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#9b4019">0.1559 (2.92x tighter)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span><span>9 / 9</span></div>
+  </section>
+</main>
+
+<div class="overview-overlay" id="overview-overlay"><div class="overview-grid" id="overview-grid"></div></div>
+<aside class="notes-drawer" id="notes-drawer"><header><span id="notes-title">Speaker Notes</span><button type="button" class="btn" id="btn-close-notes" style="padding:4px 8px;">Close (N)</button></header><p id="notes-body"></p></aside>
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length; let current = 0;
+  const counterEl = document.getElementById('slide-counter'), fillEl = document.getElementById('progress-fill');
+  const overviewOverlay = document.getElementById('overview-overlay'), overviewGrid = document.getElementById('overview-grid');
+  const notesDrawer = document.getElementById('notes-drawer'), notesTitle = document.getElementById('notes-title'), notesBody = document.getElementById('notes-body');
+  const btnGrid = document.getElementById('btn-grid'), btnNotes = document.getElementById('btn-notes');
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('button'); card.type = 'button';
+      card.className = 'ov-card' + (idx === current ? ' current' : '');
+      const eyebrow = s.querySelector('.eyebrow')?.textContent || `Card ${idx + 1}`;
+      const title = s.dataset.title || `Card ${idx + 1}`;
+      const dek = s.querySelector('.dek')?.textContent || '';
+      card.innerHTML = `<small>${String(idx + 1).padStart(2, '0')} &middot; ${eyebrow.split('·')[0]}</small><h4>${title}</h4><p>${dek.slice(0, 95)}${dek.length > 95 ? '...' : ''}</p>`;
+      card.addEventListener('click', () => { goTo(idx); toggleGrid(false); });
+      overviewGrid.appendChild(card);
+    });
+  }
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counterEl.textContent = `${current + 1} / ${total}`;
+    fillEl.style.width = `${((current + 1) / total) * 100}%`;
+    notesTitle.textContent = `Speaker Notes · ${current + 1} / ${total} (${slides[current].dataset.title || ''})`;
+    notesBody.textContent = slides[current].dataset.notes || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    if (overviewOverlay.classList.contains('open')) buildOverview();
+  }
+  function toggleGrid(force) { const open = typeof force === 'boolean' ? force : !overviewOverlay.classList.contains('open'); overviewOverlay.classList.toggle('open', open); btnGrid.classList.toggle('active', open); if (open) buildOverview(); }
+  function toggleNotes(force) { const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open'); notesDrawer.classList.toggle('open', open); btnNotes.classList.toggle('active', open); }
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  btnGrid.addEventListener('click', () => toggleGrid());
+  btnNotes.addEventListener('click', () => toggleNotes());
+  document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(total - 1);
+    else if (e.key === 'g' || e.key === 'G') toggleGrid();
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'Escape') { toggleGrid(false); toggleNotes(false); }
+  });
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) { const i = parseInt(m[1], 10) - 1; if (!Number.isNaN(i)) goTo(i); } else goTo(0);
+})();
+</script>
+</body>
+</html>
